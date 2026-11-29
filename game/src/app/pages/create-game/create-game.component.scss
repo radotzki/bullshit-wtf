@@ -51,4 +51,16 @@
         max-width: 25rem;
         margin: auto;
     }
+
+    .friday-push-off {
+        margin-top: 14px;
+        font-size: .85rem;
+        letter-spacing: 0;
+        text-align: center;
+
+        .button {
+            vertical-align: baseline;
+            text-decoration: underline;
+        }
+    }
 }

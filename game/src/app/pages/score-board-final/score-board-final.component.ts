@@ -30,6 +30,11 @@ import {
     HOME_SCREEN_CONTENT, HOME_SCREEN_DONE_KEY, HOME_SCREEN_HALF_KEY, HOME_SCREEN_NO_PROMPT_KEY, HomeScreenWay, decideHomeScreen,
     gamesTonight, heldPrompt, homeScreenHalf, homeScreenWay, isAndroidChrome, runsInstalled,
 } from './../../components/home-screen/home-screen';
+import {
+    FRIDAY_PUSH_CONTENT, FRIDAY_PUSH_DONE_KEY, FRIDAY_PUSH_HALF_KEY, FRIDAY_PUSH_SID_KEY, HOSTED_GAMES_KEY, addHosted,
+    decideFridayPush, fridayPushHalf, parseHosted, pushConfigured, pushSupported,
+} from './../../components/friday-push/friday-push';
+import { environment } from '../../../environments/environment';
 import { NightView, nightView } from './../../components/hanukkah-night/hanukkah-night';
 import {
     SEEN_KEY, SWAP_AFTER_MS, addSeen, bigScreenLine, buttonsSwap, parseSeen, seenMethod,
@@ -148,6 +153,9 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
     homeScreen: HomeScreenWay = null;
     /** Games this phone saw end tonight, this one included (for the card's title). */
     gamesTonight = 0;
+
+    /** FRIDAY GAME NIGHT (components/friday-push): this host is asked "Ping me on Friday for game night?". */
+    fridayPush = false;
 
     constructor(
         private activatedRoute: ActivatedRoute,
@@ -458,6 +466,66 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
         });
         await this.splitAsk(guest, user);
         await this.setHomeScreen(guest, user, players.length);
+        await this.setFridayPush(guest, user, players.length);
+    }
+
+    /**
+     * The Friday ping's ask (friday-push.ts, decideFridayPush), for the host's phone: counts this game as
+     * hosted here, then half of hosts (from their first hosted game), where web push works, are asked; the other
+     * half is counted at the same moment and sees nothing. Once per browser; never beside the home-screen card.
+     */
+    private async setFridayPush(guest: boolean, user, playerCount: number) {
+        try {
+            const host = !guest && !this.presenter && !!this.mine && playerCount >= 2;
+            const testGame = isTestTag(arrivalCampaign());
+            if (!host || testGame || this.taste) {
+                return;
+            }
+            const read = (key: string) => {
+                try {
+                    return this.storageService.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            };
+            const hosted = addHosted(parseHosted(read(HOSTED_GAMES_KEY)), this.pin, Date.now());
+            this.storageService.setItem(HOSTED_GAMES_KEY, JSON.stringify(hosted));
+            let framed = false;
+            try {
+                framed = window.self !== window.top;
+            } catch (e) {
+                framed = true;
+            }
+            const facts = {
+                presenter: this.presenter,
+                host,
+                testGame,
+                framed: framed || inPortal(),
+                solo: !!this.taste,
+                hosted: hosted.length,
+                installed: runsInstalled(window),
+                supported: pushSupported(window as any),
+                configured: pushConfigured(environment as any),
+                subscribed: !!read(FRIDAY_PUSH_SID_KEY),
+                done: !!read(FRIDAY_PUSH_DONE_KEY),
+                otherAsk: !!this.homeScreen,
+                half: null,
+            };
+            // Cheap checks first: most final screens are not such a host's, and need no id.
+            if (!decideFridayPush({ ...facts, half: 'ask' }).row) {
+                return;
+            }
+            const uid = user && typeof user.uid === 'string' && user.uid
+                ? user.uid : (await this.apiService.uidWithin(SIGN_IN_WAIT_MS)).uid;
+            const decision = decideFridayPush({ ...facts, half: fridayPushHalf(uid, read(FRIDAY_PUSH_HALF_KEY)) });
+            if (decision.done) {
+                this.storageService.setItem(FRIDAY_PUSH_DONE_KEY, String(Date.now()));
+            }
+            if (decision.row) {
+                this.apiService.logShare(FRIDAY_PUSH_CONTENT, decision.row, { crew: this.pin, locale: this.locale });
+            }
+            this.fridayPush = decision.show;
+        } catch (e) { }
     }
 
     /**

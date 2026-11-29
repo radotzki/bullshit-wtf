@@ -1,11 +1,14 @@
 import { reportError } from './../../sentry/sentry.module';
 import { ApiService } from './../../services/api.service';
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { markHosted, markVisit, arrivalCampaign, preferredLocale, readCampaign } from '../../services/join-source';
 import { inPortal } from '../../portal/portal';
 import { questionPacks, seasonalPack, packFits, packIcon, KIDS_PACK, chosenPack, kidsSeasonPack } from '../../game-model';
 import { CreateStrings, createStrings } from './create-strings';
+import { StorageService } from '../../services/storage.service';
+import { FridayPushStrings, fridayPushWords } from '../../components/friday-push/friday-push';
+import { fridayPushOn, refreshFridayPush, turnOffFridayPush } from '../../components/friday-push/friday-push.component';
 
 @Component({
     standalone: false,
@@ -31,11 +34,16 @@ export class CreateGameComponent implements OnInit {
     readonly portal = inPortal();
     // A tag on this page's own address (the after-game ask links here with ?via=after-game).
     private campaign: string = null;
+    /** FRIDAY GAME NIGHT is on in this browser: the page offers to turn it off (components/friday-push). */
+    pushOn = false;
+    pushOffDone = false;
 
     constructor(
         private apiService: ApiService,
         private router: Router,
         private route: ActivatedRoute,
+        private storageService: StorageService,
+        private cd: ChangeDetectorRef,
     ) { }
 
     ngOnInit() {
@@ -51,6 +59,28 @@ export class CreateGameComponent implements OnInit {
         this.kids = !this.portal && params.pack === KIDS_PACK;
         this.askedPack = typeof params.pack === 'string' && params.pack !== KIDS_PACK ? params.pack : null;
         this.usePack = params.pack !== 'none';
+
+        fridayPushOn(this.storageService).then(async on => {
+            this.pushOn = on;
+            this.cd.markForCheck();
+            // The ping's tap lands here, and hosts start here: the place to keep the push token current.
+            if (on && !(await refreshFridayPush(this.apiService, this.storageService))) {
+                this.pushOn = false;
+                this.cd.markForCheck();
+            }
+        });
+    }
+
+    /** The off switch's words: the page's own language. */
+    get pushWords(): FridayPushStrings {
+        return fridayPushWords(this.t.lang);
+    }
+
+    async turnOffPush() {
+        this.pushOn = false;
+        await turnOffFridayPush(this.apiService, this.storageService, this.t.lang);
+        this.pushOffDone = true;
+        this.cd.markForCheck();
     }
 
     /**

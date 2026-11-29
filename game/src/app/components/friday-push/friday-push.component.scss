@@ -1,0 +1,52 @@
+$gold: #f3d467;
+$dark: #363636;
+$body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+
+// The same card as the home-screen ask (components/home-screen), so the final screen keeps one look.
+.friday-push {
+    margin: 0 0 14px;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    background: #fff8dc;
+    box-shadow: 0 0 0 2px $gold, 0 3px 0 rgba(0, 0, 0, .12);
+    color: $dark;
+    text-align: center;
+
+    &.is-rtl {
+        font-family: 'Suez One', $body-font;
+    }
+
+    .fp-title {
+        font-size: 1.15rem;
+        line-height: 1.2;
+    }
+
+    .fp-text,
+    .fp-answer {
+        font-family: $body-font;
+        font-size: .9rem;
+        line-height: 1.35;
+        color: #4a4a4a;
+    }
+
+    .fp-text {
+        margin: 2px 0 8px;
+    }
+
+    .fp-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 8px;
+
+        .button {
+            height: auto;
+            min-height: 46px;
+            white-space: normal;
+        }
+
+        .fp-yes {
+            flex: 1 1 auto;
+        }
+    }
+}

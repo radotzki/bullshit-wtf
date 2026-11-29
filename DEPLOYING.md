@@ -78,7 +78,17 @@ Things to know:
   - functions: `cloudfunctions.functions.list`, `.create`, `.get`, `.update`, `.delete` and
     `cloudfunctions.operations.get`;
   - database rules: `firebasedatabase.instances.update`;
-  - site: `firebasehosting.sites.update`.
+  - site: `firebasehosting.sites.update`;
+  - the Friday timer (the scheduled function `fridayPushSend`, see "Friday game night"):
+    `cloudscheduler.jobs.get`, `.create`, `.update` and `.delete` (role **Cloud Scheduler Admin**).
+    The tool's own list has none of these: without them the functions went live, then the step
+    failed, and the rules and the site were not released.
+
+  The same step then reads whether the **Cloud Scheduler API** and the **Cloud Pub/Sub API** are on
+  (`serviceusage.googleapis.com`, `services.get`: the same read the tool makes for every API before a
+  deploy). If one is off, the step fails and names it ("off: cloudscheduler.googleapis.com"), and
+  nothing is released: the tool would otherwise try to switch it on itself mid-run, and switching an
+  API on is the owner's step. Both answers are printed in one run, so a run names everything missing.
 
   If the installed tool lists more for these three, those are asked too. The run goes on only
   when Google answers that all are held. If one is missing, the step fails, names it and the
@@ -2516,3 +2526,81 @@ GROUP BY method ORDER BY rows DESC
   Firebase emulators, `node .github/smoke/emulator-challenge.js`: in English and in Hebrew, table A plays a
   whole test game, a guest sends the challenge, table B opens the link, starts it, plays it to the end on
   the same questions, and every phone of table B shows both tables with table A's scores as stored.
+
+## Friday game night (an opt-in weekly ping for hosts, a 50/50 test)
+
+A host is asked once, at the end of a game they hosted (of two or more players; play-tests left out; never a
+guest), on the final screen: "Ping me on Friday for game night?" (Hebrew: "להזכיר לך בשישי שיש ערב משחק?"). The browser's own
+permission prompt shows only after YES. Then every Friday the host gets one short web push in the language
+of the game they said yes in: **Hebrew at 20:00 Israel time** (about three hours before the median first
+Hebrew game, 22:55, and after Shabbat comes in), **English at 17:00 on the phone's own clock** (its time zone
+is saved at opt-in; Israel's if the phone gave none). The hours are `PUSH_HOURS` in `friday-push.ts`; a tap opens `/create-game?via=push-friday&lang=..`, so the
+game is counted by its campaign tag. Code: `game/src/app/components/friday-push`, the service worker
+`game/src/push-sw.js`, and the functions `fridayPush` (save / delete a subscription) and `fridayPushSend`
+(the Friday send), in `functions/src/controllers/friday-push.ts`.
+
+- **Where it is offered**: only where web push works (a service worker, PushManager and Notification). On an
+  iPhone that is only the home-screen app (iOS 16.4+), which the home-screen ask brings; iPhone Safari in a tab
+  is never asked. Android and desktop browsers are asked in the browser. Never on the big screen, a play-test,
+  the CrazyGames frame or a taste, and never on the same screen as the home-screen card (the ask then waits
+  for a later game). It shows from the first hosted game (`ASK_AFTER_HOSTED`): after three, the Analyst's read
+  found about 5 push-capable hosts a week; after one, about 24.
+- **The split**: half of eligible browsers (by the anonymous id; `localStorage.BS_FRIDAY_PUSH = 'ask'` or
+  `'control'` forces a half) see the ask, the other half are counted at the same moment and see nothing.
+  Once per browser.
+- **Off**: the create page says "Friday game night ping is on" with TURN OFF, in a browser where it is on;
+  the ping itself has "Stop Friday pings" where the platform shows buttons (Android, desktop; not iPhone).
+  Either deletes the subscription. A token FCM reports gone is deleted on the next send.
+- **A changed token**: FCM renews a browser's token from time to time. Where the ping is on, the create page
+  asks for the token again at most once a day and, when it is another, the server moves the row to it
+  (`fridayPush` with `op: 'refresh'`), keeping the language, zone, uid and last send. Without that the pings
+  would stop and the row be deleted as expired.
+- **The service worker** has no fetch handler and caches nothing: pages and files load exactly as without it.
+  It is registered only in a browser that said yes and allowed notifications. Hosting sends it `no-cache`.
+- **The send**: `fridayPushSend` is a scheduled function (Cloud Scheduler, cron `0 * * * 4,5,6` in UTC: every
+  hour from Thursday to Saturday, which holds Friday in every time zone). Each run takes
+  `qHistory/fridayPush/runs/<UTC hour>` in a transaction (a doubled run of the same hour sends nothing) and
+  sends to the subscribers whose Friday hour it is in their zone, or the hour after if a run was missed (but
+  not to a host who said yes within those same hours: their first ping is the next Friday). A
+  row keeps the local day of its last send, so nobody gets two in one Friday. The clock changes are the
+  zone database's (Node's Intl), not ours. A ping not delivered within 6 hours is dropped. Subscriptions are in `qHistory/fridayPush/subs`, the
+  server's path (no new database rule).
+- **Rows** in `shares`, content_type `friday-push` (no schema change): `seen-ask`, `control`, `accepted`,
+  `declined`, `granted`, `denied`, `subscribed`, `failed` (with the game's PIN in crew_id; a test game sends
+  none), `opened` and `unsubscribed` (no PIN; from the ping, with the subscriber's anonymous uid, which the
+  ping carries in its data), and the send's own `sent` and `expired`, one per subscriber.
+  Queries: `functions/bigquery/2026-12-friday-push.sql`.
+
+**Before the merge that releases it: steps 3 and 4 below.** The release deploys a new scheduled function.
+Without the Cloud Scheduler and Pub/Sub APIs on, and the deploy account's Cloud Scheduler Admin role, the
+permission check ("Check the deploy account's permissions") stops the run before anything is released, and
+names the missing API ("off: ...") or permission ("missing: cloudscheduler.jobs...."). Do steps 3 and 4,
+wait five minutes, and start a new run by hand on master.
+
+**Off until the owner sets it up.** As merged, the phone never asks (no key in the config) and the Friday send
+finds no subscriber. To switch it on (owner, once; nothing here is secret):
+
+1. Firebase console, project `bullshit-wtf-prod`, Project settings, General, "Your apps": the web app's
+   **App ID** (`1:1054623883511:web:...`). If no web app is listed, add one (Add app, Web); no hosting setup.
+   Put it in `game/src/environments/environment.prod.ts` as `firebaseConfig.appId`.
+2. Project settings, Cloud Messaging, "Web configuration", Web Push certificates: **Generate key pair**, and
+   copy the **public** key (a long string starting with `B`) into `environment.prod.ts`, `push.vapidKey`.
+   The private half stays in Firebase; nothing goes in a secret.
+3. Google Cloud console, same project: the **Firebase Cloud Messaging API** (V1), the **Cloud Scheduler API**
+   and the **Cloud Pub/Sub API** switched on (APIs and services). A scheduled function needs the last two.
+4. The deploy account (see "The Firebase key") also needs to make the Friday job: **Cloud Scheduler Admin**
+   (and Pub/Sub Editor if the first deploy says so). Without it the permission check stops the run and
+   names the `cloudscheduler.jobs.*` permissions it lacks; nothing is released.
+5. If the web API key is restricted to a list of APIs (Google Cloud console, Credentials), add the
+   **Firebase Installations API** and the **FCM Registration API**: the phone uses them to get its token.
+
+Cost: one Cloud Scheduler job (Google's free tier covers three a billing account; past that about $0.10 a
+month) and 72 short function runs a week (most send nothing). FCM sends are free.
+
+**Checked** with `functions/test/friday-push.test.js` (the hourly schedule, Hebrew at 20:00 Israel and English
+at 17:00 in New York, London and the farthest zones, winter, summer and both countries' change weeks, a
+whole Friday of hourly runs, the doubled-run lock and once a Friday, subscribing, turning off, gone tokens, batches of
+500, the rows) and `game/test/friday-push.test.js` (who is asked, the split, the hosted count, support and
+config, the words, and the service worker run in a sandbox: what it shows, where a tap goes, the off
+button, no fetch handler). In headless Chromium the worker registers at `/`, takes control, and a reload
+still fetches every file from the network. Not yet seen: a real push on a phone (it needs the keys above).

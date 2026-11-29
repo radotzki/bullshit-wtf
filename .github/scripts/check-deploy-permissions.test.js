@@ -7,7 +7,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const SCRIPT = path.join(__dirname, 'check-deploy-permissions.js');
-const { NEEDS, TARGETS, ASK_TIMEOUT, TOTAL_TIMEOUT, wanted, check, report, googleRequest } = require('./check-deploy-permissions.js');
+const { NEEDS, TARGETS, APIS, checkApis, reportApis, ASK_TIMEOUT, TOTAL_TIMEOUT, wanted, check, report, googleRequest } = require('./check-deploy-permissions.js');
 
 const PROJECT = 'bullshit-wtf-prod';
 const ALL = [...new Set(Object.values(NEEDS).flat())].sort();
@@ -274,6 +274,98 @@ test('permissions the installed tool lists for the three targets are asked too, 
         assert.deepStrictEqual(wanted(bad), wanted(null));
     }
     assert.deepStrictEqual(Object.values(TARGETS).sort(), ['database', 'functions', 'hosting']);
+});
+
+test('the Friday timer: the Cloud Scheduler job permissions are asked, under their own step', () => {
+    const step = '1. Deploy all functions: the Friday timer (Cloud Scheduler)';
+    assert.deepStrictEqual(NEEDS[step], ['cloudscheduler.jobs.get', 'cloudscheduler.jobs.create', 'cloudscheduler.jobs.update', 'cloudscheduler.jobs.delete']);
+    assert.ok(ALL.includes('cloudscheduler.jobs.create'));
+});
+
+test('the Cloud Scheduler role missing: the run stops, names the permissions, the role and the guide', async () => {
+    const { result, text } = await run({ status: 200, data: { permissions: ALL.filter(p => !p.startsWith('cloudscheduler.')) } });
+    assert.strictEqual(result.ok, false);
+    assert.strictEqual(result.kind, 'missing');
+    assert.deepStrictEqual(result.missing, ['cloudscheduler.jobs.create', 'cloudscheduler.jobs.delete', 'cloudscheduler.jobs.get', 'cloudscheduler.jobs.update']);
+    assert.match(text, /missing: cloudscheduler\.jobs\.create {3}\(needed by: 1\. Deploy all functions: the Friday timer \(Cloud Scheduler\)\)/);
+    assert.match(text, /"Cloud Scheduler Admin"/);
+    assert.match(text, /DEPLOYING\.md, "Friday game night", steps 3 and 4/);
+});
+
+test('another permission missing: no word of Cloud Scheduler', async () => {
+    const { text } = await run({ status: 200, data: { permissions: ALL.filter(p => p !== 'firebasehosting.sites.update') } });
+    assert.doesNotMatch(text, /Cloud Scheduler Admin/);
+});
+
+// A request that answers each API's state from `states` (an answer, or an Error to throw).
+const apiAnswers = states => {
+    const seen = [];
+    const request = async options => {
+        seen.push(options);
+        const api = options.url.split('/').pop();
+        const a = states[api];
+        if (a instanceof Error) {
+            throw a;
+        }
+        return a;
+    };
+    return { request, seen };
+};
+const state = s => ({ status: 200, data: { name: 'projects/1054623883511/services/x', state: s } });
+
+test('the APIs: it reads the state of Cloud Scheduler and Pub/Sub, the tool\'s own read, and only that', async () => {
+    assert.deepStrictEqual(Object.keys(APIS).sort(), ['cloudscheduler.googleapis.com', 'pubsub.googleapis.com']);
+    const { request, seen } = apiAnswers({ 'cloudscheduler.googleapis.com': state('ENABLED'), 'pubsub.googleapis.com': state('ENABLED') });
+    const result = await checkApis(PROJECT, request);
+    assert.strictEqual(result.ok, true);
+    assert.deepStrictEqual(seen, ['cloudscheduler.googleapis.com', 'pubsub.googleapis.com'].map(api => ({
+        url: `https://serviceusage.googleapis.com/v1/projects/bullshit-wtf-prod/services/${api}`,
+        method: 'GET',
+        headers: { 'x-goog-user-project': PROJECT },
+    })));
+    assert.match(reportApis(PROJECT, result), /on: cloudscheduler\.googleapis\.com/);
+    assert.doesNotMatch(reportApis(PROJECT, result), /Deploy stopped/);
+});
+
+test('the Cloud Scheduler API off: the run stops, names it and points to the guide; Pub/Sub on is not called off', async () => {
+    const { request } = apiAnswers({ 'cloudscheduler.googleapis.com': state('DISABLED'), 'pubsub.googleapis.com': state('ENABLED') });
+    const result = await checkApis(PROJECT, request);
+    assert.strictEqual(result.ok, false);
+    assert.strictEqual(result.kind, 'off');
+    assert.deepStrictEqual(result.off, ['cloudscheduler.googleapis.com']);
+    const text = reportApis(PROJECT, result);
+    assert.match(text, /^Deploy stopped, nothing released\. An API the Friday timer needs is off/);
+    assert.match(text, /off: cloudscheduler\.googleapis\.com {3}\(Cloud Scheduler API; needed by: 1\. Deploy all functions, the Friday timer\)/);
+    assert.doesNotMatch(text, /off: pubsub/);
+    assert.match(text, /Switch it on in the Google Cloud console/);
+    assert.match(text, /DEPLOYING\.md, "Friday game night", steps 3 and 4/);
+});
+
+test('both APIs off: both are named in one run', async () => {
+    const { request } = apiAnswers({ 'cloudscheduler.googleapis.com': state('DISABLED'), 'pubsub.googleapis.com': state('DISABLED') });
+    const result = await checkApis(PROJECT, request);
+    assert.deepStrictEqual(result.off, ['cloudscheduler.googleapis.com', 'pubsub.googleapis.com']);
+    assert.match(reportApis(PROJECT, result), /APIs the Friday timer needs are off/);
+});
+
+test('an API state that is not a plain answer stops the run: not knowing counts as no', async () => {
+    const answers = [
+        { status: 403, data: { error: { code: 403, status: 'PERMISSION_DENIED', message: 'Permission denied to get service [pubsub.googleapis.com]' } } },
+        { status: 200, data: { state: 'STATE_UNSPECIFIED' } },
+        { status: 200, data: [] },
+        { status: 302, data: '' },
+        Object.assign(new Error('network timeout at: https://serviceusage.googleapis.com/x?access_token=' + TOKEN), { type: 'request-timeout' }),
+    ];
+    for (const a of answers) {
+        const { request } = apiAnswers({ 'cloudscheduler.googleapis.com': state('ENABLED'), 'pubsub.googleapis.com': a });
+        const result = await checkApis(PROJECT, request);
+        assert.strictEqual(result.ok, false);
+        assert.strictEqual(result.kind, 'refused');
+        const text = reportApis(PROJECT, result);
+        assert.match(text, /Google did not say whether the APIs the Friday timer needs are on/);
+        assert.doesNotMatch(text, /Switch it on/);
+        assert.ok(!text.includes(TOKEN));
+    }
 });
 
 test('without a sign-in the script itself stops the run, and prints no stack', () => {

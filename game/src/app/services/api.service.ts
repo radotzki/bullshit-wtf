@@ -1004,6 +1004,31 @@ export class ApiService {
     }
 
     /**
+     * FRIDAY GAME NIGHT (components/friday-push): this browser's push token, from Firebase Cloud Messaging,
+     * delivered to the game's own service worker. The messaging library loads only here, after the host's
+     * yes, so no other page carries it.
+     */
+    async fridayPushToken(vapidKey: string, serviceWorkerRegistration: ServiceWorkerRegistration): Promise<string> {
+        await import('firebase/compat/messaging');
+        return firebase.messaging().getToken({ vapidKey, serviceWorkerRegistration });
+    }
+
+    /** Saves the token on the server; the answer's sid turns it off later. */
+    saveFridayPush(token: string, locale: string, uid: string | null, tz: string | null): Promise<{ sid: string }> {
+        return this.post<{ sid: string }>('fridayPush', { op: 'on', token, locale, uid, tz });
+    }
+
+    /** The browser's token changed: the server moves the row from the old id (was) to the new token. */
+    refreshFridayPush(was: string, token: string): Promise<{ sid?: string; gone?: boolean }> {
+        return this.post<{ sid?: string; gone?: boolean }>('fridayPush', { op: 'refresh', was, token });
+    }
+
+    /** Turns the ping off on the server (the subscription is deleted). */
+    stopFridayPush(sid: string): Promise<unknown> {
+        return this.post('fridayPush', { op: 'off', sid });
+    }
+
+    /**
      * Sign in for joining, waiting at most SIGN_IN_WAIT_MS; resolves to undefined
      * if sign-in is slower or fails. The join is still counted when sign-in
      * finishes later.

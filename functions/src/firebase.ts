@@ -23,6 +23,9 @@ export const dailyRef = qHistoryRef.child('daily');
 // qHistory, like the daily tallies and for the same reason: the functions read and write as
 // 'bl-service-worker', so a path of their own would need a new database rule.
 export const gameSweepRef = qHistoryRef.child('gameSweep');
+// The Friday ping's subscriptions and each Friday's run (controllers/friday-push.ts). Under qHistory, like
+// the daily tallies and for the same reason.
+export const fridayPushRef = qHistoryRef.child('fridayPush');
 export const gameCounterRef = db.ref('gameCounter');
 export const questionsRef = db.ref('questions');
 export const seenQuestionsRef = db.ref('seenQuestions');

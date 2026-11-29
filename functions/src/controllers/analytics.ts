@@ -218,6 +218,20 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //     ios-got-it         pressed GOT IT on the iPhone card (the phone tells nobody whether it was then added)
 //     no-prompt          the ask half, an Android Chrome due the ask, but the browser held no install prompt
 //                        (once per browser; the browser may still offer it at a later game)
+//   friday-push FRIDAY GAME NIGHT, an opt-in weekly push for hosts, asked after a hosted game (friday-push.ts; game/:
+//               components/friday-push), a 50/50 test by the host's browser. The ask's rows carry the game's PIN in
+//               crew_id, and a test game sends none. Once per browser, where push works: one seen-ask or control row.
+//     seen-ask           the ask half: "Ping me on Friday for game night?" showed on the host's final screen
+//     control            the other half, at the same moment and on the same terms: nothing showed
+//     accepted           pressed YES, PING ME (the browser's permission prompt shows only after this)
+//     declined           pressed "No thanks"
+//     granted / denied   the browser's permission prompt, answered
+//     subscribed         the subscription was saved: the host gets Friday's ping
+//     failed             permission granted, but the token or the save failed (nothing will be sent)
+//     opened             a tap on Friday's ping (from the service worker, no PIN)
+//     unsubscribed       turned off: on the create page, or "Stop Friday pings" on the ping itself (no PIN)
+//     sent / expired     written by the Friday send, one per subscriber: delivered to FCM, or the token was gone
+//                        (the subscription is then deleted). uid and locale are the subscriber's.
 //   night-after, one more (Hanukkah night):
 //     seen-hanukkah        the link SAME TABLE TOMORROW saved (?via=hanukkah-night-N) opened the page: the
 //                          recap shows in either half, so this row stands in for seen-player/seen-other and the
@@ -266,6 +280,11 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
     'hanukkah-night': ['save', 'save-google'],
     'home-screen': ['seen-prompt', 'seen-ios', 'control-prompt', 'control-ios', 'accepted', 'dismissed', 'not-now',
         'ios-got-it', 'no-prompt'],
+    // The Friday ping (friday-push.ts). The phone's rows: the ask's two halves and its answers carry the game's
+    // PIN in crew_id (a test game sends none); opened and unsubscribed come from the service worker or the create
+    // page, with no PIN. sent and expired are written by the Friday send itself (logPushRows), never by a phone.
+    'friday-push': ['seen-ask', 'control', 'accepted', 'declined', 'granted', 'denied', 'subscribed', 'failed', 'opened',
+        'unsubscribed'],
 };
 
 /** The Hanukkah night rows: their crew_id is the finished game's PIN, as night-after's is. */
@@ -273,6 +292,11 @@ export const HANUKKAH_NIGHT = 'hanukkah-night';
 
 /** The home-screen rows: their crew_id is the finished game's PIN, as night-after's is. */
 export const HOME_SCREEN = 'home-screen';
+
+/** The Friday ping's rows: the ask's carry the finished game's PIN in crew_id; a tap's or an off's carry none. */
+export const FRIDAY_PUSH = 'friday-push';
+/** Friday-push rows that must carry a PIN: the ask's, at the end of a game. */
+const FRIDAY_PUSH_ASK = ['seen-ask', 'control', 'accepted', 'declined', 'granted', 'denied', 'subscribed', 'failed'];
 
 export interface ShareRow {
     content_type: string;
@@ -301,11 +325,13 @@ export function cleanShare(body: any): ShareRow | null {
         }
         crew = body.crew.toUpperCase();
     }
-    if (contentType === HANUKKAH_NIGHT || contentType === HOME_SCREEN) {
+    if (contentType === HANUKKAH_NIGHT || contentType === HOME_SCREEN || (contentType === FRIDAY_PUSH && FRIDAY_PUSH_ASK.indexOf(method) >= 0)) {
         if (typeof body.crew !== 'string' || !/^[A-Za-z]{1,12}$/.test(body.crew)) {
             return null;
         }
         crew = body.crew.toUpperCase();
+    } else if (contentType === FRIDAY_PUSH) {
+        crew = null;
     }
     const locale = body.locale === 'he' || body.locale === 'en' ? body.locale : null;
     const uid = typeof body.uid === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(body.uid) ? body.uid : null;
@@ -318,10 +344,20 @@ export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<
         && await testGame(row.crew_id)) {
         return;
     }
-    if ((row.content_type === HANUKKAH_NIGHT || row.content_type === HOME_SCREEN) && await testGame(row.crew_id)) {
+    if ((row.content_type === HANUKKAH_NIGHT || row.content_type === HOME_SCREEN || (row.content_type === FRIDAY_PUSH && row.crew_id))
+        && await testGame(row.crew_id)) {
         return;
     }
     return insert('shares', { ...row, time: new Date() });
+}
+
+/** The Friday send's own rows (sent, expired), one per subscriber, in one insert. */
+export async function logPushRows(rows: { method: string; uid: string | null; locale: string }[]) {
+    if (!rows.length) {
+        return;
+    }
+    const time = new Date();
+    return insert('shares', rows.map(r => ({ content_type: FRIDAY_PUSH, method: r.method, crew_id: null, locale: r.locale, uid: r.uid, time })));
 }
 
 /** One row of the visit beacon (see visit.ts): a page view, or what became of it. */
