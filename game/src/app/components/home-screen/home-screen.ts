@@ -7,8 +7,8 @@
  *   The game holds that prompt back from the moment the page opens (holdInstallPrompt, called from
  *   main.ts), so the browser never offers it by itself mid-game, and the final screen offers it with
  *   ADD TO HOME SCREEN.
- * - iPhone and iPad Safari: there is no install event, so a short card says "tap Share, then Add to
- *   Home Screen". Only in Safari itself: in-app browsers (Instagram, Facebook, TikTok, the Google app)
+ * - iPhone and iPad Safari: there is no install event, so a short card says "tap Share (or ⋯, then
+ *   Share), then Add to Home Screen". Only in Safari itself: in-app browsers (Instagram, Facebook, TikTok, the Google app)
  *   and other iPhone browsers are left out, as their menus may not have Add to Home Screen.
  * - Only the host, on the final screen (never mid-game), never on the big screen, never on a play-test
  *   (?via=test) or in the CrazyGames frame, never in a page that is already the home-screen app.
@@ -193,7 +193,7 @@ export const homeScreenStrings = {
         text: 'Put Bullshit on your home screen. Next game night, it\'s one tap.',
         add: 'ADD TO HOME SCREEN',
         later: 'Not now',
-        iosSteps: 'Tap Share, then "Add to Home Screen".',
+        iosSteps: 'Tap Share (or ⋯, then Share), then "Add to Home Screen".',
         iosShare: 'Share',
         gotIt: 'GOT IT',
         added: 'Done! Look for Bullshit on your home screen.',
@@ -201,10 +201,10 @@ export const homeScreenStrings = {
     },
     he: {
         title: (n: number) => `${n} משחקים הערב, ועדיין לא נמאס?`,
-        text: 'שימו את בולשיט במסך הבית. בערב המשחק הבא זה בנגיעה אחת.',
+        text: 'שימו את בולשיט במסך הבית. בערב המשחק הבא זה בלחיצה אחת.',
         add: 'הוספה למסך הבית',
         later: 'לא עכשיו',
-        iosSteps: 'לוחצים על שיתוף, ואז על "הוסף למסך הבית".',
+        iosSteps: 'לוחצים על שיתוף (או על ⋯ ואז על שיתוף), ואז על "הוסף למסך הבית".',
         iosShare: 'שיתוף',
         gotIt: 'הבנתי',
         added: 'מעולה! בולשיט מחכה לכם במסך הבית.',

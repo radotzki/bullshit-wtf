@@ -33,7 +33,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebK
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const WORDS = he
     ? { title: '3 משחקים הערב, ועדיין לא נמאס?', steps: 'לוחצים על שיתוף', add: 'הוספה למסך הבית', added: 'מעולה!', gotIt: 'הבנתי' }
-    : { title: '3 games tonight and still going?', steps: 'Tap Share, then "Add to Home Screen".', add: 'ADD TO HOME SCREEN', added: 'Done!', gotIt: 'GOT IT' };
+    : { title: '3 games tonight and still going?', steps: 'Tap Share (or ⋯, then Share), then "Add to Home Screen".', add: 'ADD TO HOME SCREEN', added: 'Done!', gotIt: 'GOT IT' };
 
 async function main() {
     if (!fileIn(DIST, '/index.html')) throw new Error(`No built game at ${DIST}`);

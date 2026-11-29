@@ -200,6 +200,11 @@ test('the words, in both languages, with the night\'s count', () => {
         }
     }
     assert.match(en.iosSteps, /Add to Home Screen/);
+    // iOS 26 Safari can keep Share under the ⋯ menu; iOS 17-18 show it in the toolbar. Both ways are named.
+    assert.match(en.iosSteps, /^Tap Share \(or ⋯, then Share\)/);
+    assert.match(he.iosSteps, /^לוחצים על שיתוף \(או על ⋯ ואז על שיתוף\)/);
+    assert.match(he.iosSteps, /"הוסף למסך הבית"/);
+    assert.ok(he.text.includes('בלחיצה אחת') && !he.text.includes('נגיעה'), he.text);
 });
 
 test('the server counts every row the client sends', () => {
