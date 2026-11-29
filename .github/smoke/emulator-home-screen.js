@@ -116,7 +116,7 @@ async function main() {
         const playGame = async (host, guests, via) => {
             // A phone that played an earlier game here starts this one afresh.
             for (const p of [host].concat(guests)) Object.assign(p, { done: false, joined: false, joining: false, lies: [], picks: [] });
-            await host.page.goto(`${base}${lang}/create-game${via ? `?via=${via}` : ''}`);
+            await host.page.goto(`${base}/create-game${via ? `?via=${via}` : ''}`);
             await host.page.locator('input[name="locale"]').nth(he ? 1 : 0).check();
             await host.page.locator('input[name="length"]').first().check();
             await host.page.locator('form button[type="submit"]').first().click();
