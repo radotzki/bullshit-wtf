@@ -1,6 +1,6 @@
 /**
- * FRIDAY GAME NIGHT: an opt-in weekly ping for hosts. A host who has hosted three games (of two or more
- * players, play-tests left out) is asked once, on the final screen: "Ping me on Friday for game night?".
+ * FRIDAY GAME NIGHT: an opt-in weekly ping for hosts. A host, at the end of a game they hosted (of two or
+ * more players, play-tests left out), is asked once, on the final screen: "Ping me on Friday for game night?".
  * Only after YES does the browser's own permission prompt show. Then, every Friday, one short message in
  * the language of the game they said yes in (Hebrew at 20:00 Israel time, English at 17:00 on the phone's
  * own clock, saved at opt-in); a tap opens a new game (/create-game?via=push-friday). The send is the
@@ -11,7 +11,7 @@
  *   browsers are asked in the browser. Never on the big screen, a play-test, the CrazyGames frame, a
  *   taste, nor while the home-screen card shows on the same screen (one ask at a time).
  * - The iPhone home-screen app keeps its own storage, apart from Safari's, so the games hosted in Safari
- *   are not seen there: in the installed app one hosted game is enough (the host put it on the home screen).
+ *   are not seen there: one game hosted there is enough, whatever ASK_AFTER_HOSTED says.
  * - A 50/50 test by the browser's anonymous id: half are asked, half are counted at the same moment and on
  *   the same terms and see nothing (seen-ask / control in BigQuery `shares`, content_type friday-push).
  *   Once per browser.
@@ -38,8 +38,11 @@ export const FRIDAY_PUSH_SID_KEY = 'BS_FRIDAY_PUSH_SID';
 /** The games this browser hosted (PINs and times), newest first. */
 export const HOSTED_GAMES_KEY = 'BS_HOSTED_GAMES';
 
-/** Hosted games, this one included, before the ask. */
-export const ASK_AFTER_HOSTED = 3;
+/**
+ * Hosted games, this one included, before the ask: the first. The Analyst's read (29 Nov 2026): after three
+ * games about 5 push-capable hosts a week would be asked; after one, about 24. Guests are never asked.
+ */
+export const ASK_AFTER_HOSTED = 1;
 
 /** The game's own service worker: push and notification taps only, no fetch handler, no cache. */
 export const PUSH_SW_URL = '/push-sw.js';
@@ -149,7 +152,7 @@ export interface FridayPushDecision {
 
 const NOTHING: FridayPushDecision = { show: false, row: null, done: false };
 
-/** Enough games hosted: three, or one in the iPhone's home-screen app (its storage starts empty). */
+/** Enough games hosted (ASK_AFTER_HOSTED); in the iPhone's home-screen app, whose storage starts empty, one at most. */
 export function hostedEnough(hosted: number, installed: boolean): boolean {
     return hosted >= ASK_AFTER_HOSTED || (installed && hosted >= 1);
 }

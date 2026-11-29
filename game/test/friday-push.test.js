@@ -26,24 +26,25 @@ function load(file) {
 
 const f = load(path.join(app, 'components', 'friday-push', 'friday-push.ts'));
 
-/** A host's phone at the end of their third hosted game, in the ask half, where push works. */
+/** A host's phone at the end of their first hosted game, in the ask half, where push works. */
 function facts(over = {}) {
     return Object.assign({
-        presenter: false, host: true, testGame: false, framed: false, solo: false, hosted: 3, installed: false,
+        presenter: false, host: true, testGame: false, framed: false, solo: false, hosted: 1, installed: false,
         supported: true, configured: true, subscribed: false, done: false, otherAsk: false, half: 'ask',
     }, over);
 }
 
-test('eligibility: the ask half is asked at the third hosted game, and the browser is marked counted', () => {
+test('eligibility: the ask half is asked at the first hosted game, and the browser is marked counted', () => {
+    assert.strictEqual(f.ASK_AFTER_HOSTED, 1);
     assert.deepStrictEqual(f.decideFridayPush(facts()), { show: true, row: 'seen-ask', done: true });
+    assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 3 })).show, true);
     assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 7 })).show, true);
-    assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 2 })), { show: false, row: null, done: false });
-    assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 1 })).row, null);
+    assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 0 })), { show: false, row: null, done: false });
 });
 
 test('the control half sees nothing, and is counted at the same moment and on the same terms', () => {
     assert.deepStrictEqual(f.decideFridayPush(facts({ half: 'control' })), { show: false, row: 'control', done: true });
-    assert.deepStrictEqual(f.decideFridayPush(facts({ half: 'control', hosted: 2 })).row, null);
+    assert.deepStrictEqual(f.decideFridayPush(facts({ half: 'control', hosted: 0 })).row, null);
     assert.deepStrictEqual(f.decideFridayPush(facts({ half: 'control', supported: false })).row, null);
 });
 
@@ -53,7 +54,9 @@ test('never: a guest, the big screen, a play-test, a frame, a taste, asked befor
         assert.deepStrictEqual(f.decideFridayPush(facts({ [k]: true })), none, k);
         assert.deepStrictEqual(f.decideFridayPush(facts({ [k]: true, half: 'control' })), none, k + ' (control)');
     });
+    // A guest (no host key, not the creator) is never asked, in either half, however many games they played.
     assert.deepStrictEqual(f.decideFridayPush(facts({ host: false })), none);
+    assert.deepStrictEqual(f.decideFridayPush(facts({ host: false, hosted: 5, half: 'control' })), none);
     assert.deepStrictEqual(f.decideFridayPush(facts({ half: null })), none, 'no id, no half');
 });
 
@@ -62,9 +65,10 @@ test('only where web push works, and only once the config holds the keys', () =>
     assert.deepStrictEqual(f.decideFridayPush(facts({ configured: false })).row, null);
 });
 
-test('the iPhone home-screen app keeps its own storage: one game hosted there is enough', () => {
+test('one hosted game is enough, in the browser and in the iPhone home-screen app', () => {
     assert.ok(f.hostedEnough(3, false));
-    assert.ok(!f.hostedEnough(2, false));
+    assert.ok(f.hostedEnough(1, false));
+    assert.ok(!f.hostedEnough(0, false));
     assert.ok(f.hostedEnough(1, true));
     assert.ok(!f.hostedEnough(0, true));
     assert.deepStrictEqual(f.decideFridayPush(facts({ hosted: 1, installed: true })).show, true);

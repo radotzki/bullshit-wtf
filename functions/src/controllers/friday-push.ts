@@ -1,4 +1,4 @@
-// FRIDAY GAME NIGHT: an opt-in weekly web push for hosts. A host who has hosted three games may tap
+// FRIDAY GAME NIGHT: an opt-in weekly web push for hosts. A host, after a game they hosted, may tap
 // "Ping me on Friday for game night?" on the final screen (game/: components/friday-push); the phone
 // asks the browser's permission only after that yes, gets a Firebase Cloud Messaging token, and sends
 // it (and the phone's time zone) here. Once a week, on Friday evening, fridayPushSend sends every subscriber one short message in the

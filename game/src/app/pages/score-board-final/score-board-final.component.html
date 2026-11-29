@@ -132,7 +132,7 @@
             <!-- Half of hosts, after the night's third game: put the game on the home screen (home-screen.ts). -->
             <app-home-screen *ngIf="homeScreen && !presenter" [pin]="pin" [locale]="locale" [way]="homeScreen" [tonight]="gamesTonight"></app-home-screen>
 
-            <!-- Half of hosts with three hosted games, where web push works: the Friday game night ping (friday-push.ts). -->
+            <!-- Half of hosts, after a game they hosted, where web push works: the Friday game night ping (friday-push.ts). -->
             <app-friday-push *ngIf="fridayPush && !presenter" [pin]="pin" [locale]="locale"></app-friday-push>
 
             <ol *ngIf="!soloTaste" class="players" [class.many]="displayPlayers.length > 4" [class.lots]="displayPlayers.length > 8">

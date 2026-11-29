@@ -2519,8 +2519,8 @@ GROUP BY method ORDER BY rows DESC
 
 ## Friday game night (an opt-in weekly ping for hosts, a 50/50 test)
 
-A host who has hosted three games (of two or more players; play-tests left out) is asked once, on the final
-screen: "Ping me on Friday for game night?" (Hebrew: "להזכיר לך בשישי שיש ערב משחק?"). The browser's own
+A host is asked once, at the end of a game they hosted (of two or more players; play-tests left out; never a
+guest), on the final screen: "Ping me on Friday for game night?" (Hebrew: "להזכיר לך בשישי שיש ערב משחק?"). The browser's own
 permission prompt shows only after YES. Then every Friday the host gets one short web push in the language
 of the game they said yes in: **Hebrew at 20:00 Israel time** (about three hours before the median first
 Hebrew game, 22:55, and after Shabbat comes in), **English at 17:00 on the phone's own clock** (its time zone
@@ -2532,8 +2532,9 @@ game is counted by its campaign tag. Code: `game/src/app/components/friday-push`
 - **Where it is offered**: only where web push works (a service worker, PushManager and Notification). On an
   iPhone that is only the home-screen app (iOS 16.4+), which the home-screen ask brings; iPhone Safari in a tab
   is never asked. Android and desktop browsers are asked in the browser. Never on the big screen, a play-test,
-  the CrazyGames frame or a taste, and never on the same screen as the home-screen card. The iPhone
-  home-screen app keeps its own storage, so there one hosted game is enough.
+  the CrazyGames frame or a taste, and never on the same screen as the home-screen card (the ask then waits
+  for a later game). It shows from the first hosted game (`ASK_AFTER_HOSTED`): after three, the Analyst's read
+  found about 5 push-capable hosts a week; after one, about 24.
 - **The split**: half of eligible browsers (by the anonymous id; `localStorage.BS_FRIDAY_PUSH = 'ask'` or
   `'control'` forces a half) see the ask, the other half are counted at the same moment and see nothing.
   Once per browser.

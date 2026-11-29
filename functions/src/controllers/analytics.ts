@@ -218,7 +218,7 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //     ios-got-it         pressed GOT IT on the iPhone card (the phone tells nobody whether it was then added)
 //     no-prompt          the ask half, an Android Chrome due the ask, but the browser held no install prompt
 //                        (once per browser; the browser may still offer it at a later game)
-//   friday-push FRIDAY GAME NIGHT, an opt-in weekly push for hosts who hosted 3+ games (friday-push.ts; game/:
+//   friday-push FRIDAY GAME NIGHT, an opt-in weekly push for hosts, asked after a hosted game (friday-push.ts; game/:
 //               components/friday-push), a 50/50 test by the host's browser. The ask's rows carry the game's PIN in
 //               crew_id, and a test game sends none. Once per browser, where push works: one seen-ask or control row.
 //     seen-ask           the ask half: "Ping me on Friday for game night?" showed on the host's final screen

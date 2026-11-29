@@ -471,7 +471,7 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
 
     /**
      * The Friday ping's ask (friday-push.ts, decideFridayPush), for the host's phone: counts this game as
-     * hosted here, then half of hosts with three hosted games, where web push works, are asked; the other
+     * hosted here, then half of hosts (from their first hosted game), where web push works, are asked; the other
      * half is counted at the same moment and sees nothing. Once per browser; never beside the home-screen card.
      */
     private async setFridayPush(guest: boolean, user, playerCount: number) {

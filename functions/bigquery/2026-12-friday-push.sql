@@ -8,7 +8,7 @@
 --   opened, unsubscribed     a tap on Friday's ping / turned off (create page or the ping's button), no PIN
 --   sent, expired            the Friday send, one per subscriber: delivered to FCM / token gone (row deleted)
 -- A browser is counted in the test once: one seen-ask or control row, at the end of a game it hosted, once it
--- has hosted three (one in the iPhone home-screen app) and only where web push works.
+-- has hosted a game (ASK_AFTER_HOSTED = 1), and only where web push works.
 -- Games opened from the ping carry the campaign tag push-friday (opened_games.campaign, visits.tag).
 --
 -- Unit: the host's browser (shares.uid). Outcome: that browser plays again (joins a game of 2+ players, as
