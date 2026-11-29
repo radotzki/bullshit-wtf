@@ -1,20 +1,22 @@
 // FRIDAY GAME NIGHT: an opt-in weekly web push for hosts. A host who has hosted three games may tap
 // "Ping me on Friday for game night?" on the final screen (game/: components/friday-push); the phone
 // asks the browser's permission only after that yes, gets a Firebase Cloud Messaging token, and sends
-// it here. Once a week, on Friday at 16:00 Israel time, fridayPushSend sends every subscriber one short
-// message in the language they opted in with. A tap opens /create-game?via=push-friday, so the game it
+// it (and the phone's time zone) here. Once a week, on Friday evening, fridayPushSend sends every subscriber one short message in the
+// language they opted in with: Hebrew at 20:00 Israel time, English at 17:00 on the phone's own clock
+// (PUSH_HOURS). A tap opens /create-game?via=push-friday, so the game it
 // leads to is counted by its campaign tag like any post's.
 //
 // - Subscriptions live in the database under qHistory/fridayPush/subs/<sid>, open to the server alone
 //   (qHistory is the server's path, as the daily tallies' are: a path of its own would need a new
 //   database rule). <sid> is a hash of the browser's token, so the same browser subscribing twice is one
-//   row, and the phone keeps it to turn the ping off. A row holds the token, the language, the
-//   browser's anonymous uid (for BigQuery), and when it was made and last sent.
+//   row, and the phone keeps it to turn the ping off. A row holds the token, the language, the phone's
+//   time zone, the browser's anonymous uid (for BigQuery), and when it was made and last sent.
 // - Turning off (on the create page, or "Stop Friday pings" on the notification) deletes the row.
 //   A token FCM says is gone (the browser unsubscribed, the app was removed) is deleted on the send.
-// - Each Friday's send runs once: qHistory/fridayPush/runs/<Israel day> is taken in a transaction
-//   first, so a retried or doubled run sends nothing more. A run outside Friday afternoon in Israel
-//   (a run started by hand, a scheduler fault) sends nothing.
+// - The scheduler starts a run every hour from Thursday to Saturday (UTC). Each run takes
+//   qHistory/fridayPush/runs/<UTC hour> in a transaction first, so a retried or doubled run sends nothing
+//   more, and sends only to the subscribers whose Friday hour it is (or the hour after, if a run was
+//   missed). A row keeps the local day of its last send, so nobody gets two in one Friday.
 // - BigQuery `shares`, content_type friday-push: the phone's rows (seen-ask, control, accepted,
 //   declined, granted, denied, subscribed, opened, unsubscribed), and the server's: sent and expired,
 //   one per subscriber per Friday, with the subscriber's uid and language.
@@ -29,13 +31,29 @@ export const FRIDAY_PUSH = 'friday-push';
 /** The campaign tag of a game opened from the ping. */
 export const PUSH_TAG = 'push-friday';
 
-/** Fridays at 16:00 (Cloud Scheduler's cron), in Israel's time zone: the scheduler keeps 16:00 through the clock changes. */
-export const SEND_SCHEDULE = '0 16 * * 5';
-export const SEND_TIME_ZONE = 'Asia/Jerusalem';
+/**
+ * When the scheduler starts a run: every hour on the hour, Thursday to Saturday in UTC, which covers Friday
+ * in every time zone. Each run sends only to the subscribers whose own Friday hour it is (PUSH_HOURS).
+ */
+export const SEND_SCHEDULE = '0 * * * 4,5,6';
+export const SEND_TIME_ZONE = 'Etc/UTC';
 
-/** A run sends only within this window of Israel's Friday (hours, from and before): a late or early run still sends, a stray one doesn't. */
-export const SEND_FROM_HOUR = 15;
-export const SEND_UNTIL_HOUR = 18;
+/**
+ * The send hours (the Analyst's read of when Friday hosts start their first table, 29 Nov 2026): Hebrew
+ * at 20:00 Israel time, about three hours before the median first game (22:55) and after Shabbat comes in;
+ * English at 17:00 in the host's own time zone, saved from the phone at opt-in, as English hosts split
+ * between Israel and Europe in the afternoon and the US in the evening.
+ */
+export const PUSH_HOURS: { [locale: string]: { hour: number; zone: 'device' | string } } = {
+    he: { hour: 20, zone: 'Asia/Jerusalem' },
+    en: { hour: 17, zone: 'device' },
+};
+
+/** The zone of an English subscriber whose phone gave none (or one this runtime doesn't know). */
+export const FALLBACK_ZONE = 'Asia/Jerusalem';
+
+/** A subscriber due at hour H is sent at H, or at H+1 if that run was missed; never twice the same Friday. */
+export const LATE_HOURS = 2;
 
 /** A ping not delivered within this long (a phone off all afternoon) is dropped: Saturday's ping for Friday is noise. */
 export const PUSH_TTL_SECONDS = 6 * 3600;
@@ -56,7 +74,7 @@ export const pushWords = {
     },
     he: {
         title: 'ערב משחק? 🎲',
-        body: 'שישי הגיע. פותחים משחק בולשיט ושולחים לחברים את הקוד.',
+        body: 'ערב שישי. פותחים משחק בולשיט ושולחים לחברים את הקוד.',
         off: 'הפסקת התזכורות',
     },
 };
@@ -70,20 +88,47 @@ export function pushLink(locale: PushLocale): string {
     return `${SITE}/create-game?via=${PUSH_TAG}&lang=${locale}`;
 }
 
-/** Israel's day, weekday (0 Sunday .. 5 Friday, 6 Saturday) and hour at a moment, whatever the server's own time zone. */
-export function israelClock(now: number): { day: string; weekday: number; hour: number } {
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** The day, weekday (0 Sunday .. 5 Friday, 6 Saturday) and hour at a moment in a time zone, whatever the server's own. */
+export function localClock(now: number, timeZone: string): { day: string; weekday: number; hour: number } {
     const parts: { [k: string]: string } = {};
     new Intl.DateTimeFormat('en-US', {
-        timeZone: SEND_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', hourCycle: 'h23',
+        timeZone, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', hourCycle: 'h23',
     }).formatToParts(new Date(now)).forEach(p => parts[p.type] = p.value);
-    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
-    return { day: `${parts.year}-${parts.month}-${parts.day}`, weekday, hour: Number(parts.hour) % 24 };
+    return { day: `${parts.year}-${parts.month}-${parts.day}`, weekday: WEEKDAYS.indexOf(parts.weekday), hour: Number(parts.hour) % 24 };
 }
 
-/** May a run at this moment send? Only on Friday afternoon in Israel. */
-export function inSendWindow(now: number): boolean {
-    const c = israelClock(now);
-    return c.weekday === 5 && c.hour >= SEND_FROM_HOUR && c.hour < SEND_UNTIL_HOUR;
+/** A time zone name the phone sent (Intl's resolvedOptions().timeZone), if this runtime knows it; else null. */
+export function cleanZone(tz: any): string | null {
+    if (typeof tz !== 'string' || tz.length > 64 || !/^[A-Za-z][A-Za-z0-9_+\-]*(\/[A-Za-z0-9_+\-]+){0,2}$/.test(tz)) {
+        return null;
+    }
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: tz });
+        return tz;
+    } catch (e) {
+        return null;
+    }
+}
+
+/** The zone a subscriber's Friday hour is read in: Israel for Hebrew; the phone's own for English, else Israel. */
+export function subscriberZone(sub: { locale?: any; tz?: any }): string {
+    const zone = PUSH_HOURS[pushLocale(sub && sub.locale)].zone;
+    return zone === 'device' ? cleanZone(sub && sub.tz) || FALLBACK_ZONE : zone;
+}
+
+/** Is it this subscriber's Friday hour now (or the hour after), and not sent yet this Friday? The answer's day marks the send. */
+export function dueNow(sub: Subscription, now: number): { due: boolean; day: string } {
+    const c = localClock(now, subscriberZone(sub));
+    const hour = PUSH_HOURS[pushLocale(sub.locale)].hour;
+    const due = c.weekday === 5 && c.hour >= hour && c.hour < hour + LATE_HOURS && sub.lastSentDay !== c.day;
+    return { due, day: c.day };
+}
+
+/** The run's key: its UTC hour, so a retried or doubled run of the same hour sends nothing more. */
+export function runKey(now: number): string {
+    return new Date(now).toISOString().slice(0, 13);
 }
 
 /** The subscription id of a token: a hash, so one browser is one row and the id tells nothing of the token. */
@@ -104,8 +149,12 @@ export interface Subscription {
     token: string;
     locale: PushLocale;
     uid: string | null;
+    /** The phone's time zone at opt-in (English subscribers are sent at their own 17:00). */
+    tz?: string | null;
     created: number;
     lastSent?: number;
+    /** The subscriber's local day of the last send, so a Friday is sent once. */
+    lastSentDay?: string;
 }
 
 /** What the database and the sender look like to this file, so it can be tested without either. */
@@ -113,9 +162,9 @@ export interface PushStore {
     put(sid: string, sub: Subscription): Promise<void>;
     remove(sid: string): Promise<void>;
     all(): Promise<{ [sid: string]: Subscription } | null>;
-    markSent(sid: string, at: number): Promise<void>;
-    /** Takes this Israel day's run; false when it was already taken. */
-    takeRun(day: string, at: number): Promise<boolean>;
+    markSent(sid: string, at: number, day: string): Promise<void>;
+    /** Takes this hour's run (runKey); false when it was already taken. */
+    takeRun(key: string, at: number): Promise<boolean>;
 }
 
 export interface PushSender {
@@ -133,7 +182,7 @@ export async function subscribe(body: any, store: PushStore, now: number): Promi
     }
     const uid = typeof body.uid === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(body.uid) ? body.uid : null;
     const sid = subscriptionId(token);
-    await store.put(sid, { token, locale: pushLocale(body.locale), uid, created: now });
+    await store.put(sid, { token, locale: pushLocale(body.locale), uid, tz: cleanZone(body.tz), created: now });
     return { sid };
 }
 
@@ -182,24 +231,35 @@ export function tokenGone(code: string | undefined): boolean {
 
 export interface SendResult {
     ran: boolean;
-    why?: 'outside-window' | 'already-ran';
+    why?: 'already-ran';
+    /** Subscribers whose Friday hour this run was. */
+    due: number;
     sent: number;
     expired: number;
     failed: number;
 }
 
-/** Friday's send: once per Israel Friday, every subscriber one message; gone tokens deleted; a row per subscriber. */
+/**
+ * One hourly run: every subscriber whose own Friday hour it is gets one message (Hebrew at 20:00 Israel,
+ * English at 17:00 on their phone's clock), once a Friday; gone tokens deleted; a row per subscriber.
+ */
 export async function sendFriday(now: number, store: PushStore, sender: PushSender, log: RowLogger, api: string): Promise<SendResult> {
-    const result: SendResult = { ran: false, sent: 0, expired: 0, failed: 0 };
-    if (!inSendWindow(now)) {
-        return { ...result, why: 'outside-window' };
-    }
-    if (!await store.takeRun(israelClock(now).day, now)) {
+    const result: SendResult = { ran: false, due: 0, sent: 0, expired: 0, failed: 0 };
+    if (!await store.takeRun(runKey(now), now)) {
         return { ...result, why: 'already-ran' };
     }
     result.ran = true;
     const subs = (await store.all()) || {};
-    const list = Object.keys(subs).filter(sid => cleanSid(sid) && subs[sid] && cleanToken(subs[sid].token));
+    const days: { [sid: string]: string } = {};
+    const list = Object.keys(subs).filter(sid => {
+        if (!cleanSid(sid) || !subs[sid] || !cleanToken(subs[sid].token)) {
+            return false;
+        }
+        const d = dueNow(subs[sid], now);
+        days[sid] = d.day;
+        return d.due;
+    });
+    result.due = list.length;
     for (let i = 0; i < list.length; i += BATCH) {
         const sids = list.slice(i, i + BATCH);
         let answers: { ok: boolean; code?: string }[];
@@ -219,7 +279,7 @@ export async function sendFriday(now: number, store: PushStore, sender: PushSend
             if (a.ok) {
                 result.sent++;
                 rows.push({ method: 'sent', ...row });
-                writes.push(store.markSent(sid, now).catch(() => { }));
+                writes.push(store.markSent(sid, now, days[sid]).catch(() => { }));
             } else if (tokenGone(a.code)) {
                 result.expired++;
                 rows.push({ method: 'expired', ...row });

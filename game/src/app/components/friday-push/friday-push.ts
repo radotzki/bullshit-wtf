@@ -1,8 +1,8 @@
 /**
  * FRIDAY GAME NIGHT: an opt-in weekly ping for hosts. A host who has hosted three games (of two or more
  * players, play-tests left out) is asked once, on the final screen: "Ping me on Friday for game night?".
- * Only after YES does the browser's own permission prompt show. Then, every Friday at 16:00 Israel time,
- * one short message in the language of the game they said yes in; a tap opens a new game
+ * Only after YES does the browser's own permission prompt show. Then, every Friday evening, one short message in the language of the game they said yes in (Hebrew at 20:00 Israel time, English at
+ * 17:00 on the phone's own clock, saved at opt-in); a tap opens a new game
  * (/create-game?via=push-friday). The send is the functions' fridayPushSend (controllers/friday-push.ts).
  *
  * - Only where web push works: a service worker, PushManager and Notification. On an iPhone that is only
@@ -171,7 +171,7 @@ export function decideFridayPush(f: FridayPushFacts): FridayPushDecision {
 export const fridayPushStrings = {
     en: {
         title: 'Ping me on Friday for game night?',
-        text: 'One reminder a week, Friday afternoon. Turn it off any time.',
+        text: 'One reminder a week, Friday at 5 pm your time. Turn it off any time.',
         yes: 'YES, PING ME',
         no: 'No thanks',
         on: 'Done. See you Friday!',
@@ -184,7 +184,7 @@ export const fridayPushStrings = {
     },
     he: {
         title: 'להזכיר לך בשישי שיש ערב משחק?',
-        text: 'תזכורת אחת בשבוע, בשישי אחר הצהריים. אפשר לכבות מתי שרוצים.',
+        text: 'תזכורת אחת בשבוע, בשישי בשמונה בערב. אפשר לכבות מתי שרוצים.',
         yes: 'כן, להזכיר',
         no: 'לא תודה',
         on: 'סגור. נתראה בשישי!',
@@ -200,6 +200,19 @@ export type FridayPushStrings = typeof fridayPushStrings.en;
 
 export function fridayPushWords(locale: string): FridayPushStrings {
     return locale === 'he' ? fridayPushStrings.he : fridayPushStrings.en;
+}
+
+/**
+ * The phone's time zone (an IANA name such as America/New_York), saved at opt-in: an English host's ping
+ * comes at 17:00 on this clock. Null where the browser doesn't say; the server then uses Israel's.
+ */
+export function deviceZone(intl: any = typeof Intl !== 'undefined' ? Intl : null): string | null {
+    try {
+        const tz = intl.DateTimeFormat().resolvedOptions().timeZone;
+        return typeof tz === 'string' && tz.length <= 64 ? tz : null;
+    } catch (e) {
+        return null;
+    }
 }
 
 /**

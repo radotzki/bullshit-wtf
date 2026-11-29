@@ -1014,8 +1014,8 @@ export class ApiService {
     }
 
     /** Saves the token on the server; the answer's sid turns it off later. */
-    saveFridayPush(token: string, locale: string, uid: string | null): Promise<{ sid: string }> {
-        return this.post<{ sid: string }>('fridayPush', { op: 'on', token, locale, uid });
+    saveFridayPush(token: string, locale: string, uid: string | null, tz: string | null): Promise<{ sid: string }> {
+        return this.post<{ sid: string }>('fridayPush', { op: 'on', token, locale, uid, tz });
     }
 
     /** Turns the ping off on the server (the subscription is deleted). */

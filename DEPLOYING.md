@@ -2521,8 +2521,10 @@ GROUP BY method ORDER BY rows DESC
 
 A host who has hosted three games (of two or more players; play-tests left out) is asked once, on the final
 screen: "Ping me on Friday for game night?" (Hebrew: "להזכיר לך בשישי שיש ערב משחק?"). The browser's own
-permission prompt shows only after YES. Then every Friday at 16:00 Israel time the host gets one short web
-push in the language of the game they said yes in; a tap opens `/create-game?via=push-friday&lang=..`, so the
+permission prompt shows only after YES. Then every Friday the host gets one short web push in the language
+of the game they said yes in: **Hebrew at 20:00 Israel time** (about three hours before the median first
+Hebrew game, 22:55, and after Shabbat comes in), **English at 17:00 on the phone's own clock** (its time zone
+is saved at opt-in; Israel's if the phone gave none). The hours are `PUSH_HOURS` in `friday-push.ts`; a tap opens `/create-game?via=push-friday&lang=..`, so the
 game is counted by its campaign tag. Code: `game/src/app/components/friday-push`, the service worker
 `game/src/push-sw.js`, and the functions `fridayPush` (save / delete a subscription) and `fridayPushSend`
 (the Friday send), in `functions/src/controllers/friday-push.ts`.
@@ -2540,10 +2542,12 @@ game is counted by its campaign tag. Code: `game/src/app/components/friday-push`
   Either deletes the subscription. A token FCM reports gone is deleted on the next send.
 - **The service worker** has no fetch handler and caches nothing: pages and files load exactly as without it.
   It is registered only in a browser that said yes and allowed notifications. Hosting sends it `no-cache`.
-- **The send**: `fridayPushSend` is a scheduled function (Cloud Scheduler, cron `0 16 * * 5`, time zone
-  `Asia/Jerusalem`, so 16:00 through the clock changes). It sends only on an Israel Friday between 15:00 and
-  18:00 and only once that Friday (`qHistory/fridayPush/runs/<day>`, taken in a transaction), whatever starts
-  it. A ping not delivered within 6 hours is dropped. Subscriptions are in `qHistory/fridayPush/subs`, the
+- **The send**: `fridayPushSend` is a scheduled function (Cloud Scheduler, cron `0 * * * 4,5,6` in UTC: every
+  hour from Thursday to Saturday, which holds Friday in every time zone). Each run takes
+  `qHistory/fridayPush/runs/<UTC hour>` in a transaction (a doubled run of the same hour sends nothing) and
+  sends to the subscribers whose Friday hour it is in their zone, or the hour after if a run was missed. A
+  row keeps the local day of its last send, so nobody gets two in one Friday. The clock changes are the
+  zone database's (Node's Intl), not ours. A ping not delivered within 6 hours is dropped. Subscriptions are in `qHistory/fridayPush/subs`, the
   server's path (no new database rule).
 - **Rows** in `shares`, content_type `friday-push` (no schema change): `seen-ask`, `control`, `accepted`,
   `declined`, `granted`, `denied`, `subscribed`, `failed` (with the game's PIN in crew_id; a test game sends
@@ -2572,10 +2576,11 @@ finds no subscriber. To switch it on (owner, once; nothing here is secret):
    **Firebase Installations API** and the **FCM Registration API**: the phone uses them to get its token.
 
 Cost: one Cloud Scheduler job (Google's free tier covers three a billing account; past that about $0.10 a
-month) and one function run a week. FCM sends are free.
+month) and 72 short function runs a week (most send nothing). FCM sends are free.
 
-**Checked** with `functions/test/friday-push.test.js` (the schedule, Israel's clock in winter, summer and the
-change weeks, the send window and the once-a-Friday lock, subscribing, turning off, gone tokens, batches of
+**Checked** with `functions/test/friday-push.test.js` (the hourly schedule, Hebrew at 20:00 Israel and English
+at 17:00 in New York, London and the farthest zones, winter, summer and both countries' change weeks, a
+whole Friday of hourly runs, the doubled-run lock and once a Friday, subscribing, turning off, gone tokens, batches of
 500, the rows) and `game/test/friday-push.test.js` (who is asked, the split, the hosted count, support and
 config, the words, and the service worker run in a sandbox: what it shows, where a tap goes, the off
 button, no fetch handler). In headless Chromium the worker registers at `/`, takes control, and a reload

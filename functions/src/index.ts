@@ -614,7 +614,7 @@ exports.onShare = functions.https.onRequest(http('onShare', (req, res) => {
 }));
 
 // FRIDAY GAME NIGHT (controllers/friday-push.ts): the phone saves its push token here after the host said
-// yes and the browser allowed it ({ op: 'on', token, locale, uid }), and turns the ping off ({ op: 'off', sid }),
+// yes and the browser allowed it ({ op: 'on', token, locale, uid, tz }), and turns the ping off ({ op: 'off', sid }),
 // from the create page or from the ping's own button (the service worker, as text/plain JSON: no preflight).
 exports.fridayPush = functions.https.onRequest(http('fridayPush', (req, res) => {
     cors(req, res, async () => {
@@ -633,8 +633,9 @@ exports.fridayPush = functions.https.onRequest(http('fridayPush', (req, res) => 
     });
 }));
 
-// Friday's send, at 16:00 Israel time (Cloud Scheduler keeps the time through the clock changes). It sends
-// only on an Israel Friday afternoon and once a Friday, whatever starts it (friday-push.ts, sendFriday).
+// Friday's send: a run every hour, Thursday to Saturday UTC. Each run sends to the subscribers whose own
+// Friday hour it is (Hebrew 20:00 Israel time, English 17:00 on the phone's clock), once a Friday, and a
+// doubled run of the same hour sends nothing (friday-push.ts, sendFriday).
 exports.fridayPushSend = functions
     .runWith({ timeoutSeconds: 300, memory: '256MB' })
     .pubsub.schedule(fridayPush.SEND_SCHEDULE).timeZone(fridayPush.SEND_TIME_ZONE)

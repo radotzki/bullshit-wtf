@@ -10,9 +10,9 @@ export function fridayPushStore(): PushStore {
         put: (sid, sub) => subs.child(sid).set(sub),
         remove: (sid) => subs.child(sid).remove(),
         all: () => get<{ [sid: string]: Subscription }>(subs),
-        markSent: (sid, at) => subs.child(sid).child('lastSent').set(at),
-        takeRun: async (day, at) => {
-            const t = await fridayPushRef.child('runs').child(day).transaction(cur => cur ? undefined : at);
+        markSent: (sid, at, day) => subs.child(sid).update({ lastSent: at, lastSentDay: day }),
+        takeRun: async (key, at) => {
+            const t = await fridayPushRef.child('runs').child(key).transaction(cur => cur ? undefined : at);
             return !!t.committed;
         },
     };

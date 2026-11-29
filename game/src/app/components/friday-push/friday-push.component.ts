@@ -3,7 +3,7 @@ import { ApiService } from './../../services/api.service';
 import { StorageService } from './../../services/storage.service';
 import { environment } from '../../../environments/environment';
 import {
-    FRIDAY_PUSH_CONTENT, FRIDAY_PUSH_SID_KEY, FridayPushStrings, fridayPushWords, pushWorker,
+    FRIDAY_PUSH_CONTENT, FRIDAY_PUSH_SID_KEY, FridayPushStrings, deviceZone, fridayPushWords, pushWorker,
 } from './friday-push';
 
 /**
@@ -61,7 +61,7 @@ export class FridayPushComponent {
                 throw new Error('no push token');
             }
             const uid = await this.apiService.currentUid().catch(() => null);
-            const { sid } = await this.apiService.saveFridayPush(token, this.locale, uid || null);
+            const { sid } = await this.apiService.saveFridayPush(token, this.locale, uid || null, deviceZone());
             this.storageService.setItem(FRIDAY_PUSH_SID_KEY, sid);
             this.log('subscribed');
             this.done(this.t.on);

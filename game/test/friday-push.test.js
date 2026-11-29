@@ -141,6 +141,20 @@ test('language: Hebrew for a Hebrew game, English otherwise, and both have every
     Object.values(f.fridayPushStrings.he).forEach(line => assert.match(line, /[֐-׿]/, line));
 });
 
+test('the phone\'s time zone is read at opt-in, for an English host\'s 17:00 on their own clock', () => {
+    const fake = (tz) => ({ DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: tz }) }) });
+    assert.strictEqual(f.deviceZone(fake('America/New_York')), 'America/New_York');
+    assert.strictEqual(f.deviceZone(fake(undefined)), null);
+    assert.strictEqual(f.deviceZone(fake('x'.repeat(100))), null);
+    assert.strictEqual(f.deviceZone({ DateTimeFormat: () => { throw new Error('old browser'); } }), null);
+    assert.strictEqual(f.deviceZone(null), null);
+    assert.strictEqual(typeof f.deviceZone(), 'string', 'Node\'s own Intl names a zone');
+    const card = fs.readFileSync(path.join(app, 'components', 'friday-push', 'friday-push.component.ts'), 'utf8');
+    assert.match(card, /saveFridayPush\(token, this\.locale, uid \|\| null, deviceZone\(\)\)/);
+    assert.match(f.fridayPushStrings.en.text, /5 pm your time/);
+    assert.match(f.fridayPushStrings.he.text, /בשמונה בערב/);
+});
+
 test('the service worker is registered only on a yes, and waited for until active', async () => {
     const calls = [];
     const listeners = {};
