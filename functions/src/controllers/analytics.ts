@@ -204,6 +204,20 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //               hanukkah-night). Every row carries the game's PIN, in capitals, in crew_id. A test game sends none:
 //     save                 pressed it: saved tomorrow evening as a calendar file, with the table's tagged link
 //     save-google          then tapped "Or add it to Google Calendar"
+//   home-screen PUT IT ON YOUR HOME SCREEN, the host's final screen after the night's third game, a 50/50
+//               test by the host's browser (game/: components/home-screen). Every row carries the game's PIN,
+//               in capitals, in crew_id, as lobby-help's do. A test game sends none. Once per browser: a
+//               browser sends one seen-* or control-* row in all, the moment it was due the ask:
+//     seen-prompt        the ask half: the card with ADD TO HOME SCREEN showed (Android, the browser's prompt held)
+//     seen-ios           the ask half: the iPhone Safari card ("tap Share, then Add to Home Screen") showed
+//     control-prompt     the other half, at the same moment and on the same terms: nothing showed (Android)
+//     control-ios        the same, on an iPhone in Safari
+//     accepted           the host pressed ADD TO HOME SCREEN and accepted the browser's prompt
+//     dismissed          pressed it, then cancelled the browser's prompt
+//     not-now            pressed "Not now" on the card
+//     ios-got-it         pressed GOT IT on the iPhone card (the phone tells nobody whether it was then added)
+//     no-prompt          the ask half, an Android Chrome due the ask, but the browser held no install prompt
+//                        (once per browser; the browser may still offer it at a later game)
 //   night-after, one more (Hanukkah night):
 //     seen-hanukkah        the link SAME TABLE TOMORROW saved (?via=hanukkah-night-N) opened the page: the
 //                          recap shows in either half, so this row stands in for seen-player/seen-other and the
@@ -250,10 +264,15 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         // Opened by SAME TABLE TOMORROW's link, on a Hanukkah night; JOIN NOW into the table's game under way.
         'seen-hanukkah', 'join-playing'],
     'hanukkah-night': ['save', 'save-google'],
+    'home-screen': ['seen-prompt', 'seen-ios', 'control-prompt', 'control-ios', 'accepted', 'dismissed', 'not-now',
+        'ios-got-it', 'no-prompt'],
 };
 
 /** The Hanukkah night rows: their crew_id is the finished game's PIN, as night-after's is. */
 export const HANUKKAH_NIGHT = 'hanukkah-night';
+
+/** The home-screen rows: their crew_id is the finished game's PIN, as night-after's is. */
+export const HOME_SCREEN = 'home-screen';
 
 export interface ShareRow {
     content_type: string;
@@ -282,7 +301,7 @@ export function cleanShare(body: any): ShareRow | null {
         }
         crew = body.crew.toUpperCase();
     }
-    if (contentType === HANUKKAH_NIGHT) {
+    if (contentType === HANUKKAH_NIGHT || contentType === HOME_SCREEN) {
         if (typeof body.crew !== 'string' || !/^[A-Za-z]{1,12}$/.test(body.crew)) {
             return null;
         }
@@ -299,7 +318,7 @@ export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<
         && await testGame(row.crew_id)) {
         return;
     }
-    if (row.content_type === HANUKKAH_NIGHT && await testGame(row.crew_id)) {
+    if ((row.content_type === HANUKKAH_NIGHT || row.content_type === HOME_SCREEN) && await testGame(row.crew_id)) {
         return;
     }
     return insert('shares', { ...row, time: new Date() });

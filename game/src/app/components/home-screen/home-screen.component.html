@@ -1,0 +1,26 @@
+<div *ngIf="way && !closed" class="home-screen" [class.is-rtl]="rtl" [attr.dir]="rtl ? 'rtl' : 'ltr'" [attr.lang]="rtl ? 'he' : 'en'"
+    role="region" [attr.aria-label]="t.add">
+    <ng-container *ngIf="!added">
+        <img class="hs-icon" src="/assets/icon-192.png" alt="" width="44" height="44">
+        <p class="hs-title">{{ t.title(tonight) }}</p>
+        <p class="hs-text">{{ t.text }}</p>
+        <div *ngIf="way === 'prompt'" class="hs-buttons">
+            <button class="button is-primary hs-add" type="button" (click)="add()">{{ t.add }}</button>
+            <button class="button is-text hs-later" type="button" (click)="notNow()">{{ t.later }}</button>
+        </div>
+        <ng-container *ngIf="way === 'ios'">
+            <p class="hs-steps">
+                <!-- Safari's Share button: a box with an arrow going up. -->
+                <svg class="hs-share" viewBox="0 0 24 24" role="img" [attr.aria-label]="t.iosShare">
+                    <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                {{ t.iosSteps }}
+            </p>
+            <div class="hs-buttons">
+                <button class="button is-primary hs-got-it" type="button" (click)="gotIt()">{{ t.gotIt }}</button>
+            </div>
+        </ng-container>
+    </ng-container>
+    <p *ngIf="added" class="hs-added">{{ t.added }}</p>
+</div>
