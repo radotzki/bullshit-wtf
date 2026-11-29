@@ -1,9 +1,10 @@
 /**
  * FRIDAY GAME NIGHT: an opt-in weekly ping for hosts. A host who has hosted three games (of two or more
  * players, play-tests left out) is asked once, on the final screen: "Ping me on Friday for game night?".
- * Only after YES does the browser's own permission prompt show. Then, every Friday evening, one short message in the language of the game they said yes in (Hebrew at 20:00 Israel time, English at
- * 17:00 on the phone's own clock, saved at opt-in); a tap opens a new game
- * (/create-game?via=push-friday). The send is the functions' fridayPushSend (controllers/friday-push.ts).
+ * Only after YES does the browser's own permission prompt show. Then, every Friday, one short message in
+ * the language of the game they said yes in (Hebrew at 20:00 Israel time, English at 17:00 on the phone's
+ * own clock, saved at opt-in); a tap opens a new game (/create-game?via=push-friday). The send is the
+ * functions' fridayPushSend (controllers/friday-push.ts).
  *
  * - Only where web push works: a service worker, PushManager and Notification. On an iPhone that is only
  *   the home-screen app (iOS 16.4 and later), so Safari in a tab is never asked; Android and desktop
