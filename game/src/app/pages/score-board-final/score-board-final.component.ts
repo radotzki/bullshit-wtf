@@ -11,12 +11,12 @@ import { reportError } from './../../sentry/sentry.module';
 import { gameGone, joinPageFor } from './game-gone';
 import { Highlight, Highlights, finalPlaces, funniestLies, Taste, TASTE_QUESTIONS } from './../../game-model';
 import { tasteStrings, TasteStrings, counselorStrings, CounselorStrings, groupTag, activityLink } from './../taste-strings';
-import { arrivalCampaign } from './../../services/join-source';
+import { arrivalCampaign, isTestTag } from './../../services/join-source';
 import { ShareService } from './../../services/share.service';
 import { runStrings, RunStrings } from './../run-strings';
 import { SoloRunService } from './../../services/solo-run.service';
 import { keepRunScore, BestResult } from './../../services/solo-run';
-import { happyTime } from './../../portal/portal';
+import { happyTime, inPortal } from './../../portal/portal';
 import { SOLO_RUN_LIVES } from './../../game-model';
 import { finalStrings, FinalStrings } from './final-strings';
 import { rematchMove, rematchStrings, showHostAsk } from './../../components/host-ask/host-ask';
@@ -26,6 +26,10 @@ import { GAMES_KEY, addGame, isRepeatGroup, parseGames } from './repeat-group';
 import { biggestBullshitters } from './biggest';
 import { INVITE_CONTENT, INVITE_HALF_KEY, candleEvening, inviteHalf } from './../../components/invite-group/invite-group';
 import { SIGN_IN_WAIT_MS } from './../../services/api.service';
+import {
+    HOME_SCREEN_CONTENT, HOME_SCREEN_DONE_KEY, HOME_SCREEN_HALF_KEY, HOME_SCREEN_NO_PROMPT_KEY, HomeScreenWay, decideHomeScreen,
+    gamesTonight, heldPrompt, homeScreenHalf, homeScreenWay, isAndroidChrome, runsInstalled,
+} from './../../components/home-screen/home-screen';
 import { NightView, nightView } from './../../components/hanukkah-night/hanukkah-night';
 import {
     SEEN_KEY, SWAP_AFTER_MS, addSeen, bigScreenLine, buttonsSwap, parseSeen, seenMethod,
@@ -136,6 +140,14 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
      * "start your own game" (see invite-group.ts, and splitAsk below).
      */
     inviteAsk: boolean;
+
+    /**
+     * PUT IT ON YOUR HOME SCREEN (components/home-screen): how this host's phone can add the game,
+     * when it is in the ask half and tonight's third game has just ended; null otherwise.
+     */
+    homeScreen: HomeScreenWay = null;
+    /** Games this phone saw end tonight, this one included (for the card's title). */
+    gamesTonight = 0;
 
     constructor(
         private activatedRoute: ActivatedRoute,
@@ -445,6 +457,69 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             players,
         });
         await this.splitAsk(guest, user);
+        await this.setHomeScreen(guest, user, players.length);
+    }
+
+    /**
+     * The home-screen ask, for the host's phone (home-screen.ts, decideHomeScreen): half of hosts see it
+     * after the night's third game, the other half is counted at the same moment and sees nothing.
+     * Once per browser. setRepeatGroup has already added this game to the phone's list of ended games.
+     */
+    private async setHomeScreen(guest: boolean, user, playerCount: number) {
+        try {
+            const host = !guest && !this.presenter && !!this.mine && playerCount >= 2;
+            if (!host) {
+                return;
+            }
+            const read = (key: string) => {
+                try {
+                    return this.storageService.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            };
+            const now = Date.now();
+            const tonight = gamesTonight(parseGames(read(GAMES_KEY)), this.pin, now);
+            let framed = false;
+            try {
+                framed = window.self !== window.top;
+            } catch (e) {
+                framed = true;
+            }
+            const ua = navigator.userAgent || '';
+            const facts = {
+                presenter: this.presenter,
+                host,
+                testGame: isTestTag(arrivalCampaign()),
+                framed: framed || inPortal(),
+                installed: runsInstalled(window),
+                done: !!read(HOME_SCREEN_DONE_KEY),
+                solo: !!this.taste,
+                tonight,
+                way: homeScreenWay(!!heldPrompt(), ua, navigator.maxTouchPoints || 0),
+                half: null,
+                noPromptSent: !!read(HOME_SCREEN_NO_PROMPT_KEY),
+                androidChrome: isAndroidChrome(ua),
+            };
+            // Cheap checks first: most final screens are not a host's third game, and need no id.
+            if (!decideHomeScreen({ ...facts, half: 'ask' }).row && !decideHomeScreen({ ...facts, half: 'control' }).row) {
+                return;
+            }
+            const uid = user && typeof user.uid === 'string' && user.uid
+                ? user.uid : (await this.apiService.uidWithin(SIGN_IN_WAIT_MS)).uid;
+            const decision = decideHomeScreen({ ...facts, half: homeScreenHalf(uid, read(HOME_SCREEN_HALF_KEY)) });
+            if (decision.done) {
+                this.storageService.setItem(HOME_SCREEN_DONE_KEY, String(now));
+            }
+            if (decision.row === 'no-prompt') {
+                this.storageService.setItem(HOME_SCREEN_NO_PROMPT_KEY, String(now));
+            }
+            if (decision.row) {
+                this.apiService.logShare(HOME_SCREEN_CONTENT, decision.row, { crew: this.pin, locale: this.locale });
+            }
+            this.gamesTonight = tonight;
+            this.homeScreen = decision.show;
+        } catch (e) { }
     }
 
     /**

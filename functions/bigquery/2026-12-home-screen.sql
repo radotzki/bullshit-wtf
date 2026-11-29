@@ -1,0 +1,61 @@
+-- PUT IT ON YOUR HOME SCREEN (game/: components/home-screen). NO SCHEMA CHANGE: nothing to run before a
+-- deploy. The rows land in the existing `shares` table (see 2026-11-shares.sql), content_type 'home-screen',
+-- the game's PIN in capitals in crew_id; a test game sends none (the server drops it):
+--   seen-prompt, seen-ios        the ask half: the card showed (Android prompt / iPhone Safari card)
+--   control-prompt, control-ios  the other half, at the same moment and on the same terms: nothing showed
+--   accepted, dismissed          the browser's install prompt was accepted or cancelled (Android)
+--   not-now, ios-got-it          the card's own buttons
+--   no-prompt                    an Android Chrome in the ask half was due the ask, but held no prompt
+-- A browser is counted once, ever: one seen-* or control-* row, at the end of a night's third game it hosted.
+-- A visit or a game opened from the icon carries the tag home-screen (visits.tag, opened_games.campaign).
+--
+-- Unit: the host's browser (shares.uid). Outcome: that browser plays again (joins, as host or guest, a
+-- game of 2+ players) on days 2 to 14 after the row. Read about 3 weeks after the deploy: the ask fires
+-- only at a host's third game of a night, so the halves fill slowly (a few dozen hosts a week, at today's
+-- volume). iPhones caveat: a home-screen web app on an iPhone may keep its own storage, so a host who
+-- comes back through the icon can arrive with a new anonymous id and look like they never came back.
+-- Read the prompt (Android) rows as the clean series; count icon games directly with query 3.
+
+-- ---------------------------------------------------------------------------
+-- Read-only queries. Each has a date range; move it as time passes.
+
+-- 1. Return by half and device: share of counted hosts who played again on days 2 to 14.
+-- WITH counted AS (
+--   SELECT uid, MIN(time) AS t,
+--     ARRAY_AGG(method ORDER BY time LIMIT 1)[OFFSET(0)] AS method
+--   FROM `bullshit-wtf-prod.analytics.shares`
+--   WHERE content_type = 'home-screen' AND method IN ('seen-prompt', 'seen-ios', 'control-prompt', 'control-ios')
+--     AND time >= TIMESTAMP('2026-12-14') AND uid IS NOT NULL
+--   GROUP BY uid
+-- ),
+-- again AS (
+--   SELECT DISTINCT c.uid
+--   FROM counted c
+--   JOIN `bullshit-wtf-prod.analytics.users` u ON u.uid = c.uid
+--     AND u.time >= TIMESTAMP_ADD(c.t, INTERVAL 1 DAY) AND u.time < TIMESTAMP_ADD(c.t, INTERVAL 14 DAY)
+--   JOIN `bullshit-wtf-prod.analytics.closed_games` g ON g.id = u.pin AND g.players >= 2
+--   WHERE IFNULL(u.via, '') NOT LIKE 'test%'
+-- )
+-- SELECT IF(STARTS_WITH(method, 'seen'), 'ask', 'control') AS half,
+--   REGEXP_EXTRACT(method, r'-(prompt|ios)$') AS device,
+--   COUNT(*) AS hosts, COUNTIF(a.uid IS NOT NULL) AS played_again,
+--   ROUND(SAFE_DIVIDE(COUNTIF(a.uid IS NOT NULL), COUNT(*)), 3) AS return_rate
+-- FROM counted c LEFT JOIN again a USING (uid)
+-- WHERE c.t < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 14 DAY)
+-- GROUP BY half, device ORDER BY device, half;
+
+-- 2. The funnel: rows per method (accepted / seen-prompt is the install rate on Android).
+-- SELECT method, COUNT(*) AS rows_, COUNT(DISTINCT uid) AS browsers, COUNT(DISTINCT crew_id) AS games
+-- FROM `bullshit-wtf-prod.analytics.shares`
+-- WHERE content_type = 'home-screen' AND time >= TIMESTAMP('2026-12-14')
+-- GROUP BY method ORDER BY rows_ DESC;
+
+-- 3. Games and visits opened from the icon, per ISO week.
+-- SELECT FORMAT_TIMESTAMP('%G-W%V', time) AS week, COUNT(*) AS games
+-- FROM `bullshit-wtf-prod.analytics.opened_games`
+-- WHERE campaign = 'home-screen' AND time >= TIMESTAMP('2026-12-14')
+-- GROUP BY week ORDER BY week;
+-- SELECT FORMAT_TIMESTAMP('%G-W%V', time) AS week, COUNT(DISTINCT view) AS page_views
+-- FROM `bullshit-wtf-prod.analytics.visits`
+-- WHERE tag = 'home-screen' AND kind = 'view' AND time >= TIMESTAMP('2026-12-14')
+-- GROUP BY week ORDER BY week;

@@ -174,6 +174,16 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Bullshit","alternateName":"בולשיט","url":"https://bullshit.wtf/","description":"A free party game for phones. Everyone writes a lie to fill in a strange true fact, then tries to find the truth among all the answers.","genre":["Party game","Trivia","Bluffing"],"gamePlatform":"Web browser","playMode":"MultiPlayer","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":12},"inLanguage":["en","he"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <!-- BS:LD:END -->
   <meta name="theme-color" content="#db7151">
+  <!--
+    Home screen (components/home-screen): the web app manifest and the icon a phone puts on its home
+    screen. Android's Chrome offers its own install prompt only for a page with a manifest; the game
+    holds that prompt back and offers it to a host after the night's third game (home-screen.ts).
+    An iPhone uses the apple-touch-icon. The manifest's start_url carries ?via=home-screen, so a visit
+    and a game opened from the icon are counted as such. scripts/build-he.js puts the Hebrew manifest
+    and title between the BS:MANIFEST markers in he.html.
+  -->
+  <!-- BS:MANIFEST:START --><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Bullshit"><!-- BS:MANIFEST:END -->
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <base href="/">
 

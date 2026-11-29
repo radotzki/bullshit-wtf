@@ -112,6 +112,7 @@ let out = swap(html, 'META', hebrewMeta);
 out = swap(out, 'LOAD', loading);
 out = swap(out, 'LD', `\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  `);
 out = swap(out, 'ABOUT', about);
+out = swap(out, 'MANIFEST', '<link rel="manifest" href="/manifest-he.webmanifest"><meta name="apple-mobile-web-app-title" content="בולשיט">');
 // The build may add its own attributes to <html> (data-beasties-container): change only the language.
 if (!/<html lang="en"[ >]/.test(out)) {
     throw new Error('build-he: <html lang="en"> not found in dist/index.html');

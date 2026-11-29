@@ -38,6 +38,7 @@ import { QrCodeComponent } from './components/qr-code/qr-code.component';
 import { InviteComponent } from './components/invite/invite.component';
 import { ShareResultsComponent } from './components/share-results/share-results.component';
 import { HostAskComponent } from './components/host-ask/host-ask.component';
+import { HomeScreenComponent } from './components/home-screen/home-screen.component';
 import { InviteGroupComponent } from './components/invite-group/invite-group.component';
 import { ChallengeShareComponent } from './components/challenge/challenge-share.component';
 import { ChallengeVersusComponent } from './components/challenge/challenge-versus.component';
@@ -81,6 +82,7 @@ import { HanukkahNightComponent } from './components/hanukkah-night/hanukkah-nig
         InviteComponent,
         ShareResultsComponent,
         HostAskComponent,
+        HomeScreenComponent,
         InviteGroupComponent,
         ChallengeShareComponent,
         ChallengeVersusComponent,
