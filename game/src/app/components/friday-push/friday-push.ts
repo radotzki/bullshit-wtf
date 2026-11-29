@@ -35,6 +35,15 @@ export const FRIDAY_PUSH_DONE_KEY = 'BS_FRIDAY_PUSH_DONE';
 /** The subscription's id (from the server), kept to turn the ping off; there only while it is on. */
 export const FRIDAY_PUSH_SID_KEY = 'BS_FRIDAY_PUSH_SID';
 
+/** The push token the server holds for this browser, to see when FCM hands out another (refreshPushToken). */
+export const FRIDAY_PUSH_TOKEN_KEY = 'BS_FRIDAY_PUSH_TOKEN';
+
+/** When this browser last asked for its token again (ms). */
+export const FRIDAY_PUSH_CHECKED_KEY = 'BS_FRIDAY_PUSH_CHECKED';
+
+/** How often the token is asked for again, at most: once a day. */
+export const TOKEN_CHECK_MS = 24 * 3600 * 1000;
+
 /** The games this browser hosted (PINs and times), newest first. */
 export const HOSTED_GAMES_KEY = 'BS_HOSTED_GAMES';
 
@@ -241,4 +250,62 @@ export async function pushWorker(nav: any): Promise<any> {
         });
     }
     return reg;
+}
+
+/** The part of localStorage the token check uses. */
+export interface KeyStore {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+    removeItem(key: string): void;
+}
+
+export interface TokenCheck {
+    storage: KeyStore;
+    now: number;
+    /** Notification.permission now. */
+    permission: string;
+    /** Asks FCM for this browser's token (FCM itself hands out a new one when the old is due). */
+    getToken: () => Promise<string | null>;
+    /** The server's op 'refresh': moves the row to the new token. */
+    send: (was: string, token: string) => Promise<{ sid?: string; gone?: boolean }>;
+}
+
+/**
+ * A push token can change: FCM renews an old one when it is asked for, and a browser can re-register. The
+ * server only knows the token it was given, so a changed one would silently stop the pings and, at the
+ * next send, the row would be deleted as expired. So, where the ping is on and notifications are still
+ * allowed, the create page asks for the token again at most once a day (TOKEN_CHECK_MS) and, when it is
+ * another, hands it to the server with the old id: the row moves, the old one goes.
+ * Resolves to false only when the server says the old row is gone (turned off or expired): the id is then
+ * forgotten, and the ping is off in this browser. Anything else (no answer, no token) changes nothing.
+ */
+export async function refreshPushToken(c: TokenCheck): Promise<boolean> {
+    const sid = c.storage.getItem(FRIDAY_PUSH_SID_KEY);
+    if (!sid) {
+        return false;
+    }
+    const last = Number(c.storage.getItem(FRIDAY_PUSH_CHECKED_KEY));
+    if (c.permission !== 'granted' || (last > 0 && c.now - last >= 0 && c.now - last < TOKEN_CHECK_MS)) {
+        return true;
+    }
+    c.storage.setItem(FRIDAY_PUSH_CHECKED_KEY, String(c.now));
+    try {
+        const token = await c.getToken();
+        if (!token || token === c.storage.getItem(FRIDAY_PUSH_TOKEN_KEY)) {
+            return true;
+        }
+        const answer = await c.send(sid, token);
+        if (answer && answer.gone) {
+            c.storage.removeItem(FRIDAY_PUSH_SID_KEY);
+            c.storage.removeItem(FRIDAY_PUSH_TOKEN_KEY);
+            return false;
+        }
+        if (answer && typeof answer.sid === 'string' && answer.sid) {
+            c.storage.setItem(FRIDAY_PUSH_SID_KEY, answer.sid);
+            c.storage.setItem(FRIDAY_PUSH_TOKEN_KEY, token);
+        }
+        return true;
+    } catch (e) {
+        return true;
+    }
 }

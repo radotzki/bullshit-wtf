@@ -37,6 +37,7 @@ function memoryStore(subs = {}) {
     return {
         subs, runs,
         put: async (sid, sub) => { subs[sid] = sub; },
+        one: async (sid) => subs[sid] || null,
         remove: async (sid) => { delete subs[sid]; },
         all: async () => subs,
         markSent: async (sid, t, day) => { if (subs[sid]) Object.assign(subs[sid], { lastSent: t, lastSentDay: day }); },
@@ -105,6 +106,20 @@ test('who is due when: Hebrew at 20:00 Israel, English at 17:00 on its own clock
     assert.ok(p.dueNow(sub({ tz: '../../etc' }), at('2026-12-04T15:00:00Z')).due);
 });
 
+test('a host who said yes in this Friday\'s hours waits for the next Friday; a yes earlier that day does not', () => {
+    // English, New York (UTC-5 in December): 17:00 local is 22:00 UTC.
+    const fri17 = at('2026-12-04T22:00:00Z');
+    const fri18 = at('2026-12-04T23:00:00Z');
+    const yesAt1730 = sub({ locale: 'en', tz: 'America/New_York', created: at('2026-12-04T22:30:00Z') });
+    assert.strictEqual(p.dueNow(yesAt1730, fri18).due, false, 'not minutes after the yes');
+    assert.strictEqual(p.dueNow(yesAt1730, at('2026-12-11T22:00:00Z')).due, true, 'the next Friday, as usual');
+    const yesAtNoon = sub({ locale: 'en', tz: 'America/New_York', created: at('2026-12-04T17:00:00Z') });
+    assert.strictEqual(p.dueNow(yesAtNoon, fri17).due, true, 'a yes before the hour gets that evening\'s ping');
+    // Hebrew, Israel (UTC+2 in December): 20:00 local is 18:00 UTC.
+    const heYes = sub({ locale: 'he', created: at('2026-12-04T18:10:00Z') });
+    assert.strictEqual(p.dueNow(heYes, at('2026-12-04T19:00:00Z')).due, false);
+});
+
 test('the phone\'s zone is kept only when it is a real zone name', () => {
     assert.strictEqual(p.cleanZone('America/Argentina/Buenos_Aires'), 'America/Argentina/Buenos_Aires');
     assert.strictEqual(p.cleanZone('Asia/Jerusalem'), 'Asia/Jerusalem');
@@ -146,6 +161,28 @@ test('turning off deletes the row; twice is fine; a bad id is refused', async ()
     await assert.rejects(p.unsubscribe({}, store), { code: 'NO_SID' });
 });
 
+test('a changed token: the row moves to the new token\'s id, all else kept, the old row gone', async () => {
+    const store = memoryStore();
+    const { sid } = await p.subscribe({ token: TOKEN(6), locale: 'he', uid: 'uidR', tz: 'Asia/Jerusalem' }, store, 1000);
+    await store.markSent(sid, 5000, '2026-12-04');
+    const moved = await p.refresh({ op: 'refresh', was: sid, token: TOKEN(7) }, store);
+    assert.notStrictEqual(moved.sid, sid);
+    assert.strictEqual(moved.sid, p.subscriptionId(TOKEN(7)));
+    assert.deepStrictEqual(Object.keys(store.subs), [moved.sid]);
+    assert.deepStrictEqual(store.subs[moved.sid], {
+        token: TOKEN(7), locale: 'he', uid: 'uidR', tz: 'Asia/Jerusalem', created: 1000, lastSent: 5000, lastSentDay: '2026-12-04',
+    }, 'the last send is kept, so a token that changes on Friday evening is not sent to twice');
+    // The same token again: nothing moves.
+    assert.deepStrictEqual(await p.refresh({ was: moved.sid, token: TOKEN(7) }, store), { sid: moved.sid });
+    assert.deepStrictEqual(Object.keys(store.subs), [moved.sid]);
+    // The old id is no row any more (turned off, or expired): the phone is told, and nothing is made.
+    assert.deepStrictEqual(await p.refresh({ was: sid, token: TOKEN(8) }, store), { gone: true });
+    assert.deepStrictEqual(Object.keys(store.subs), [moved.sid]);
+    await assert.rejects(p.refresh({ was: 'bad', token: TOKEN(8) }, store), { code: 'NO_SID' });
+    await assert.rejects(p.refresh({ was: sid, token: 'short' }, store), { code: 'NO_TOKEN' });
+    await assert.rejects(p.refresh(null, store), { code: 'NO_SID' });
+});
+
 test('the message: the subscriber\'s language, a tagged link straight to a new game, data only, a short life', () => {
     const he = p.pushMessage('S'.repeat(22), { token: TOKEN(4), locale: 'he', uid: null, created: 0 }, 'https://api.example/');
     assert.strictEqual(he.token, TOKEN(4));
@@ -154,6 +191,9 @@ test('the message: the subscriber\'s language, a tagged link straight to a new g
     assert.strictEqual(he.data.lang, 'he');
     assert.strictEqual(he.data.sid, 'S'.repeat(22));
     assert.strictEqual(he.data.api, 'https://api.example/');
+    assert.strictEqual(he.data.uid, '', 'no uid: an empty string, FCM data is strings only');
+    const withUid = p.pushMessage('S'.repeat(22), { token: TOKEN(4), locale: 'he', uid: 'uidA', created: 0 }, '');
+    assert.strictEqual(withUid.data.uid, 'uidA', 'the anonymous uid rides along, so a tap\'s row joins the split');
     assert.strictEqual(he.notification, undefined, 'data only: the game\'s service worker shows it');
     Object.values(he.data).forEach(v => assert.strictEqual(typeof v, 'string', 'FCM data values are strings'));
     assert.strictEqual(he.webpush.headers.TTL, String(6 * 3600));
@@ -256,6 +296,8 @@ test('the rows in `shares`: the ask\'s carry the PIN, a tap and an off carry non
     assert.strictEqual(cleanShare({ content_type: 'friday-push', method: 'seen-ask' }), null, 'the ask without a PIN');
     assert.deepStrictEqual(cleanShare({ content_type: 'friday-push', method: 'opened', crew: 'REAL', locale: 'en' }),
         { content_type: 'friday-push', method: 'opened', crew_id: null, locale: 'en', uid: null });
+    assert.deepStrictEqual(cleanShare({ content_type: 'friday-push', method: 'opened', locale: 'en', uid: 'uidA' }),
+        { content_type: 'friday-push', method: 'opened', crew_id: null, locale: 'en', uid: 'uidA' }, 'a tap carries the uid from the push');
     assert.strictEqual(cleanShare({ content_type: 'friday-push', method: 'sent' }), null, 'a phone may not write the send\'s rows');
 
     rows.length = 0;

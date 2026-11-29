@@ -614,7 +614,8 @@ exports.onShare = functions.https.onRequest(http('onShare', (req, res) => {
 }));
 
 // FRIDAY GAME NIGHT (controllers/friday-push.ts): the phone saves its push token here after the host said
-// yes and the browser allowed it ({ op: 'on', token, locale, uid, tz }), and turns the ping off ({ op: 'off', sid }),
+// yes and the browser allowed it ({ op: 'on', token, locale, uid, tz }), moves it to a changed token ({ op: 'refresh',
+// was, token }), and turns the ping off ({ op: 'off', sid }),
 // from the create page or from the ping's own button (the service worker, as text/plain JSON: no preflight).
 exports.fridayPush = functions.https.onRequest(http('fridayPush', (req, res) => {
     cors(req, res, async () => {
@@ -622,6 +623,9 @@ exports.fridayPush = functions.https.onRequest(http('fridayPush', (req, res) => 
             const body = hostHereBody(req);
             if (body && (body as any).op === 'off') {
                 return res.status(200).send(await fridayPush.unsubscribe(body, fridayPushStore()));
+            }
+            if (body && (body as any).op === 'refresh') {
+                return res.status(200).send(await fridayPush.refresh(body, fridayPushStore()));
             }
             return res.status(200).send(await fridayPush.subscribe(body, fridayPushStore(), Date.now()));
         } catch (e) {

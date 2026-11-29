@@ -20,6 +20,9 @@
 // BASE_PERMISSIONS of src/requirePermissions.ts), copied below. When the installed tool lists
 // more for these targets, those are asked too.
 //
+// Then, whatever that answer was, it reads whether the APIs the Friday timer (a scheduled function)
+// needs are on: APIS below. An API that is off stops the run too, and is named.
+//
 // Three outcomes, and only the first lets the run go on:
 //   - every permission is held: exit 0;
 //   - one or more are missing: exit 1, each is named, with the release step that needs it;
@@ -56,7 +59,32 @@ const NEEDS = {
     ],
     '2. Deploy the database rules': ['firebasedatabase.instances.update'],
     '3. Deploy the site': ['firebasehosting.sites.update'],
+    // The Friday game-night send (fridayPushSend) is a scheduled function: the functions step makes
+    // or updates its Cloud Scheduler job (firebase-tools, gcp/cloudscheduler.js: createOrReplaceJob
+    // gets, then creates or patches the job; a removed schedule deletes it). The tool's own list has
+    // none of these, so without them the functions went live and then the step failed, and the
+    // rules and the site were never released. Role: Cloud Scheduler Admin.
+    '1. Deploy all functions: the Friday timer (Cloud Scheduler)': [
+        'cloudscheduler.jobs.get',
+        'cloudscheduler.jobs.create',
+        'cloudscheduler.jobs.update',
+        'cloudscheduler.jobs.delete',
+    ],
 };
+// The APIs a release needs on, beyond the one the question itself needs. A 1st-gen scheduled
+// function needs both (firebase-functions, v1/cloud-functions.js, __requiredAPIs). When one is off
+// the tool tries to switch it on itself, mid-run; switching an API on is the owner's step, never a
+// side effect of a release, so the run stops before anything is released instead.
+// The read is the tool's own (ensureApiEnabled.js, check): GET serviceusage.googleapis.com/v1/
+// projects/<id>/services/<api>, which the tool already makes for every API before each deploy, so
+// it needs nothing the account didn't already need (serviceusage.services.get).
+const APIS = {
+    'cloudscheduler.googleapis.com': 'Cloud Scheduler API',
+    'pubsub.googleapis.com': 'Cloud Pub/Sub API',
+};
+const API_ORIGIN = 'https://serviceusage.googleapis.com';
+// Where the owner is sent for the Friday timer's setup.
+const FRIDAY_SETUP = 'DEPLOYING.md, "Friday game night", steps 3 and 4';
 // The tool's name for each step's target.
 const TARGETS = {
     '1. Deploy all functions': 'functions',
@@ -140,6 +168,72 @@ async function check(project, needs, request, origin = ORIGIN) {
     return { ok: true, kind: 'held', lines: permissions.map(p => `held: ${scrub(p)}`) };
 }
 
+// Whether each API of APIS is on. Resolves to { ok, kind, off, lines }: 'held' when all are
+// ENABLED, 'off' (with the APIs named) when Google says one is not, 'refused' for any answer
+// that is not a plain state. All are asked, so one run names every API that is off.
+async function checkApis(project, request, apis = APIS, origin = API_ORIGIN) {
+    const off = [];
+    const lines = [];
+    let unknown = false;
+    for (const api of Object.keys(apis).sort()) {
+        const place = `${origin.replace(/^https?:\/\//, '')}/v1/projects/${project}/services/${api}`;
+        let answer;
+        try {
+            answer = await request({
+                url: `${origin}/v1/projects/${project}/services/${api}`,
+                method: 'GET',
+                headers: { 'x-goog-user-project': project },
+            });
+        } catch (e) {
+            unknown = true;
+            lines.push(...noAnswer(place, e));
+            continue;
+        }
+        const status = answer && Number(answer.status);
+        const data = answer ? answer.data : null;
+        const state = status === 200 && data && typeof data === 'object' && !Array.isArray(data) ? data.state : undefined;
+        if (state === 'ENABLED') {
+            lines.push(`on: ${api}`);
+        } else if (state === 'DISABLED') {
+            off.push(api);
+            lines.push(`off: ${api}   (${apis[api]}; needed by: 1. Deploy all functions, the Friday timer)`);
+        } else {
+            unknown = true;
+            lines.push(`${scrub(String(status))} to GET ${scrub(place)}`);
+            const fields = status === 200 ? null : errorFields(typeof data === 'string' ? data : JSON.stringify(data === undefined ? null : data));
+            if (fields && fields.length) {
+                for (const [k, v] of fields) {
+                    lines.push(`    ${k}: ${v}`);
+                }
+            } else {
+                lines.push('    (the answer is not the state Google documents; its text is not shown)');
+            }
+        }
+    }
+    if (unknown) {
+        return { ok: false, kind: 'refused', off, lines };
+    }
+    if (off.length) {
+        return { ok: false, kind: 'off', off, lines };
+    }
+    return { ok: true, kind: 'held', off, lines };
+}
+
+function reportApis(project, result) {
+    if (result.ok) {
+        return `The APIs a release needs are on in ${project}:\n\n` + result.lines.map(l => '  ' + l).join('\n');
+    }
+    const head = result.kind === 'off'
+        ? `Deploy stopped, nothing released. ${result.off.length === 1 ? 'An API' : 'APIs'} the Friday timer needs ${result.off.length === 1 ? 'is' : 'are'} off in ${project}:`
+        : `Deploy stopped, nothing released. Google did not say whether the APIs the Friday timer needs are on in ${project}:`;
+    const what = result.kind === 'off'
+        ? 'Switch it on in the Google Cloud console (APIs and services, Library), wait five minutes, then\n'
+        : 'A 403 can mean the account lacks serviceusage.services.get (role "Service Usage Consumer"); a\n' +
+          '"timed out" means Google or the network did not answer in time. Then\n';
+    return head + '\n\n' + result.lines.map(l => '  ' + l).join('\n') + '\n\n' + what +
+        `start a new run by hand on master. Do not re-run this one. See ${FRIDAY_SETUP}.`;
+}
+
 // Whether an error is a time-out: this script's own limit, the request library's ("network
 // timeout at: ...", which carries no code and the name "Error"), or the system's. The error's
 // text is only matched here, never printed.
@@ -191,7 +285,10 @@ function report(project, result) {
         return `Deploy stopped, nothing released. The deploy account lacks ${result.missing.length === 1 ? 'a permission' : 'permissions'} on ${project}:\n\n` +
             result.lines.map(l => '  ' + l).join('\n') + '\n\n' +
             'Give the account a role that holds it (Google Cloud console, IAM; see DEPLOYING.md, "The Firebase\n' +
-            'key"), wait five minutes, then start a new run by hand on master. Do not re-run this one.';
+            'key"), wait five minutes, then start a new run by hand on master. Do not re-run this one.' +
+            (result.missing.some(p => p.startsWith('cloudscheduler.'))
+                ? `\nFor cloudscheduler.*: the role "Cloud Scheduler Admin". See ${FRIDAY_SETUP}.`
+                : '');
     }
     return 'Deploy stopped, nothing released. Google did not say which permissions the deploy account holds,\n' +
         `so the run cannot know that a release on ${project} would be whole:\n\n` +
@@ -267,19 +364,31 @@ async function main(project) {
     } catch (e) {
         result = { ok: false, kind: 'refused', lines: ['The question could not be asked: ' + scrub(String((e && (e.code || e.name)) || 'error')).slice(0, 80)] };
     }
+    // Asked whatever the first answer was, so one run names everything that is missing.
+    let apis;
+    try {
+        apis = await checkApis(project, googleRequest());
+    } catch (e) {
+        apis = { ok: false, kind: 'refused', off: [], lines: ['The question could not be asked: ' + scrub(String((e && (e.code || e.name)) || 'error')).slice(0, 80)] };
+    }
     let out = report(project, result);
     if (!toolList) {
         out += '\n\n(The installed Firebase tool\'s own list could not be read; the list in this script was asked.)';
     }
+    out += '\n\n' + reportApis(project, apis);
     console.log(out);
     if (!result.ok) {
         const title = result.kind === 'missing' ? 'Deploy stopped, nothing released: a permission is missing' : 'Deploy stopped, nothing released: permissions unknown';
         console.log('::error title=' + title + '::' + result.lines.map(l => l.trim()).join('; ').replace(/[\r\n]+/g, ' '));
     }
+    if (!apis.ok) {
+        const title = apis.kind === 'off' ? 'Deploy stopped, nothing released: an API is off' : 'Deploy stopped, nothing released: API state unknown';
+        console.log('::error title=' + title + '::' + apis.lines.filter(l => !l.startsWith('on: ')).map(l => l.trim()).join('; ').replace(/[\r\n]+/g, ' ') + '. See ' + FRIDAY_SETUP);
+    }
     if (process.env.GITHUB_STEP_SUMMARY) {
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### The deploy account\'s permissions\n\n```\n' + out.replace(/```/g, "'''") + '\n```\n');
     }
-    return result.ok ? 0 : 1;
+    return result.ok && apis.ok ? 0 : 1;
 }
 
 if (require.main === module) {
@@ -295,4 +404,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { NEEDS, TARGETS, SCOPES, ASK_TIMEOUT, TOTAL_TIMEOUT, wanted, check, report, googleRequest, noAnswer };
+module.exports = { NEEDS, TARGETS, APIS, checkApis, reportApis, SCOPES, ASK_TIMEOUT, TOTAL_TIMEOUT, wanted, check, report, googleRequest, noAnswer };

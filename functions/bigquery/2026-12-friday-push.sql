@@ -5,19 +5,21 @@
 --   granted, denied          the browser's permission prompt, after YES
 --   subscribed, failed       the subscription was saved / the token or the save failed
 --     (the rows above carry the game's PIN in capitals in crew_id; a test game sends none)
---   opened, unsubscribed     a tap on Friday's ping / turned off (create page or the ping's button), no PIN
+--   opened, unsubscribed     a tap on Friday's ping / turned off (create page or the ping's button), no PIN;
+--                            from the ping itself, with the subscriber's uid
 --   sent, expired            the Friday send, one per subscriber: delivered to FCM / token gone (row deleted)
 -- A browser is counted in the test once: one seen-ask or control row, at the end of a game it hosted, once it
 -- has hosted a game (ASK_AFTER_HOSTED = 1), and only where web push works.
 -- Games opened from the ping carry the campaign tag push-friday (opened_games.campaign, visits.tag).
 --
 -- Unit: the host's browser (shares.uid). Outcome: that browser plays again (joins a game of 2+ players, as
--- host or guest) on days 2 to 28 after its row: four Fridays. Read in January.
+-- host or guest) from 24 hours to 28 days after its row (the night of the row itself left out): four
+-- Fridays. Read in January.
 
 -- ---------------------------------------------------------------------------
 -- Read-only queries. Each has a date range; move it as time passes.
 
--- 1. Return by half: share of counted hosts who played again on days 2 to 28.
+-- 1. Return by half: share of counted hosts who played again from 24 hours to 28 days after their row.
 -- WITH counted AS (
 --   SELECT uid, MIN(time) AS t, ARRAY_AGG(method ORDER BY time LIMIT 1)[OFFSET(0)] AS method
 --   FROM `bullshit-wtf-prod.analytics.shares`
@@ -56,3 +58,11 @@
 -- FROM `bullshit-wtf-prod.analytics.opened_games`
 -- WHERE campaign = 'push-friday' AND players >= 2 AND time >= TIMESTAMP('2026-12-14')
 -- GROUP BY day ORDER BY day;
+
+-- 4. Taps: of the subscribers, how many opened a ping, joined by uid (the ping carries it).
+-- SELECT COUNT(DISTINCT s.uid) AS subscribed, COUNT(DISTINCT o.uid) AS opened_any
+-- FROM `bullshit-wtf-prod.analytics.shares` s
+-- LEFT JOIN `bullshit-wtf-prod.analytics.shares` o ON o.uid = s.uid
+--   AND o.content_type = 'friday-push' AND o.method = 'opened' AND o.time > s.time
+-- WHERE s.content_type = 'friday-push' AND s.method = 'subscribed' AND s.uid IS NOT NULL
+--   AND s.time >= TIMESTAMP('2026-12-14');

@@ -8,7 +8,7 @@ import { questionPacks, seasonalPack, packFits, packIcon, KIDS_PACK, chosenPack,
 import { CreateStrings, createStrings } from './create-strings';
 import { StorageService } from '../../services/storage.service';
 import { FridayPushStrings, fridayPushWords } from '../../components/friday-push/friday-push';
-import { fridayPushOn, turnOffFridayPush } from '../../components/friday-push/friday-push.component';
+import { fridayPushOn, refreshFridayPush, turnOffFridayPush } from '../../components/friday-push/friday-push.component';
 
 @Component({
     standalone: false,
@@ -60,9 +60,14 @@ export class CreateGameComponent implements OnInit {
         this.askedPack = typeof params.pack === 'string' && params.pack !== KIDS_PACK ? params.pack : null;
         this.usePack = params.pack !== 'none';
 
-        fridayPushOn(this.storageService).then(on => {
+        fridayPushOn(this.storageService).then(async on => {
             this.pushOn = on;
             this.cd.markForCheck();
+            // The ping's tap lands here, and hosts start here: the place to keep the push token current.
+            if (on && !(await refreshFridayPush(this.apiService, this.storageService))) {
+                this.pushOn = false;
+                this.cd.markForCheck();
+            }
         });
     }
 

@@ -11,6 +11,9 @@
 //   database rule). <sid> is a hash of the browser's token, so the same browser subscribing twice is one
 //   row, and the phone keeps it to turn the ping off. A row holds the token, the language, the phone's
 //   time zone, the browser's anonymous uid (for BigQuery), and when it was made and last sent.
+// - A browser's push token can change (FCM refreshes old tokens; a browser can re-register). The create
+//   page asks for the token again at most once a day and, when it changed, sends it with the old id
+//   (op 'refresh'): the row moves to the new token's id with everything else kept, and the old row goes.
 // - Turning off (on the create page, or "Stop Friday pings" on the notification) deletes the row.
 //   A token FCM says is gone (the browser unsubscribed, the app was removed) is deleted on the send.
 // - The scheduler starts a run every hour from Thursday to Saturday (UTC). Each run takes
@@ -118,11 +121,18 @@ export function subscriberZone(sub: { locale?: any; tz?: any }): string {
     return zone === 'device' ? cleanZone(sub && sub.tz) || FALLBACK_ZONE : zone;
 }
 
-/** Is it this subscriber's Friday hour now (or the hour after), and not sent yet this Friday? The answer's day marks the send. */
+/**
+ * Is it this subscriber's Friday hour now (or the hour after), and not sent yet this Friday? The answer's day
+ * marks the send. Not for a host who said yes within this Friday's hours: they are at game night already, and
+ * a ping minutes after their yes is noise. Their first ping is the next Friday.
+ */
 export function dueNow(sub: Subscription, now: number): { due: boolean; day: string } {
-    const c = localClock(now, subscriberZone(sub));
+    const zone = subscriberZone(sub);
+    const c = localClock(now, zone);
     const hour = PUSH_HOURS[pushLocale(sub.locale)].hour;
-    const due = c.weekday === 5 && c.hour >= hour && c.hour < hour + LATE_HOURS && sub.lastSentDay !== c.day;
+    const made = typeof sub.created === 'number' ? localClock(sub.created, zone) : null;
+    const justNow = !!made && made.day === c.day && made.hour >= hour;
+    const due = c.weekday === 5 && c.hour >= hour && c.hour < hour + LATE_HOURS && sub.lastSentDay !== c.day && !justNow;
     return { due, day: c.day };
 }
 
@@ -160,6 +170,8 @@ export interface Subscription {
 /** What the database and the sender look like to this file, so it can be tested without either. */
 export interface PushStore {
     put(sid: string, sub: Subscription): Promise<void>;
+    /** One row, or null. */
+    one(sid: string): Promise<Subscription | null>;
     remove(sid: string): Promise<void>;
     all(): Promise<{ [sid: string]: Subscription } | null>;
     markSent(sid: string, at: number, day: string): Promise<void>;
@@ -183,6 +195,33 @@ export async function subscribe(body: any, store: PushStore, now: number): Promi
     const uid = typeof body.uid === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(body.uid) ? body.uid : null;
     const sid = subscriptionId(token);
     await store.put(sid, { token, locale: pushLocale(body.locale), uid, tz: cleanZone(body.tz), created: now });
+    return { sid };
+}
+
+/**
+ * The phone's token changed ({ op: 'refresh', was: <the id it keeps>, token: <the new token> }): the row
+ * moves to the new token's id with its language, zone, uid and last send kept (so a token that changes on
+ * a Friday evening is not sent to twice), and the old row is deleted. { gone: true } when the old row is
+ * no more (turned off, or deleted as expired): the phone then forgets its id, and the ping is off there.
+ */
+export async function refresh(body: any, store: PushStore): Promise<{ sid: string } | { gone: true }> {
+    const was = cleanSid(body && body.was);
+    if (!was) {
+        throw Object.assign(new Error('No subscription id'), { code: 'NO_SID' });
+    }
+    const token = cleanToken(body.token);
+    if (!token) {
+        throw Object.assign(new Error('No push token'), { code: 'NO_TOKEN' });
+    }
+    const old = await store.one(was);
+    if (!old || typeof old !== 'object') {
+        return { gone: true };
+    }
+    const sid = subscriptionId(token);
+    if (sid !== was) {
+        await store.put(sid, { ...old, token });
+        await store.remove(was);
+    }
     return { sid };
 }
 
@@ -210,6 +249,9 @@ export function pushMessage(sid: string, sub: Subscription, api: string) {
             url: pushLink(locale),
             lang: locale,
             sid,
+            // The browser's anonymous uid, the id every other row of the ping carries, so a tap's
+            // "opened" row joins the split and the games after it. Not personal. FCM data is strings only.
+            uid: sub.uid || '',
             // Where the service worker reports a tap and an off: the functions' own address.
             api,
         },

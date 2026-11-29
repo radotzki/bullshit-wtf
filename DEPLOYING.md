@@ -78,7 +78,17 @@ Things to know:
   - functions: `cloudfunctions.functions.list`, `.create`, `.get`, `.update`, `.delete` and
     `cloudfunctions.operations.get`;
   - database rules: `firebasedatabase.instances.update`;
-  - site: `firebasehosting.sites.update`.
+  - site: `firebasehosting.sites.update`;
+  - the Friday timer (the scheduled function `fridayPushSend`, see "Friday game night"):
+    `cloudscheduler.jobs.get`, `.create`, `.update` and `.delete` (role **Cloud Scheduler Admin**).
+    The tool's own list has none of these: without them the functions went live, then the step
+    failed, and the rules and the site were not released.
+
+  The same step then reads whether the **Cloud Scheduler API** and the **Cloud Pub/Sub API** are on
+  (`serviceusage.googleapis.com`, `services.get`: the same read the tool makes for every API before a
+  deploy). If one is off, the step fails and names it ("off: cloudscheduler.googleapis.com"), and
+  nothing is released: the tool would otherwise try to switch it on itself mid-run, and switching an
+  API on is the owner's step. Both answers are printed in one run, so a run names everything missing.
 
   If the installed tool lists more for these three, those are asked too. The run goes on only
   when Google answers that all are held. If one is missing, the step fails, names it and the
@@ -2541,23 +2551,31 @@ game is counted by its campaign tag. Code: `game/src/app/components/friday-push`
 - **Off**: the create page says "Friday game night ping is on" with TURN OFF, in a browser where it is on;
   the ping itself has "Stop Friday pings" where the platform shows buttons (Android, desktop; not iPhone).
   Either deletes the subscription. A token FCM reports gone is deleted on the next send.
+- **A changed token**: FCM renews a browser's token from time to time. Where the ping is on, the create page
+  asks for the token again at most once a day and, when it is another, the server moves the row to it
+  (`fridayPush` with `op: 'refresh'`), keeping the language, zone, uid and last send. Without that the pings
+  would stop and the row be deleted as expired.
 - **The service worker** has no fetch handler and caches nothing: pages and files load exactly as without it.
   It is registered only in a browser that said yes and allowed notifications. Hosting sends it `no-cache`.
 - **The send**: `fridayPushSend` is a scheduled function (Cloud Scheduler, cron `0 * * * 4,5,6` in UTC: every
   hour from Thursday to Saturday, which holds Friday in every time zone). Each run takes
   `qHistory/fridayPush/runs/<UTC hour>` in a transaction (a doubled run of the same hour sends nothing) and
-  sends to the subscribers whose Friday hour it is in their zone, or the hour after if a run was missed. A
+  sends to the subscribers whose Friday hour it is in their zone, or the hour after if a run was missed (but
+  not to a host who said yes within those same hours: their first ping is the next Friday). A
   row keeps the local day of its last send, so nobody gets two in one Friday. The clock changes are the
   zone database's (Node's Intl), not ours. A ping not delivered within 6 hours is dropped. Subscriptions are in `qHistory/fridayPush/subs`, the
   server's path (no new database rule).
 - **Rows** in `shares`, content_type `friday-push` (no schema change): `seen-ask`, `control`, `accepted`,
   `declined`, `granted`, `denied`, `subscribed`, `failed` (with the game's PIN in crew_id; a test game sends
-  none), `opened` and `unsubscribed` (no PIN), and the send's own `sent` and `expired`, one per subscriber.
+  none), `opened` and `unsubscribed` (no PIN; from the ping, with the subscriber's anonymous uid, which the
+  ping carries in its data), and the send's own `sent` and `expired`, one per subscriber.
   Queries: `functions/bigquery/2026-12-friday-push.sql`.
 
-**Before the merge that releases it: steps 3 and 4 below.** The release deploys a new scheduled function;
-without the Cloud Scheduler API and the deploy account's role, the functions step fails and that release
-ships nothing (functions, rules or site).
+**Before the merge that releases it: steps 3 and 4 below.** The release deploys a new scheduled function.
+Without the Cloud Scheduler and Pub/Sub APIs on, and the deploy account's Cloud Scheduler Admin role, the
+permission check ("Check the deploy account's permissions") stops the run before anything is released, and
+names the missing API ("off: ...") or permission ("missing: cloudscheduler.jobs...."). Do steps 3 and 4,
+wait five minutes, and start a new run by hand on master.
 
 **Off until the owner sets it up.** As merged, the phone never asks (no key in the config) and the Friday send
 finds no subscriber. To switch it on (owner, once; nothing here is secret):
@@ -2571,8 +2589,8 @@ finds no subscriber. To switch it on (owner, once; nothing here is secret):
 3. Google Cloud console, same project: the **Firebase Cloud Messaging API** (V1), the **Cloud Scheduler API**
    and the **Cloud Pub/Sub API** switched on (APIs and services). A scheduled function needs the last two.
 4. The deploy account (see "The Firebase key") also needs to make the Friday job: **Cloud Scheduler Admin**
-   (and Pub/Sub Editor if the first deploy says so). Without it the functions step fails with a 403 on
-   `cloudscheduler.googleapis.com`, which "Show why the step failed" names.
+   (and Pub/Sub Editor if the first deploy says so). Without it the permission check stops the run and
+   names the `cloudscheduler.jobs.*` permissions it lacks; nothing is released.
 5. If the web API key is restricted to a list of APIs (Google Cloud console, Credentials), add the
    **Firebase Installations API** and the **FCM Registration API**: the phone uses them to get its token.
 

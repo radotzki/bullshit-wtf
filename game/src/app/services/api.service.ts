@@ -1018,6 +1018,11 @@ export class ApiService {
         return this.post<{ sid: string }>('fridayPush', { op: 'on', token, locale, uid, tz });
     }
 
+    /** The browser's token changed: the server moves the row from the old id (was) to the new token. */
+    refreshFridayPush(was: string, token: string): Promise<{ sid?: string; gone?: boolean }> {
+        return this.post<{ sid?: string; gone?: boolean }>('fridayPush', { op: 'refresh', was, token });
+    }
+
     /** Turns the ping off on the server (the subscription is deleted). */
     stopFridayPush(sid: string): Promise<unknown> {
         return this.post('fridayPush', { op: 'off', sid });

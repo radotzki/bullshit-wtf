@@ -8,6 +8,7 @@ export function fridayPushStore(): PushStore {
     const subs = fridayPushRef.child('subs');
     return {
         put: (sid, sub) => subs.child(sid).set(sub),
+        one: (sid) => get<Subscription>(subs.child(sid)),
         remove: (sid) => subs.child(sid).remove(),
         all: () => get<{ [sid: string]: Subscription }>(subs),
         markSent: (sid, at, day) => subs.child(sid).update({ lastSent: at, lastSentDay: day }),

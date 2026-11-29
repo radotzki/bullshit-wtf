@@ -159,6 +159,80 @@ test('the phone\'s time zone is read at opt-in, for an English host\'s 17:00 on 
     assert.match(f.fridayPushStrings.he.text, /בשמונה בערב/);
 });
 
+/** A localStorage in memory. */
+function keys(init = {}) {
+    const m = Object.assign({}, init);
+    return { m, getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } };
+}
+const DAY = 24 * 3600 * 1000;
+const tokenCheck = (storage, over = {}) => {
+    const sent = [];
+    let asked = 0;
+    const c = Object.assign({
+        storage, now: 10 * DAY, permission: 'granted',
+        getToken: async () => { asked++; return 'tok-new'; },
+        send: async (was, token) => { sent.push([was, token]); return { sid: 'N'.repeat(22) }; },
+    }, over);
+    return { c, sent, asked: () => asked };
+};
+
+test('a changed push token is handed to the server with the old id, and kept', async () => {
+    const storage = keys({ BS_FRIDAY_PUSH_SID: 'O'.repeat(22), BS_FRIDAY_PUSH_TOKEN: 'tok-old' });
+    const { c, sent } = tokenCheck(storage);
+    assert.strictEqual(await f.refreshPushToken(c), true);
+    assert.deepStrictEqual(sent, [['O'.repeat(22), 'tok-new']]);
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_SID, 'N'.repeat(22));
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_TOKEN, 'tok-new');
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_CHECKED, String(10 * DAY));
+});
+
+test('the same token: nothing is sent; and the token is asked for at most once a day', async () => {
+    const storage = keys({ BS_FRIDAY_PUSH_SID: 'O'.repeat(22), BS_FRIDAY_PUSH_TOKEN: 'tok-new' });
+    const first = tokenCheck(storage);
+    assert.strictEqual(await f.refreshPushToken(first.c), true);
+    assert.deepStrictEqual(first.sent, []);
+    assert.strictEqual(first.asked(), 1);
+    const soon = tokenCheck(storage, { now: 10 * DAY + DAY - 1 });
+    await f.refreshPushToken(soon.c);
+    assert.strictEqual(soon.asked(), 0, 'not again within a day');
+    const later = tokenCheck(storage, { now: 11 * DAY });
+    await f.refreshPushToken(later.c);
+    assert.strictEqual(later.asked(), 1);
+    const clockBack = tokenCheck(storage, { now: 5 * DAY });
+    await f.refreshPushToken(clockBack.c);
+    assert.strictEqual(clockBack.asked(), 1, 'a clock set back does not stop the checks');
+});
+
+test('the server says the row is gone: the ping is off in this browser', async () => {
+    const storage = keys({ BS_FRIDAY_PUSH_SID: 'O'.repeat(22), BS_FRIDAY_PUSH_TOKEN: 'tok-old' });
+    const { c } = tokenCheck(storage, { send: async () => ({ gone: true }) });
+    assert.strictEqual(await f.refreshPushToken(c), false);
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_SID, undefined);
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_TOKEN, undefined);
+});
+
+test('no check where the ping is off or notifications are no longer allowed; a failure changes nothing', async () => {
+    const off = tokenCheck(keys());
+    assert.strictEqual(await f.refreshPushToken(off.c), false);
+    assert.strictEqual(off.asked(), 0);
+    const storage = keys({ BS_FRIDAY_PUSH_SID: 'O'.repeat(22), BS_FRIDAY_PUSH_TOKEN: 'tok-old' });
+    const blocked = tokenCheck(storage, { permission: 'denied' });
+    assert.strictEqual(await f.refreshPushToken(blocked.c), true);
+    assert.strictEqual(blocked.asked(), 0);
+    const failing = tokenCheck(storage, { send: async () => { throw new Error('offline'); } });
+    assert.strictEqual(await f.refreshPushToken(failing.c), true);
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_SID, 'O'.repeat(22));
+    assert.strictEqual(storage.m.BS_FRIDAY_PUSH_TOKEN, 'tok-old');
+    const noToken = tokenCheck(keys({ BS_FRIDAY_PUSH_SID: 'O'.repeat(22) }), { getToken: async () => null });
+    assert.strictEqual(await f.refreshPushToken(noToken.c), true);
+    assert.deepStrictEqual(noToken.sent, []);
+    // The card keeps the token it saved, and the create page runs the check.
+    const card = fs.readFileSync(path.join(app, 'components', 'friday-push', 'friday-push.component.ts'), 'utf8');
+    assert.match(card, /setItem\(FRIDAY_PUSH_TOKEN_KEY, token\)/);
+    const page = fs.readFileSync(path.join(app, 'pages', 'create-game', 'create-game.component.ts'), 'utf8');
+    assert.match(page, /refreshFridayPush\(this\.apiService, this\.storageService\)/);
+});
+
 test('the service worker is registered only on a yes, and waited for until active', async () => {
     const calls = [];
     const listeners = {};
@@ -248,6 +322,22 @@ test('a tap opens a new game, tagged push-friday, and counts an opened row', asy
     assert.strictEqual(closed, 1);
     assert.deepStrictEqual(w.opened, ['https://bullshit.wtf/create-game?via=push-friday&lang=en']);
     assert.deepStrictEqual(w.fetched, [{ url: API + 'onShare', body: { content_type: 'friday-push', method: 'opened', locale: 'en' } }]);
+});
+
+test('a tap and an off carry the uid the push brought, so their rows join the split; a bad uid is dropped', async () => {
+    const w = worker();
+    await w.fire('push', fcm({ title: 't', body: 'b', lang: 'en', sid: SID, api: API, uid: 'uidA_1-x' }));
+    const data = JSON.parse(JSON.stringify(w.shown[0].options.data));
+    assert.strictEqual(data.uid, 'uidA_1-x');
+    await w.fire('notificationclick', { action: '', notification: { close: () => { }, data } });
+    await w.fire('notificationclick', { action: 'off', notification: { close: () => { }, data } });
+    assert.deepStrictEqual(w.fetched.filter(x => x.url === API + 'onShare').map(x => x.body), [
+        { content_type: 'friday-push', method: 'opened', locale: 'en', uid: 'uidA_1-x' },
+        { content_type: 'friday-push', method: 'unsubscribed', locale: 'en', uid: 'uidA_1-x' },
+    ]);
+    const bad = worker();
+    await bad.fire('push', fcm({ title: 't', lang: 'en', sid: SID, api: API, uid: 'has spaces <b>' }));
+    assert.strictEqual(JSON.parse(JSON.stringify(bad.shown[0].options.data)).uid, '');
 });
 
 test('unsubscribe: "Stop Friday pings" deletes the subscription on the server and in the browser, and opens nothing', async () => {

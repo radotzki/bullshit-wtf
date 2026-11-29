@@ -6,7 +6,8 @@
  * as without it, and the home-screen app (manifest.webmanifest) is unchanged.
  *
  * - push: shows Friday's message (sent by the functions' fridayPushSend as FCM data, so the words, the link
- *   and the language come with it). A push is always shown: browsers require it.
+ *   and the language come with it, and the subscriber's anonymous uid). A push is always shown: browsers
+ *   require it.
  * - notificationclick: a tap opens the link (a new game, ?via=push-friday) and counts an "opened" row;
  *   "Stop Friday pings", where the platform shows buttons, turns the ping off on the server and in the
  *   browser and counts an "unsubscribed" row.
@@ -39,6 +40,8 @@ function readPush(event) {
         lang: he ? 'he' : 'en',
         sid: /^[A-Za-z0-9_-]{22}$/.test(d.sid || '') ? d.sid : '',
         api: /^https:\/\/[a-z0-9.-]+\/$/.test(d.api || '') ? d.api : '',
+        // The browser's anonymous uid (the one the ping's other rows carry), so a tap's row joins them.
+        uid: /^[A-Za-z0-9_-]{1,128}$/.test(d.uid || '') ? d.uid : '',
     };
 }
 
@@ -55,6 +58,15 @@ self.addEventListener('push', function (event) {
         actions: [{ action: 'off', title: m.off }],
     }));
 });
+
+/** A row of the ping's own, with the subscriber's uid when the push carried one. */
+function row(m, method) {
+    var r = { content_type: 'friday-push', method: method, locale: m.lang };
+    if (m.uid) {
+        r.uid = m.uid;
+    }
+    return r;
+}
 
 function post(api, name, body) {
     if (!api) {
@@ -73,7 +85,7 @@ self.addEventListener('notificationclick', function (event) {
     if (event.action === 'off') {
         event.waitUntil(Promise.all([
             m.sid ? post(m.api, 'fridayPush', { op: 'off', sid: m.sid }) : Promise.resolve(),
-            post(m.api, 'onShare', { content_type: 'friday-push', method: 'unsubscribed', locale: m.lang }),
+            post(m.api, 'onShare', row(m, 'unsubscribed')),
             self.registration.pushManager.getSubscription().then(function (s) {
                 return s && s.unsubscribe();
             }).catch(function () { }),
@@ -81,7 +93,7 @@ self.addEventListener('notificationclick', function (event) {
         return;
     }
     event.waitUntil(Promise.all([
-        post(m.api, 'onShare', { content_type: 'friday-push', method: 'opened', locale: m.lang }),
+        post(m.api, 'onShare', row(m, 'opened')),
         self.clients.openWindow(m.url || '/create-game?via=push-friday'),
     ]));
 });
