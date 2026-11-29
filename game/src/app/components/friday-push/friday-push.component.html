@@ -1,0 +1,12 @@
+<div *ngIf="!closed" class="friday-push" [class.is-rtl]="rtl" [attr.dir]="rtl ? 'rtl' : 'ltr'" [attr.lang]="rtl ? 'he' : 'en'"
+    role="region" [attr.aria-label]="t.title">
+    <ng-container *ngIf="!answer">
+        <p class="fp-title">🔔 {{ t.title }}</p>
+        <p class="fp-text">{{ t.text }}</p>
+        <div class="fp-buttons">
+            <button class="button is-primary fp-yes" type="button" [class.is-loading]="busy" (click)="yes()">{{ t.yes }}</button>
+            <button class="button is-text fp-no" type="button" [disabled]="busy" (click)="no()">{{ t.no }}</button>
+        </div>
+    </ng-container>
+    <p *ngIf="answer" class="fp-answer">{{ answer }}</p>
+</div>

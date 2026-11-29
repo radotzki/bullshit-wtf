@@ -25,11 +25,14 @@ class FakeBigQuery {
 const fakeFunctions = {
     https: { onRequest: (h) => ({ __handler: h }) },
     database: { ref: () => ({ onWrite: (h) => ({ __trigger: h }) }) },
+    // The scheduled Friday ping (fridayPushSend): kept, not run.
+    pubsub: { schedule: () => ({ timeZone: () => ({ onRun: (h) => ({ __trigger: h }) }) }) },
 };
 // runWith keeps its options on the handler, so a test can read a function's limits.
 fakeFunctions.runWith = (opts) => ({
     https: { onRequest: (h) => ({ __handler: h, __runWith: opts }) },
     database: fakeFunctions.database,
+    pubsub: fakeFunctions.pubsub,
 });
 const noRef = () => ({ child: noRef, once: async () => ({ val: () => null }) });
 const fakeFirebase = {

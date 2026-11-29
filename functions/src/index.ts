@@ -24,6 +24,8 @@ import { laugh } from './controllers/laugh';
 import { joinPreviewPage, readPreviewGame } from './controllers/join-preview';
 import { caught, http, watched } from './report';
 import { sweepOldGames } from './controllers/old-games';
+import * as fridayPush from './controllers/friday-push';
+import { fcmSender, fridayPushStore } from './controllers/friday-push-store';
 
 // Error bodies always carry a readable message and a code, so the client
 // (and Sentry) never sees an empty object.
@@ -610,6 +612,39 @@ exports.onShare = functions.https.onRequest(http('onShare', (req, res) => {
         return res.status(200).send({ counted: !!row });
     });
 }));
+
+// FRIDAY GAME NIGHT (controllers/friday-push.ts): the phone saves its push token here after the host said
+// yes and the browser allowed it ({ op: 'on', token, locale, uid }), and turns the ping off ({ op: 'off', sid }),
+// from the create page or from the ping's own button (the service worker, as text/plain JSON: no preflight).
+exports.fridayPush = functions.https.onRequest(http('fridayPush', (req, res) => {
+    cors(req, res, async () => {
+        try {
+            const body = hostHereBody(req);
+            if (body && (body as any).op === 'off') {
+                return res.status(200).send(await fridayPush.unsubscribe(body, fridayPushStore()));
+            }
+            return res.status(200).send(await fridayPush.subscribe(body, fridayPushStore(), Date.now()));
+        } catch (e) {
+            if (!e || (e.code !== 'NO_TOKEN' && e.code !== 'NO_SID')) {
+                caught(e);
+            }
+            return res.status(400).send(errorBody(e));
+        }
+    });
+}));
+
+// Friday's send, at 16:00 Israel time (Cloud Scheduler keeps the time through the clock changes). It sends
+// only on an Israel Friday afternoon and once a Friday, whatever starts it (friday-push.ts, sendFriday).
+exports.fridayPushSend = functions
+    .runWith({ timeoutSeconds: 300, memory: '256MB' })
+    .pubsub.schedule(fridayPush.SEND_SCHEDULE).timeZone(fridayPush.SEND_TIME_ZONE)
+    .onRun(watched('fridayPushSend', async () => {
+        const project = process.env.GCLOUD_PROJECT || (process.env.FIREBASE_CONFIG ? JSON.parse(process.env.FIREBASE_CONFIG).projectId : '');
+        const api = `https://us-central1-${project}.cloudfunctions.net/`;
+        const result = await fridayPush.sendFriday(Date.now(), fridayPushStore(), fcmSender(), analytics.logPushRows, api);
+        console.log('fridayPushSend ' + JSON.stringify(result));
+        return null;
+    }));
 
 exports.tick = functions.database.ref('games/{pin}/tick').onWrite(watched('tick', (change, event) => {
     const pin = event.params.pin;

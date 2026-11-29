@@ -65,6 +65,8 @@ class FakeBigQuery {
 const fakeFunctions = {
     https: { onRequest: (h) => ({ __handler: h }) },
     database: { ref: () => ({ onWrite: (h) => ({ __trigger: h }) }) },
+    // The scheduled Friday ping (fridayPushSend): kept, not run.
+    pubsub: { schedule: () => ({ timeZone: () => ({ onRun: (h) => ({ __trigger: h }) }) }) },
 };
 fakeFunctions.runWith = () => fakeFunctions;
 const realLoad = Module._load;

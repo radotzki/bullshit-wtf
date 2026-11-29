@@ -32,12 +32,16 @@ const stand = {
     'join-preview': controller(['joinPreviewPage', 'readPreviewGame']),
     // The old games' sweep runs beside the gameState trigger (see old-games.ts); it never rejects.
     'old-games': { sweepOldGames: async () => null },
+    // The Friday ping's database rows and sender (friday-push-store.ts): not for this test.
+    'friday-push-store': { fridayPushStore: () => ({}), fcmSender: () => ({}) },
     'analytics': Object.assign(controller(['onJoinGame', 'onShare', 'onStateChange', 'onFork']),
         { cleanVia: () => null, cleanShare: (b) => b && b.content_type ? b : null }),
 };
 const fakeFunctions = {
     https: { onRequest: (h) => ({ __handler: h }) },
     database: { ref: () => ({ onWrite: (h) => ({ __trigger: h }) }) },
+    // The scheduled Friday ping (fridayPushSend): kept, not run.
+    pubsub: { schedule: () => ({ timeZone: () => ({ onRun: (h) => ({ __trigger: h }) }) }) },
 };
 fakeFunctions.runWith = () => fakeFunctions;
 const realLoad = Module._load;

@@ -62,6 +62,15 @@
             <p class="control action">
                 <button class="button is-primary is-medium is-fullwidth" type="submit" [class.is-loading]="loading">{{ t.create }}</button>
             </p>
+
+            <!-- FRIDAY GAME NIGHT's off switch (components/friday-push): only in a browser where the ping is on. -->
+            <p class="friday-push-off" *ngIf="pushOn || pushOffDone">
+                <ng-container *ngIf="pushOn">
+                    {{ pushWords.isOn }}
+                    <button class="button is-text is-small" type="button" (click)="turnOffPush()">{{ pushWords.turnOff }}</button>
+                </ng-container>
+                <ng-container *ngIf="pushOffDone">{{ pushWords.isOff }}</ng-container>
+            </p>
         </div>
     </form>
 </div>
