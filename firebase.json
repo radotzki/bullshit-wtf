@@ -46,11 +46,11 @@
       },
       {
         "regex": "^/portal/crazygames/?$",
-        "destination": "/index.html"
+        "destination": "/portal/crazygames.html"
       },
       {
         "regex": "^/he/portal/crazygames/?$",
-        "destination": "/he.html"
+        "destination": "/he/portal/crazygames.html"
       }
     ],
     "headers": [

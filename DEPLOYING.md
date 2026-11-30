@@ -2570,3 +2570,64 @@ GROUP BY method ORDER BY rows DESC
   Firebase emulators, `node .github/smoke/emulator-challenge.js`: in English and in Hebrew, table A plays a
   whole test game, a guest sends the challenge, table B opens the link, starts it, plays it to the end on
   the same questions, and every phone of table B shows both tables with table A's scores as stored.
+
+## Google tag (the Google Ads container)
+
+Every page a visitor can land on now carries the Google tag the owner's Google Ads setup gave, container
+`GTM-K5W8MS9C`, so Google Ads can see the visits its ads send (the Hebrew ads test: links tagged
+`ads-he-hanukkah` to `/he/hanukkah`, `ads-he-family` and `ads-he-party` to `/he`). Only the install: no
+conversion event, and the game's code never calls the tag.
+
+- **Where.** The snippet is written once, between the `BS:GTAG` markers of `game/src/index.html`, right
+  after the visit beacon. `game/seo/google-tag.js` reads it from there for the plain pages (the search
+  pages, `/daily` and `/he/daily`, the 404 page), and `copy-shared.js` hands it to the functions for the
+  past daily puzzle pages (`dailyPast`). `he.html` is a copy of the built `index.html`, and the join
+  preview (`joinPreview`) answers with the site's own page, so both carry it with no code of their own.
+  To change or remove the tag, change those few lines of `index.html` and nothing else.
+- **Not on:** `/privacy` and `/he/privacy` (they carry no script at all, by `game/test/privacy.test.js`),
+  and the join preview's last-resort page (a blank page that reloads itself after two seconds).
+- **Not in the CrazyGames version.** No ads visitor lands inside CrazyGames' frame, so nothing of Google's
+  advertising loads there. `game/scripts/build-portal.js` writes that version's two pages,
+  `portal/crazygames.html` and `he/portal/crazygames.html`: the built `index.html` and `he.html` without
+  the `BS:GTAG` block, and nothing else changed. `firebase.json` now sends `/portal/crazygames` and
+  `/he/portal/crazygames` to them (before: to `index.html` and `he.html`); the headers on those
+  addresses are as they were. This is the one place the pages differ from the snippet as the owner sent
+  it: there it is left out whole, and wherever it loads it is unchanged. The address with a slash on
+  the end (`/portal/crazygames/`) now answers with a redirect to the one without, as every page file does.
+- **What it does** is set in Tag Manager and Google Ads, not in this repository. The page only loads
+  `https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C` (async) and starts `window.dataLayer`. With the
+  container's tags it may set Google's cookies and send the visit to Google: the privacy page's words
+  (`game/scripts/privacy-text.js`) are not changed here and need the owner's say.
+- **No header stands in its way:** the site sends no Content-Security-Policy but `frame-ancestors` on the
+  CrazyGames address, and has no service worker.
+- **Deploy** as any merge: functions and hosting together. Until the functions are live, only the past
+  daily puzzle pages lack the tag.
+- **Test visits reach Google too:** a play-test from `?via=test` loads the tag like any visit. Our own
+  counts still leave tests out; Google's do not know the tag.
+
+**How to read it.** Google's side is in Google Ads and Tag Manager (the owner's sign-in). Ours: what the
+ads sent, from the visits table, which the tag does not touch:
+
+```sql
+WITH v AS (
+  SELECT view, ANY_VALUE(tag) AS tag, ANY_VALUE(page) AS page,
+    LOGICAL_OR(IFNULL(created, FALSE)) AS created
+  FROM `bullshit-wtf-prod.analytics.visits`
+  WHERE time >= TIMESTAMP('2026-12-01') AND view IS NOT NULL
+    AND tag LIKE 'ads-%' AND NOT IFNULL(bot, FALSE)
+  GROUP BY view)
+SELECT tag, page, COUNT(*) AS views, COUNTIF(created) AS created_games
+FROM v GROUP BY tag, page ORDER BY tag, views DESC
+```
+
+A view that opens on `/he/hanukkah` and taps Start becomes a new view on `/create-game` with the same tag,
+so read a tag's views and created games together.
+
+- **Checked** with `game/test/google-tag.test.js` (the snippet as the owner sent it, once in `<head>` of
+  every built page, after the beacon, the id in one file, none on the privacy page, none on the CrazyGames
+  version's pages, which differ from the site's by that block alone, no `gtag` in the app),
+  `functions/test/daily-past.test.js`, the browser smoke test (all 70 pages draw with the tag's host
+  refused, as an ad blocker would), and by opening `/`, `/he`, `/how-to-play`, `/he/hanukkah`, `/daily` and
+  a missing page of the built site in Chromium: each asks for `gtm.js?id=GTM-K5W8MS9C` once, and the visit
+  beacon's rows and the `?via=` tag are the same with the tag allowed and refused. `/portal/crazygames` and
+  `/he/portal/crazygames` draw the CrazyGames home and ask for nothing of Google's tag.

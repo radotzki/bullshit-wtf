@@ -7,10 +7,14 @@
 // the earliest `day` in functions/data/daily-questions.json, so the home's puzzle line
 // (pages/landing/daily-line.ts) shows from the same date as the puzzle, and none of the
 // questions or answers reach the game's bundle.
+// For the game only, it also writes terms-ready.ts: whether the terms page will be built, which is
+// when game/scripts/terms-text.js has none of the owner's [OWNER: ...] blanks left. The portal's home
+// shows its "Terms" link only then, so no link ever points at a page the build didn't write.
 // For the functions only, it writes plain-scripts.ts: the two scripts every plain page of the site
 // carries in <head> (the arrival note of game/seo/arrival-note.js, and the visit beacon between the
 // BS:VISIT markers of game/src/index.html), for the past daily puzzle pages the dailyPast function
 // serves (controllers/daily-past.ts), so those pages count visits and arrivals like the search pages.
+// With them goes the Google tag (game/seo/google-tag.js, from the BS:GTAG markers of the same file).
 const fs = require('fs');
 const path = require('path');
 
@@ -38,10 +42,16 @@ if (path.resolve(dest).startsWith(path.join(__dirname, 'game') + path.sep)) {
         '// Made by copy-shared.js from functions/data/daily-questions.json. Do not edit.\n' +
         '// The daily puzzle\'s first day in each language (null: no question yet).\n' +
         'export const DAILY_FIRST_DAY: { en: string | null; he: string | null } = ' + JSON.stringify(first) + ';\n');
+    const { termsBlanks } = require(path.join(__dirname, 'game', 'scripts', 'terms-text.js'));
+    fs.writeFileSync(path.join(dest, 'terms-ready.ts'),
+        '// Made by copy-shared.js from game/scripts/terms-text.js. Do not edit.\n' +
+        '// Whether the build writes /terms and /he/terms: true only with no [OWNER: ...] blank left.\n' +
+        'export const TERMS_READY: boolean = ' + JSON.stringify(termsBlanks().length === 0) + ';\n');
 }
 
 if (path.resolve(dest).startsWith(path.join(__dirname, 'functions') + path.sep)) {
     const { ARRIVAL_NOTE } = require(path.join(__dirname, 'game', 'seo', 'arrival-note.js'));
+    const { GOOGLE_TAG } = require(path.join(__dirname, 'game', 'seo', 'google-tag.js'));
     const index = fs.readFileSync(path.join(__dirname, 'game', 'src', 'index.html'), 'utf8');
     const m = /<!-- BS:VISIT:START -->\s*(<script>[\s\S]*?<\/script>)\s*<!-- BS:VISIT:END -->/.exec(index);
     fs.writeFileSync(path.join(dest, 'plain-scripts.ts'),
@@ -49,5 +59,7 @@ if (path.resolve(dest).startsWith(path.join(__dirname, 'functions') + path.sep))
         '/** The arrival note every plain page writes into <head>. */\n' +
         'export const ARRIVAL_NOTE = ' + JSON.stringify(ARRIVAL_NOTE) + ';\n' +
         '/** The visit beacon of the site\'s pages (empty if the game\'s page carries none). */\n' +
-        'export const VISIT_BEACON = ' + JSON.stringify(m ? m[1] : '') + ';\n');
+        'export const VISIT_BEACON = ' + JSON.stringify(m ? m[1] : '') + ';\n' +
+        '/** The Google tag of the site\'s pages (game/seo/google-tag.js). */\n' +
+        'export const GOOGLE_TAG = ' + JSON.stringify(GOOGLE_TAG) + ';\n');
 }

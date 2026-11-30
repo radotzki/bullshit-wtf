@@ -181,3 +181,17 @@ test('the real question file: every public day renders in both languages, and no
     const map = past.sitemap(real, now);
     assert.ok(map.indexOf('2026-11-18') < 0 && map.indexOf('2026-11-19') < 0);
 });
+
+test('the Google tag goes into <head> right after the beacon, on every page the function serves, when it is given', () => {
+    const tag = '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TEST"></script>';
+    const withTag = Object.assign({ tag }, scripts);
+    const now = at('2026-11-21T12:00:00Z');
+    for (const html of [past.dayPage(bank, 'en', '2026-11-15', now, withTag), past.dayPage(bank, 'he', '2026-11-15', now, withTag),
+        past.listPage(bank, 'en', now, withTag), past.missingPage('he', withTag)]) {
+        const head = html.slice(0, html.indexOf('</head>'));
+        assert.ok(head.includes(`${scripts.beacon}\n  ${tag}\n`));
+        assert.strictEqual(html.split('googletagmanager.com').length, 2);
+    }
+    // Without one (the tests above), the page carries no trace of it.
+    assert.ok(!page('en', '2026-11-15', now).includes('googletagmanager'));
+});
