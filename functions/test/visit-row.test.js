@@ -76,6 +76,7 @@ function openPage({ href, referrer = '', ua, language = 'en-US', stored = {}, se
     const writes = [];
     const store = (data) => ({
         get length() { return Object.keys(data).length; },
+        key: (i) => (i < Object.keys(data).length ? Object.keys(data)[i] : null),
         getItem: (k) => (k in data ? data[k] : null),
         setItem: (k, v) => { writes.push(k); data[k] = String(v); },
         removeItem: (k) => { writes.push(k); delete data[k]; },
@@ -210,6 +211,16 @@ test('a returning browser is not a first visit, and each page load is a new view
     assert.notStrictEqual(got[0].view, got[1].view);
     assert.deepStrictEqual([got[0].ref, got[0].tag, got[0].device_kind, got[0].locale], [null, null, 'desktop', 'en']);
     assert.ok(JSON.stringify(got).indexOf('nickname') < 0);
+    // What another script keeps in local storage is not the game's: an ad newcomer with only the
+    // Google tag's ad-click entry is still a first visit, and a player who also has it is not.
+    rows.length = 0;
+    quiet();
+    const ad = openPage({ href: 'https://bullshit.wtf/he/hanukkah?gclid=abc', ua: DESKTOP, stored: { _gcl_ls: '{"schema":"gcl"}' } });
+    const back = openPage({ href: 'https://bullshit.wtf/he/hanukkah?gclid=abc', ua: DESKTOP, stored: { _gcl_ls: '{"schema":"gcl"}', BS_PLAYER: '{"nickname":"x"}' } });
+    await ad.deliver();
+    await back.deliver();
+    loud();
+    assert.deepStrictEqual(visits().map(r => r.first_visit), [true, false]);
 });
 
 test('a play-test link marks its rows as tests, and the mark stays for the tab', async () => {
