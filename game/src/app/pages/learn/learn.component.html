@@ -38,4 +38,6 @@
             {{ t.havePin }} <a class="join" routerLink="/join-game" [queryParams]="langQuery">{{ t.join }}</a>
         </p>
     </div>
+    <!-- Privacy and Terms, the last line of the screen (components/legal-foot). -->
+    <app-legal-foot [lang]="t.lang"></app-legal-foot>
 </div>

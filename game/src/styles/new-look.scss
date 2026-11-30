@@ -235,6 +235,8 @@ $icons: (
     .lang-switch { color: var(--nl-paper); font-size: 14px; font-weight: 600; text-decoration: none; border: 2px solid var(--nl-plum-line); border-radius: 999px; padding: 8px 14px; }
   }
   .arcade-form[dir="rtl"] .title, [dir="rtl"] .arcade-form .title, .arcade-form:lang(he) .title { letter-spacing: 0; transform: rotate(3deg); }
+  // Privacy and Terms, the last line of create, join and how to play (components/legal-foot).
+  .legal-foot { padding: 10px 16px 14px; a { min-height: 40px; color: var(--nl-soft); font-family: inherit; font-size: 13px; font-weight: 500; opacity: 1; text-shadow: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } } }
   .arcade-form.join-game .controls, .arcade-form .controls-wrapper .controls { width: auto; flex: 1; max-width: 460px; }
   .arcade-form .create-game-controls-wrapper, .arcade-form .learn-wrapper { max-width: 520px; margin: 0 auto; }
   // How to play, inside the game
