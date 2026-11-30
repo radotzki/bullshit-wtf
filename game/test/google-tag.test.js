@@ -93,6 +93,36 @@ test('the Hebrew page is a copy of the built page, so it carries the tag too', (
     assert.strictEqual(count(head(he), GOOGLE_TAG), 1);
 });
 
+test('the CrazyGames version never carries it: its pages are the built pages without the block', () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'google-tag-portal-'));
+    fs.copyFileSync(path.join(root, 'src', 'index.html'), path.join(out, 'index.html'));
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-he.js'), out]);
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'build-portal.js'), out]);
+    const hosting = JSON.parse(fs.readFileSync(path.join(repo, 'firebase.json'), 'utf8')).hosting;
+    for (const [address, site] of [['/portal/crazygames', 'index.html'], ['/he/portal/crazygames', 'he.html']]) {
+        // The address goes to the page without the tag, and to no other.
+        const rule = hosting.rewrites.find(r => r.regex && new RegExp(r.regex).test(address));
+        assert.strictEqual(rule.destination, address + '.html', address);
+        const page = fs.readFileSync(path.join(out, rule.destination), 'utf8');
+        assert.doesNotMatch(page, /googletagmanager|GTM-|dataLayer|gtag\(|BS:GTAG:(START|END)/, address);
+        // The site's own page keeps it, and the two differ by that block alone.
+        const full = fs.readFileSync(path.join(out, site), 'utf8');
+        assert.strictEqual(count(full, GOOGLE_TAG), 1, site);
+        const block = /[ \t]*<!-- BS:GTAG:START -->[\s\S]*?<!-- BS:GTAG:END -->[ \t]*\n/.exec(full)[0];
+        assert.strictEqual(page, full.replace(block, ''), address);
+        assert.ok(block.includes(GOOGLE_TAG));
+    }
+    // No other address is served from those two pages, and no site address lost its page.
+    const toPortal = hosting.rewrites.filter(r => /portal/.test(r.destination || ''));
+    assert.strictEqual(toPortal.length, 2);
+    for (const address of ['/', '/he', '/create-game', '/he/c/abc', '/game-staging/ABCD']) {
+        assert.ok(!toPortal.some(r => new RegExp(r.regex).test(address)), address);
+    }
+    // The build runs it, after the Hebrew page is written.
+    const build = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts.build;
+    assert.match(build, /build-he\.js && node scripts\/build-portal\.js/);
+});
+
 test('the pages the functions serve get the same snippet from copy-shared.js', () => {
     const copy = fs.readFileSync(path.join(repo, 'copy-shared.js'), 'utf8');
     assert.match(copy, /require\(path\.join\(__dirname, 'game', 'seo', 'google-tag\.js'\)\)/);

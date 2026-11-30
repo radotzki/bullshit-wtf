@@ -46,9 +46,9 @@ function rewriteOf(p) {
     return null;
 }
 
-test('the portal paths serve the app, Hebrew from he.html', () => {
-    assert.strictEqual(rewriteOf('/portal/crazygames'), '/index.html');
-    assert.strictEqual(rewriteOf('/he/portal/crazygames'), '/he.html');
+test('the portal paths serve the app from pages of their own (scripts/build-portal.js: no Google tag), Hebrew from the Hebrew one', () => {
+    assert.strictEqual(rewriteOf('/portal/crazygames'), '/portal/crazygames.html');
+    assert.strictEqual(rewriteOf('/he/portal/crazygames'), '/he/portal/crazygames.html');
     assert.strictEqual(rewriteOf('/portal/other'), null);
 });
 

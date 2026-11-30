@@ -2532,9 +2532,14 @@ conversion event, and the game's code never calls the tag.
   To change or remove the tag, change those few lines of `index.html` and nothing else.
 - **Not on:** `/privacy` and `/he/privacy` (they carry no script at all, by `game/test/privacy.test.js`),
   and the join preview's last-resort page (a blank page that reloads itself after two seconds).
-- **On the CrazyGames version too** (`/portal/crazygames` is the same `index.html`): the container loads
-  inside CrazyGames' frame as well. If CrazyGames' rules or the owner want it out of there, that is a
-  change to the snippet, not made here.
+- **Not in the CrazyGames version.** No ads visitor lands inside CrazyGames' frame, so nothing of Google's
+  advertising loads there. `game/scripts/build-portal.js` writes that version's two pages,
+  `portal/crazygames.html` and `he/portal/crazygames.html`: the built `index.html` and `he.html` without
+  the `BS:GTAG` block, and nothing else changed. `firebase.json` now sends `/portal/crazygames` and
+  `/he/portal/crazygames` to them (before: to `index.html` and `he.html`); the headers on those
+  addresses are as they were. This is the one place the pages differ from the snippet as the owner sent
+  it: there it is left out whole, and wherever it loads it is unchanged. The address with a slash on
+  the end (`/portal/crazygames/`) now answers with a redirect to the one without, as every page file does.
 - **What it does** is set in Tag Manager and Google Ads, not in this repository. The page only loads
   `https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C` (async) and starts `window.dataLayer`. With the
   container's tags it may set Google's cookies and send the visit to Google: the privacy page's words
@@ -2565,8 +2570,10 @@ A view that opens on `/he/hanukkah` and taps Start becomes a new view on `/creat
 so read a tag's views and created games together.
 
 - **Checked** with `game/test/google-tag.test.js` (the snippet as the owner sent it, once in `<head>` of
-  every built page, after the beacon, the id in one file, none on the privacy page, no `gtag` in the app),
+  every built page, after the beacon, the id in one file, none on the privacy page, none on the CrazyGames
+  version's pages, which differ from the site's by that block alone, no `gtag` in the app),
   `functions/test/daily-past.test.js`, the browser smoke test (all 70 pages draw with the tag's host
   refused, as an ad blocker would), and by opening `/`, `/he`, `/how-to-play`, `/he/hanukkah`, `/daily` and
   a missing page of the built site in Chromium: each asks for `gtm.js?id=GTM-K5W8MS9C` once, and the visit
-  beacon's rows and the `?via=` tag are the same with the tag allowed and refused.
+  beacon's rows and the `?via=` tag are the same with the tag allowed and refused. `/portal/crazygames` and
+  `/he/portal/crazygames` draw the CrazyGames home and ask for nothing of Google's tag.

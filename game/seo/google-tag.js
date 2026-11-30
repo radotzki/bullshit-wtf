@@ -3,7 +3,8 @@
 // (seo/build-pages.js, seo/daily-page.js, scripts/build-404.js) write it right after the visit
 // beacon; copy-shared.js hands it to the functions for the past daily puzzle pages. he.html is a
 // copy of the built index.html, and the join preview answers with the site's own page, so both
-// carry it already. The privacy page carries no script at all, this one included.
+// carry it already. The privacy page carries no script at all, this one included, and the CrazyGames
+// version's pages are written without it (scripts/build-portal.js).
 const fs = require('fs');
 const path = require('path');
 
