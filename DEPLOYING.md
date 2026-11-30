@@ -2529,7 +2529,27 @@ conversion event, and the game's code never calls the tag.
   pages, `/daily` and `/he/daily`, the 404 page), and `copy-shared.js` hands it to the functions for the
   past daily puzzle pages (`dailyPast`). `he.html` is a copy of the built `index.html`, and the join
   preview (`joinPreview`) answers with the site's own page, so both carry it with no code of their own.
-  To change or remove the tag, change those few lines of `index.html` and nothing else.
+  To change or remove the tag, change that one script in `index.html` and nothing else.
+- **Held back for Europe.** Google's EU user consent policy asks for consent from visitors in the European
+  Economic Area, the United Kingdom and Switzerland before its tags fire, and the site has no consent
+  choice. So the block is one script that first reads the browser's time zone
+  (`Intl.DateTimeFormat().resolvedOptions().timeZone`) and, for a visitor who seems to be there, stops
+  before anything of Google's exists on the page: no request to Google's loader, no `dataLayer`, no
+  `gtag`. Everyone else gets what the owner's snippet gave: the loader (async, now added by the script),
+  `window.dataLayer` and `gtag('js', new Date())`. Held: every `Europe/` zone (which also covers Turkey,
+  Russia, Ukraine and other countries outside the policy); `Atlantic/Reykjavik`, `Atlantic/Canary`,
+  `Atlantic/Madeira`, `Atlantic/Azores`, `Atlantic/Jan_Mayen`, `Atlantic/Faroe`, `Arctic/Longyearbyen`,
+  `Africa/Ceuta`, `Asia/Nicosia`, `Asia/Famagusta`, and the French overseas regions inside the EU
+  (`America/Cayenne`, `America/Guadeloupe`, `America/Martinique`, `America/Marigot`, `Indian/Reunion`,
+  `Indian/Mayotte`); and any zone that names no place (none, `UTC`, `GMT`, `Etc/…`, and every name
+  without a `/`, such as `CET` or `GB`). The list is from the tz database's `zone.tab` (2026e); the
+  test reads the machine's copy and fails if one of those countries has a zone the hold lets through.
+  **What it misses:** a visitor in Europe whose device is set to another place's time zone gets the
+  tag; so would a browser that reports a merged zone name for Iceland or a French overseas region
+  (`Africa/Abidjan`, `Asia/Dubai`, `Africa/Nairobi`, `America/Puerto_Rico`), which today's browsers
+  don't. A VPN changes nothing either way: the sign is the device's clock setting, not its address.
+  The hold is in the block itself, so every page that carries the tag carries the hold, and
+  `game/seo/google-tag.js` refuses a block whose hold is missing. This is not a consent choice.
 - **Not on:** `/privacy` and `/he/privacy` (they carry no script at all, by `game/test/privacy.test.js`),
   and the join preview's last-resort page (a blank page that reloads itself after two seconds).
 - **Not in the CrazyGames version.** No ads visitor lands inside CrazyGames' frame, so nothing of Google's
@@ -2541,7 +2561,8 @@ conversion event, and the game's code never calls the tag.
   it: there it is left out whole, and wherever it loads it is unchanged. The address with a slash on
   the end (`/portal/crazygames/`) now answers with a redirect to the one without, as every page file does.
 - **What it does** is set in Tag Manager and Google Ads, not in this repository. The page only loads
-  `https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C` (async) and starts `window.dataLayer`. With the
+  `https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C` (async) and starts `window.dataLayer`, and
+  neither for a visitor the hold stops. With the
   container's tags it may set Google's cookies and send the visit to Google: the privacy page's words
   (`game/scripts/privacy-text.js`) are not changed here and need the owner's say.
 - **No header stands in its way:** the site sends no Content-Security-Policy but `frame-ancestors` on the
