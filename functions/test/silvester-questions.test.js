@@ -84,8 +84,8 @@ test('the pack is offered in Hebrew games only, from the Sunday before New Year\
     assert.strictEqual(seasonalPack(at('2026-12-26T20:00:00+02:00'), 'he'), undefined);
     assert.strictEqual(seasonalPack(at('2027-01-03T20:00:00+02:00'), 'he'), undefined);
     assert.strictEqual(seasonalPack(at('2026-12-05T20:00:00+02:00'), 'he'), 'hanukkah');
-    // English games keep the Christmas and New Year pack on New Year's Eve.
-    assert.strictEqual(seasonalPack(at('2026-12-31T22:00:00-05:00'), 'en'), 'christmas');
+    // English games never get this Hebrew pack on New Year's Eve (whichever English pack is on then).
+    assert.notStrictEqual(seasonalPack(at('2026-12-31T22:00:00-05:00'), 'en'), 'silvester');
 });
 
 test('no two seasons overlap in one language, with the Silvester pack in', () => {

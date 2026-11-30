@@ -7,7 +7,7 @@
       "1492",
       "800"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Pope_Sylvester_I",
+    "citation": "https://www.ewtn.com/catholicism/library/st-sylvester-pope-confessor-5887",
     "lang": "he",
     "pack": "silvester"
   },
@@ -19,7 +19,7 @@
       "תמרים",
       "שקדים"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Twelve_Grapes",
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
     "lang": "he",
     "pack": "silvester"
   },
@@ -31,7 +31,7 @@
       "1969",
       "1880"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
     "lang": "he",
     "pack": "silvester"
   },
@@ -43,19 +43,19 @@
       "שתייה ברחוב",
       "פעמוני כנסיות"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-05": {
-    "questionText": "הכדור של טיימס סקוור עשוי מאלפי משולשי קריסטל ושוקל כ-$blank$ טון",
-    "realAnswer": "5.4",
+    "questionText": "הכדור של טיימס סקוור עשוי מאלפי קריסטלים ושוקל כ-$blank$ טון",
+    "realAnswer": "5.6",
     "fakeAnswers": [
       "1.2",
       "20",
       "0.5"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
     "lang": "he",
     "pack": "silvester"
   },
@@ -67,7 +67,7 @@
       "סופת שלג",
       "תקלה במנוף"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
     "lang": "he",
     "pack": "silvester"
   },
@@ -79,43 +79,43 @@
       "365",
       "88"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Joya_no_Kane",
+    "citation": "https://www.bells.org/blog/why-do-japanese-bells-ring-108-times-new-year-eve",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-08": {
-    "questionText": "ביפן הדואר אוסף את כל גלויות השנה החדשה ומחלק את כולן $blank$",
+    "questionText": "ביפן הדואר מחלק את גלויות השנה החדשה שנשלחו בזמן $blank$",
     "realAnswer": "ב-1 בינואר",
     "fakeAnswers": [
       "בערב השנה החדשה",
       "ביום ההולדת של הקיסר",
       "ביום הראשון של האביב"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Nengaj%C5%8D",
+    "citation": "https://www.us.emb-japan.go.jp/jicc/nengajo-about.html",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-09": {
-    "questionText": "בדנמרק נהוג לזרוק בסילבסטר על הדלת של חברים $blank$ ישנות",
+    "questionText": "בדנמרק נהוג לזרוק בחצות $blank$ על הדלתות של חברים ושכנים",
     "realAnswer": "צלחות",
     "fakeAnswers": [
       "נעליים",
       "כריות",
       "עגבניות"
     ],
-    "citation": "https://en.wikipedia.org/wiki/New_Year%27s_Eve",
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-10": {
-    "questionText": "בברזיל רוב החוגגים לובשים בליל השנה החדשה בגדים בצבע $blank$",
+    "questionText": "בברזיל רבים מהחוגגים לובשים בליל השנה החדשה בגדים בצבע $blank$",
     "realAnswer": "לבן",
     "fakeAnswers": [
       "אדום",
       "ירוק",
       "שחור"
     ],
-    "citation": "https://en.wikipedia.org/wiki/R%C3%A9veillon",
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
     "lang": "he",
     "pack": "silvester"
   },
@@ -127,7 +127,7 @@
       "שנים עשר",
       "עשרה"
     ],
-    "citation": "https://en.wikipedia.org/wiki/R%C3%A9veillon",
+    "citation": "https://www.afar.com/magazine/new-years-traditions-from-around-the-world",
     "lang": "he",
     "pack": "silvester"
   },
@@ -139,7 +139,7 @@
       "סמהיין",
       "קיילי"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Hogmanay",
+    "citation": "https://www.mentalfloss.com/holidays/first-footing-scotland-new-years-day",
     "lang": "he",
     "pack": "silvester"
   },
@@ -151,7 +151,7 @@
       "קירח",
       "עם זקן"
     ],
-    "citation": "https://en.wikipedia.org/wiki/First-foot",
+    "citation": "https://www.nationalgeographic.com/travel/article/five-must-knows-about-hogmanay-afitz",
     "lang": "he",
     "pack": "silvester"
   },
@@ -163,7 +163,7 @@
       "לורד ביירון",
       "וולטר סקוט"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Auld_Lang_Syne",
+    "citation": "https://www.dictionary.com/e/auld-lang-syne-meaning/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -175,7 +175,7 @@
       "עוד כוס אחת",
       "הלילה הארוך"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Auld_Lang_Syne",
+    "citation": "https://www.dictionary.com/e/auld-lang-syne-meaning/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -187,7 +187,7 @@
       "מרקורי",
       "סטורן"
     ],
-    "citation": "https://en.wikipedia.org/wiki/January",
+    "citation": "https://www.dictionary.com/e/january/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -199,19 +199,19 @@
       "פיג'י",
       "ניו זילנד"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Kiritimati",
+    "citation": "https://www.nationalgeographic.com/culture/article/new-year-map-first-last-countries-international-date-line",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-18": {
-    "questionText": "בין המקומות המיושבים האחרונים שנכנסים לשנה החדשה, 25 שעות אחרי קיריטימטי: $blank$",
+    "questionText": "בין המקומות המיושבים האחרונים בעולם שנכנסים לשנה החדשה: $blank$",
     "realAnswer": "סמואה האמריקנית",
     "fakeAnswers": [
       "הוואי",
       "סמואה",
       "איי גלפגוס"
     ],
-    "citation": "https://en.wikipedia.org/wiki/UTC%E2%88%9211:00",
+    "citation": "https://www.nationalgeographic.com/culture/article/new-year-map-first-last-countries-international-date-line",
     "lang": "he",
     "pack": "silvester"
   },
@@ -223,7 +223,7 @@
       "31 בדצמבר",
       "1 בינואר"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Time_in_Samoa",
+    "citation": "https://earthsky.org/human-world/friday-december-30-2011-struck-from-samoan-calendar/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -235,7 +235,7 @@
       "הבטלר האחרון",
       "הנשף של הלורד"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Dinner_for_One",
+    "citation": "https://www.goethe.de/ins/ca/en/kul/loe/mag/21453028.html",
     "lang": "he",
     "pack": "silvester"
   },
@@ -247,19 +247,19 @@
       "לוחות שנה",
       "מכתבי אהבה"
     ],
-    "citation": "https://en.wikipedia.org/wiki/A%C3%B1o_Viejo",
+    "citation": "https://atlasobscura.com/articles/new-years-effigies-ecuador",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-22": {
-    "questionText": "בפינלנד ניבאו את השנה מצורת מתכת מותכת שנזרקה למים, עד שב-2018 נאסר בגלל $blank$",
-    "realAnswer": "העופרת שבה",
+    "questionText": "במקסיקו מסתובבים בסילבסטר עם $blank$ ריקה, כדי לטייל הרבה בשנה החדשה",
+    "realAnswer": "מזוודה",
     "fakeAnswers": [
-      "השריפות",
-      "הכנסייה",
-      "המחיר"
+      "צנצנת",
+      "עגלת קניות",
+      "קופסת עוגיות"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Molybdomancy",
+    "citation": "https://www.afar.com/magazine/new-years-traditions-from-around-the-world",
     "lang": "he",
     "pack": "silvester"
   },
@@ -271,7 +271,7 @@
       "חמוצים",
       "מיובשים"
     ],
-    "citation": "https://en.wikipedia.org/wiki/New_Year%27s_Eve",
+    "citation": "https://www.westernunion.com/blog/en/philippines-new-year-traditions/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -283,7 +283,7 @@
       "עוגות חצות",
       "כריות מתוקות"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Oliebol",
+    "citation": "https://dutchreview.com/culture/food/dutch-oliebollen/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -295,7 +295,7 @@
       "שקד",
       "פול"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Vasilopita",
+    "citation": "https://www.visitgreece.gr/experiences/gastronomy/traditional-cuisine/st-basils-cake/",
     "lang": "he",
     "pack": "silvester"
   },
@@ -307,7 +307,7 @@
       "תירס חם",
       "בטטה"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Hoppin%27_John",
+    "citation": "https://www.almanac.com/content/hoppin-john-good-luck-food-new-year",
     "lang": "he",
     "pack": "silvester"
   },
@@ -319,7 +319,7 @@
       "הדייגים",
       "הטלוויזיה האמריקאית"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Sydney_New_Year%27s_Eve",
+    "citation": "https://news.cityofsydney.nsw.gov.au/media-releases/sydney-sparkles-for-family-fireworks",
     "lang": "he",
     "pack": "silvester"
   },
@@ -331,19 +331,19 @@
       "מטריושקה",
       "סמובר"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Novy_God",
+    "citation": "https://www.timesofisrael.com/for-jews-from-former-ussr-new-years-eve-always-involves-a-christmas-style-tree/",
     "lang": "he",
     "pack": "silvester"
   },
   "silvester-26-he-29": {
-    "questionText": "בנובי גוד את המתנות מביא דד מורוז, יחד עם נכדתו $blank$",
+    "questionText": "בנובי גוד מופיעה לצד דד מורוז גם נכדתו, $blank$",
     "realAnswer": "סנגורוצ'קה",
     "fakeAnswers": [
       "מאשה",
       "קטיושה",
       "נטשה"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Snegurochka",
+    "citation": "https://www.al-monitor.com/originals/2019/12/israelis-take-soviet-novy-god-celebrations-to-heart.html",
     "lang": "he",
     "pack": "silvester"
   },
@@ -355,7 +355,7 @@
       "יוליוס קיסר",
       "יוסטיניאנוס"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Pope_Sylvester_I",
+    "citation": "https://www.britannica.com/biography/Saint-Sylvester-I",
     "lang": "he",
     "pack": "silvester"
   }

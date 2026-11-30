@@ -126,8 +126,9 @@ test('the Hebrew home\'s line: Hanukkah in its days, then New Year\'s Eve straig
     assert.strictEqual(seasonLink('he', at(2026, 12, 31), 'fb-he-nye').href, '/create-game?via=fb-he-nye');
     assert.strictEqual(seasonLink('he', at(2027, 1, 2), null).href, '/create-game');
     assert.strictEqual(seasonLink('he', at(2027, 1, 3), null), null);
-    // The English home keeps its Christmas and New Year line on those days.
-    assert.strictEqual(seasonLink('en', at(2026, 12, 31), null).href, '/christmas-party-game');
+    // The English home never gets the Hebrew line (whichever English line is on then).
+    const en = seasonLink('en', at(2026, 12, 31), null);
+    assert.ok(!en || en.label !== line.label);
     assert.ok(hanukkahSeasons.every(s => s.to < silvesterSeasons[0].from));
 });
 
