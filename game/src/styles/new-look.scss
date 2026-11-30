@@ -618,6 +618,8 @@ $icons: (
   // ===========================================================================================
   .round-intro {
     .screen-center { flex-direction: column; gap: 22px; padding: 0 20px; text-align: center; }
+    // The slips land from one and a half times their size: clipped here, so the page never grows a scroll bar meanwhile.
+    .game-main { overflow: clip; }
     .bullshit, .truth {
       @include t.sticker(var(--nl-paper));
       width: 100%; max-width: 30rem;
@@ -673,6 +675,8 @@ $icons: (
       .trophy { fill: var(--nl-ink); filter: none; opacity: .9; }
       .headline { font: 700 4.4rem/.95 var(--nl-display); letter-spacing: .02em; color: var(--nl-ink); text-shadow: none; }
       .winner-score { color: var(--nl-ink); font-weight: 800; margin-top: .35em; }
+      // A solo run's best and longest streak: ink on the gold card, like the points.
+      .run-best { color: var(--nl-ink); font-weight: 800; text-shadow: none; .run-streak-line { color: var(--nl-soft-ink); font-weight: 700; text-shadow: none; } }
       .you, .my-line, .tied { background: var(--nl-ink); color: var(--nl-paper); border-radius: 999px; font-weight: 700; }
     }
     .hint, .idle-line, .run-streak-line, .run-best { color: var(--nl-soft); font-weight: 500; }
