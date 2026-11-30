@@ -6,11 +6,14 @@
 //   crews:    functions/src/controllers/crew.ts, crew-night.ts (the night's date and who said "I'm in"); daily group rounds: daily-store.ts eraseOldRounds (nine days)
 //   errors:   game/src/app/sentry (setSentryUser: the uid; reportError: the PIN; Sentry keeps the IP); fonts and icons: game/src/index.html
 //   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager. As read on 30 Nov 2026
-//             (15:53 UTC): one Google Ads destination, the six automatic events on, "Allow user-provided data
-//             capabilities" off, no consent setting. Google's help lists what each event carries
-//             (support.google.com/analytics/answer/9216061): no field's value, but an outbound click's link_url, and
-//             the WhatsApp and Google Calendar links hold their words in the address (share.service.ts whatsappUrl,
-//             next-night.ts googleEventUrl). The hold by time zone is the script in the BS:GTAG block.
+//             (19:11 UTC): one Google Ads destination, "Outbound clicks" off and the other five automatic events on,
+//             "Allow user-provided data capabilities" off, no consent setting. Google's help lists what each event
+//             carries (support.google.com/analytics/answer/9216061): no field's value. With Outbound clicks off, a
+//             click on a WhatsApp or Google Calendar link (share.service.ts whatsappUrl, next-night.ts googleEventUrl),
+//             whose address holds the message's words, is not sent; if that switch goes back on, the page must say so
+//             again. "File downloads" is on: no link on the site ends in one of Google's file extensions (the calendar
+//             and picture files are blob: links made in the browser). The hold by time zone is the script in the
+//             BS:GTAG block.
 //             With every event a page also sends, by Google's list (support.google.com/analytics/answer/9234069):
 //             its address, its title, the address of the page before it, the browser's language and the screen's
 //             size. A player's words sit in three of those: the daily puzzle's link for a lie (seo/daily-core.js
@@ -66,12 +69,9 @@ const en = {
                 + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address and the title of the '
                 + 'page you open, the address of the page you came from, your IP address, your browser\'s description, its '
                 + 'language and your screen\'s size, and that you moved to another page, scrolled to the end of '
-                + 'one, used a form or followed a link out of the site, and that link\'s address. It may set cookies on your '
+                + 'one or used a form. It may set cookies on your '
                 + 'device, and keep there the id of an ad you clicked. By Google\'s own description, none of this includes '
-                + 'what you type in a game. One thing to know: a message you send from the game on WhatsApp (an invitation, '
-                + 'your results, a reminder, a daily puzzle message), or a game night you add to Google Calendar, is a link '
-                + 'out of the site, and its address holds the words of the message or the calendar entry, which can include a '
-                + 'crew\'s name, a nickname or first name, or an answer someone made up. And in the daily puzzle, when you '
+                + 'what you type in a game. Two things to know: in the daily puzzle, when you '
                 + 'send a friend a fake answer of your own, the link they open carries that answer, and your name if you gave '
                 + 'one, in its own address; if they go on from it to another page of the site, that address is sent once '
                 + 'more, as the page they came from. And when you open a game\'s invitation link, the page\'s title carries '
@@ -156,12 +156,9 @@ const he = {
             p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
                 + 'Google (Google Tag Manager). דרכו Google מקבלת את הכתובת ואת הכותרת של העמוד שפתחתם, את כתובת העמוד '
                 + 'שממנו הגעתם, את כתובת ה-IP, את תיאור הדפדפן, את השפה שלו ואת גודל המסך, '
-                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר, יחד עם כתובת הקישור. היא עשויה '
+                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד או שהשתמשתם בטופס. היא עשויה '
                 + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. לפי התיאור של Google עצמה, כל זה לא '
-                + 'כולל את מה שאתם כותבים במשחק. דבר אחד שכדאי לדעת: הודעה ששולחים מהמשחק בוואטסאפ (הזמנה, התוצאות שלכם, '
-                + 'תזכורת, הודעה של החידה היומית), או ערב משחק שמוסיפים ליומן Google, הם קישור שיוצא מהאתר, והכתובת שלו '
-                + 'מכילה את הטקסט של ההודעה או של האירוע ביומן, שיכול לכלול שם של חבורה, כינוי או שם פרטי, או תשובה שמישהו '
-                + 'המציא. ובחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת '
+                + 'כולל את מה שאתם כותבים במשחק. שני דברים שכדאי לדעת: בחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת '
                 + 'השם שלכם אם כתבתם אותו; ואם הוא ממשיך ממנו לעמוד אחר באתר, הכתובת הזאת נשלחת שוב, בתור העמוד שממנו '
                 + 'הגיע. וכשפותחים קישור הזמנה למשחק, כותרת העמוד כוללת את הכינוי של מי שפתח את המשחק, ויכולה להישאר כך '
                 + 'כל זמן שמשחקים. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
