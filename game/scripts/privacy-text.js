@@ -5,8 +5,12 @@
 //   games:    the Realtime Database, games/<PIN>; old-games.ts moves players' parts out of reach, erases nothing
 //   crews:    functions/src/controllers/crew.ts, crew-night.ts (the night's date and who said "I'm in"); daily group rounds: daily-store.ts eraseOldRounds (nine days)
 //   errors:   game/src/app/sentry (setSentryUser: the uid; reportError: the PIN; Sentry keeps the IP); fonts and icons: game/src/index.html
-//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager. As read on 30 Nov 2026:
-//             one Google Ads destination, automatic events on, automatic detection of user-provided data on
+//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager. As read on 30 Nov 2026
+//             (15:53 UTC): one Google Ads destination, the six automatic events on, "Allow user-provided data
+//             capabilities" off, no consent setting. Google's help lists what each event carries
+//             (support.google.com/analytics/answer/9216061): no field's value, but an outbound click's link_url, and
+//             the WhatsApp and Google Calendar links hold their words in the address (share.service.ts whatsappUrl,
+//             next-night.ts googleEventUrl). The hold by time zone is the script in the BS:GTAG block.
 //   portal:   game/src/app/portal (CrazyGames username and language)
 // No contact address: the site shows none, so questions go to the public repository's issues.
 
@@ -56,11 +60,13 @@ const en = {
             p: ['We sometimes advertise the game on Google. So that Google Ads can tell which ads brought visitors, the game\'s '
                 + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address of the page you open, '
                 + 'your IP address and your browser\'s description, and that you moved to another page, scrolled to the end of '
-                + 'one, used a form or followed a link out of the site. It may set cookies on your device, and keep there the '
-                + 'id of an ad you clicked. The tag also looks through the page for email addresses, phone numbers and street '
-                + 'addresses, and sends Google those it finds in a scrambled (hashed) form. The game never asks for any of '
-                + 'these, so don\'t type one as a nickname or an answer. Apart from that, what you write in a game is not sent '
-                + 'to Google\'s advertising. Google\'s own privacy policy covers what it keeps. The game shows no ads of its own.'],
+                + 'one, used a form or followed a link out of the site, and that link\'s address. It may set cookies on your '
+                + 'device, and keep there the id of an ad you clicked. By Google\'s own description, none of this includes '
+                + 'what you type in a game. One thing to know: an invitation you send from the game (on WhatsApp, or to Google '
+                + 'Calendar) is a link out of the site, and its address holds the invitation\'s words, which can include a '
+                + 'crew\'s name, a nickname or an answer someone made up. The tag is not loaded when your device is set to a '
+                + 'time zone in the European Economic Area, the United Kingdom or Switzerland. Google\'s own privacy policy '
+                + 'covers what it keeps. The game shows no ads of its own.'],
         },
         {
             h: 'On your device',
@@ -138,10 +144,11 @@ const he = {
             h: 'פרסום',
             p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
                 + 'Google (Google Tag Manager). דרכו Google מקבלת את כתובת העמוד שפתחתם, את כתובת ה-IP ואת תיאור הדפדפן, '
-                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר. היא עשויה '
-                + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. התג גם מחפש בעמוד כתובות אימייל, '
-                + 'מספרי טלפון וכתובות מגורים, ושולח ל-Google את מה שמצא בצורה מעורבלת (hash). המשחק אף פעם לא מבקש אותם, '
-                + 'אז אל תכתבו אותם ככינוי או כתשובה. חוץ מזה, מה שכותבים במשחק לא נשלח לפרסום של Google. '
+                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר, יחד עם כתובת הקישור. היא עשויה '
+                + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. לפי התיאור של Google עצמה, כל זה לא '
+                + 'כולל את מה שאתם כותבים במשחק. דבר אחד שכדאי לדעת: הזמנה ששולחים מהמשחק (בוואטסאפ, או ליומן Google) היא '
+                + 'קישור שיוצא מהאתר, והכתובת שלו מכילה את מילות ההזמנה, שיכולות לכלול שם של חבורה, כינוי או תשובה שמישהו '
+                + 'המציא. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
                 + 'מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות.'],
         },
         {

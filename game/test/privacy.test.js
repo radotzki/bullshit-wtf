@@ -70,13 +70,17 @@ test('the privacy page says what the join keeps, and the words the code backs', 
     assert.match(fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8'), /setSentryUser\(\{ id: user\.uid \}\)/);
     // A crew keeps its next night and who said "I'm in" (game-model CrewNight).
     assert.match(fs.readFileSync(path.join(root, '..', 'game-model.ts'), 'utf8'), /export interface CrewNight \{\s*time: number;\s*by\?: string;\s*in\?:/);
-    // The page no longer promises that nothing typed reaches Google's advertising: the container's detection may read it.
+    // The page makes no flat promise that nothing typed reaches Google's advertising: an invitation's link carries its
+    // words in its address, and an outbound click sends the address. The detection of typed email, phone and address
+    // is off in the tag's settings (30 Nov 2026), so the page says nothing of it.
     assert.doesNotMatch(en, /never sent to Google/);
+    assert.doesNotMatch(en, /hashed|street addresses|Apart from that/);
+    assert.doesNotMatch(he, /\(hash\)|כתובות מגורים|חוץ מזה/);
     // The Google tag (the Advertising section): what Google gets and that it may set cookies, the device
     // section points to it, the reasons name the ads, and the visit's "no IP" is said of our own count only.
     const ads = (t, h) => t.sections.find(x => x.h === h).p.join(' ');
-    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*moved to another page.*scrolled.*used a form.*link out of the site.*may set cookies.*id of an ad you clicked.*email addresses, phone numbers and street addresses.*hashed.*don't type one as a nickname or an answer.*no ads of its own/);
-    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*שעברתם לעמוד אחר.*שגללתם.*בטופס.*קישור שיוצא מהאתר.*קובצי Cookie.*המזהה של מודעה.*כתובות אימייל, מספרי טלפון וכתובות מגורים.*hash.*אל תכתבו אותם ככינוי או כתשובה.*אין פרסומות/);
+    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*moved to another page.*scrolled.*used a form.*link out of the site, and that link's address.*may set cookies.*id of an ad you clicked.*By Google's own description, none of this includes what you type in a game.*invitation you send from the game.*its address holds the invitation's words.*not loaded when your device is set to a time zone in the European Economic Area, the United Kingdom or Switzerland.*no ads of its own/);
+    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*שעברתם לעמוד אחר.*שגללתם.*בטופס.*קישור שיוצא מהאתר, יחד עם כתובת הקישור.*קובצי Cookie.*המזהה של מודעה.*לפי התיאור של Google עצמה, כל זה לא כולל את מה שאתם כותבים במשחק.*הזמנה ששולחים מהמשחק.*הכתובת שלו מכילה את מילות ההזמנה.*התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ.*אין פרסומות/);
     const at = (t, h) => t.sections.findIndex(x => x.h === h);
     assert.strictEqual(at(PRIVACY.en, 'Advertising'), at(PRIVACY.en, 'Errors') + 1);
     assert.strictEqual(at(PRIVACY.he, 'פרסום'), at(PRIVACY.he, 'תקלות') + 1);
