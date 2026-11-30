@@ -681,6 +681,17 @@ $icons: (
     }
     .hint, .idle-line, .run-streak-line, .run-best { color: var(--nl-soft); font-weight: 500; }
     .button.rematch { font: 700 2.6rem/1 var(--nl-display); letter-spacing: .03em; min-height: 68px; --nl-drop: 7px; box-shadow: 0 7px 0 var(--nl-ink); }
+    // A game played alone ends on one screen of a computer's frame (1280x720, and a portal's smaller one): its
+    // own sheet sizes it in px, since the page's rem grows with the window, and so does the look there.
+    @media screen and (min-width: 769px) {
+      .final.solo {
+        .hero .headline { font-size: 40px; }
+        .button.rematch { font-size: 24px; min-height: 50px; --nl-drop: 5px; box-shadow: 0 5px 0 var(--nl-ink); }
+      }
+    }
+    @media screen and (min-width: 769px) and (max-height: 520px) {
+      .final.solo .hero .headline { font-size: 30px; }
+    }
     .box.player {
       padding: 10px 14px;
       .place { font: 700 2.2rem/1 var(--nl-display); color: var(--nl-red-ink); }
