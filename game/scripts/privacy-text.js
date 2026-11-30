@@ -11,6 +11,11 @@
 //             (support.google.com/analytics/answer/9216061): no field's value, but an outbound click's link_url, and
 //             the WhatsApp and Google Calendar links hold their words in the address (share.service.ts whatsappUrl,
 //             next-night.ts googleEventUrl). The hold by time zone is the script in the BS:GTAG block.
+//             With every event a page also sends, by Google's list (support.google.com/analytics/answer/9234069):
+//             its address, its title, the address of the page before it, the browser's language and the screen's
+//             size. A player's words sit in three of those: the daily puzzle's link for a lie (seo/daily-core.js
+//             foolUrl, in the address, and so in the next page's "page before"), and a join link's title
+//             (functions/src/controllers/join-preview.ts personalize: the host's nickname; the app never resets it).
 //   portal:   game/src/app/portal (CrazyGames username and language)
 // No contact address: the site shows none, so questions go to the public repository's issues.
 
@@ -58,8 +63,9 @@ const en = {
         {
             h: 'Advertising',
             p: ['We sometimes advertise the game on Google. So that Google Ads can tell which ads brought visitors, the game\'s '
-                + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address of the page you open, '
-                + 'your IP address and your browser\'s description, and that you moved to another page, scrolled to the end of '
+                + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address and the title of the '
+                + 'page you open, the address of the page you came from, your IP address, your browser\'s description, its '
+                + 'language and your screen\'s size, and that you moved to another page, scrolled to the end of '
                 + 'one, used a form or followed a link out of the site, and that link\'s address. It may set cookies on your '
                 + 'device, and keep there the id of an ad you clicked. By Google\'s own description, none of this includes '
                 + 'what you type in a game. One thing to know: a message you send from the game on WhatsApp (an invitation, '
@@ -67,7 +73,9 @@ const en = {
                 + 'out of the site, and its address holds the words of the message or the calendar entry, which can include a '
                 + 'crew\'s name, a nickname or first name, or an answer someone made up. And in the daily puzzle, when you '
                 + 'send a friend a fake answer of your own, the link they open carries that answer, and your name if you gave '
-                + 'one, in its own address. The tag is not loaded when your device is set to a '
+                + 'one, in its own address; if they go on from it to another page of the site, that address is sent once '
+                + 'more, as the page they came from. And when you open a game\'s invitation link, the page\'s title carries '
+                + 'the host\'s nickname, and can keep it for as long as you play. The tag is not loaded when your device is set to a '
                 + 'time zone in the European Economic Area, the United Kingdom or Switzerland. Google\'s own privacy policy '
                 + 'covers what it keeps. The game shows no ads of its own.'],
         },
@@ -146,14 +154,17 @@ const he = {
         {
             h: 'פרסום',
             p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
-                + 'Google (Google Tag Manager). דרכו Google מקבלת את כתובת העמוד שפתחתם, את כתובת ה-IP ואת תיאור הדפדפן, '
+                + 'Google (Google Tag Manager). דרכו Google מקבלת את הכתובת ואת הכותרת של העמוד שפתחתם, את כתובת העמוד '
+                + 'שממנו הגעתם, את כתובת ה-IP, את תיאור הדפדפן, את השפה שלו ואת גודל המסך, '
                 + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר, יחד עם כתובת הקישור. היא עשויה '
                 + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. לפי התיאור של Google עצמה, כל זה לא '
                 + 'כולל את מה שאתם כותבים במשחק. דבר אחד שכדאי לדעת: הודעה ששולחים מהמשחק בוואטסאפ (הזמנה, התוצאות שלכם, '
                 + 'תזכורת, הודעה של החידה היומית), או ערב משחק שמוסיפים ליומן Google, הם קישור שיוצא מהאתר, והכתובת שלו '
                 + 'מכילה את הטקסט של ההודעה או של האירוע ביומן, שיכול לכלול שם של חבורה, כינוי או שם פרטי, או תשובה שמישהו '
                 + 'המציא. ובחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת '
-                + 'השם שלכם אם כתבתם אותו. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
+                + 'השם שלכם אם כתבתם אותו; ואם הוא ממשיך ממנו לעמוד אחר באתר, הכתובת הזאת נשלחת שוב, בתור העמוד שממנו '
+                + 'הגיע. וכשפותחים קישור הזמנה למשחק, כותרת העמוד כוללת את הכינוי של מי שפתח את המשחק, ויכולה להישאר כך '
+                + 'כל זמן שמשחקים. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
                 + 'מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות.'],
         },
         {
