@@ -10,6 +10,7 @@ import {
     portalLocale, roomFor, portalUsername, setHappyTime, setInviteMaker, setPortalGameLink, setPortalUsername, soloStartDue,
 } from './portal';
 import { PORTAL_CSS } from './portal-style';
+import { TERMS_READY } from '../terms-ready';
 import { clearSoloStartFailure, soloStartFailed } from '../services/solo-run';
 
 /** CrazyGames' HTML5 SDK, v3 (https://docs.crazygames.com/sdk/intro/). Loaded on the portal path only. */
@@ -76,7 +77,7 @@ export class PortalService {
             while (el && el.tagName !== 'A') {
                 el = el.parentElement;
             }
-            if (el && el.getAttribute && blockedLink(el.getAttribute('href'), window.location.href)) {
+            if (el && el.getAttribute && blockedLink(el.getAttribute('href'), window.location.href, TERMS_READY)) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
             }

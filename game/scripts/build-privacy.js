@@ -3,11 +3,16 @@
 // A plain page with no way into the game (no Start button, no link home): the CrazyGames version
 // links to it, and CrazyGames allows a privacy link but no link to a playable version. No visit
 // beacon, and not in the sitemap: it is not a page for search.
+// It also writes dist/terms.html and dist/he/terms.html (words in terms-text.js) with the same
+// render(), but only once that text has none of the owner's [OWNER: ...] blanks left. While one
+// remains it writes no terms page at all, and removes one a former run left in the folder, so
+// /terms stays a 404 and a merge with blanks publishes nothing.
 // Run after `ng build` (see the "build" script in package.json).
 //   node scripts/build-privacy.js [outDir]
 const fs = require('fs');
 const path = require('path');
 const { PRIVACY } = require('./privacy-text');
+const { TERMS, termsBlanks } = require('./terms-text');
 
 const out = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist'));
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -62,16 +67,41 @@ ${t.sections.map(section).join('\n')}
 `;
 }
 
+const fileOf = (dir, t) => path.join(dir, t.path.replace(/^\//, '') + '.html');
+
+function write(dir, t) {
+    const file = fileOf(dir, t);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, render(t));
+}
+
+/**
+ * Writes the two terms pages into dir, or neither: with a blank left in either language it writes
+ * nothing and removes a terms page already there. Returns the blanks it found (empty: both written).
+ */
+function writeTerms(dir, terms) {
+    const text = terms === undefined ? TERMS : terms;
+    const blanks = termsBlanks(text);
+    for (const t of [text.en, text.he]) {
+        if (blanks.length) {
+            fs.rmSync(fileOf(dir, t), { force: true });
+        } else {
+            write(dir, t);
+        }
+    }
+    return blanks;
+}
+
 if (require.main === module) {
     if (!fs.existsSync(out)) {
         throw new Error(`No build output at ${out}; run the Angular build first`);
     }
-    for (const t of [PRIVACY.en, PRIVACY.he]) {
-        const file = path.join(out, t.path.replace(/^\//, '') + '.html');
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, render(t));
-    }
+    [PRIVACY.en, PRIVACY.he].forEach(t => write(out, t));
     console.log(`Wrote privacy.html and he/privacy.html to ${out}`);
+    const blanks = writeTerms(out);
+    console.log(blanks.length
+        ? `No terms page written: ${blanks.length} [OWNER: ...] blanks are still in terms-text.js`
+        : `Wrote terms.html and he/terms.html to ${out}`);
 }
 
-module.exports = { render };
+module.exports = { render, writeTerms };
