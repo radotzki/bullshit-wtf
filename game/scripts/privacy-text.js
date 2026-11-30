@@ -5,6 +5,7 @@
 //   games:    the Realtime Database, games/<PIN>; old-games.ts moves players' parts out of reach, erases nothing
 //   crews:    functions/src/controllers/crew.ts, crew-night.ts (the night's date and who said "I'm in"); daily group rounds: daily-store.ts eraseOldRounds (nine days)
 //   errors:   game/src/app/sentry (setSentryUser: the uid; reportError: the PIN; Sentry keeps the IP); fonts and icons: game/src/index.html
+//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager
 //   portal:   game/src/app/portal (CrazyGames username and language)
 // No contact address: the site shows none, so questions go to the public repository's issues.
 
@@ -17,7 +18,7 @@ const en = {
     title: 'Privacy',
     pageTitle: 'Privacy · Bullshit',
     other: { href: '/he/privacy', label: 'בעברית' },
-    updated: 'Last updated 21 November 2026',
+    updated: 'Last updated 30 November 2026',
     intro: 'Bullshit is a party trivia game you play on your phone or computer. This page says what the game keeps, and why.',
     sections: [
         {
@@ -42,7 +43,7 @@ const en = {
         {
             h: 'What a visit keeps',
             p: ['For each page you open: the page, its language, the kind of device and browser, the site that sent you, the tag on '
-                + 'the link, and how long the page took to load. No IP address and no name.'],
+                + 'the link, and how long the page took to load. Our own count keeps no IP address and no name.'],
         },
         {
             h: 'Errors',
@@ -50,9 +51,18 @@ const en = {
                 + 'which browser, with your browser\'s random id, the game\'s code and your IP address.'],
         },
         {
+            h: 'Advertising',
+            p: ['We sometimes advertise the game on Google. So that Google Ads can tell which ads brought visitors, the game\'s '
+                + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address of the page you open, '
+                + 'your IP address and your browser\'s description, and may set cookies on your device. Google\'s own privacy '
+                + 'policy covers what it keeps. The game shows no ads of its own, and what you write in a game is never sent to '
+                + 'Google\'s advertising.'],
+        },
+        {
             h: 'On your device',
             p: ['Your browser keeps a few things so the game remembers you: your nickname, your language, your recent games and '
-                + 'crews, your best solo score. They stay on your device. Clearing your browser\'s data for this site removes them.'],
+                + 'crews, your best solo score. They stay on your device. Google\'s advertising cookies, if any, are described '
+                + 'under Advertising. Clearing your browser\'s data for this site removes them.'],
         },
         {
             h: 'Other services',
@@ -62,8 +72,8 @@ const en = {
         },
         {
             h: 'Why',
-            p: ['To run the game, to keep rude names and lies out of it, to count how many people play and what they enjoy, and to '
-                + 'fix what breaks.'],
+            p: ['To run the game, to keep rude names and lies out of it, to count how many people play and what they enjoy, to see '
+                + 'which of our ads bring players, and to fix what breaks.'],
         },
         {
             h: 'How long',
@@ -89,7 +99,7 @@ const he = {
     title: 'פרטיות',
     pageTitle: 'פרטיות · בולשיט',
     other: { href: '/privacy', label: 'In English' },
-    updated: 'עודכן ב-21 בנובמבר 2026',
+    updated: 'עודכן ב-30 בנובמבר 2026',
     intro: 'בולשיט הוא משחק טריוויה למסיבות שמשחקים מהטלפון או מהמחשב. בעמוד הזה כתוב מה המשחק שומר, ולמה.',
     sections: [
         {
@@ -113,7 +123,7 @@ const he = {
         {
             h: 'מה ביקור שומר',
             p: ['על כל עמוד שפותחים: העמוד, השפה שלו, סוג המכשיר והדפדפן, האתר ששלח אתכם, התג שעל הקישור, וכמה זמן העמוד נטען. '
-                + 'בלי כתובת IP ובלי שם.'],
+                + 'בספירה שלנו אין כתובת IP ואין שם.'],
         },
         {
             h: 'תקלות',
@@ -121,9 +131,16 @@ const he = {
                 + 'יחד עם המזהה האקראי של הדפדפן, קוד המשחק וכתובת ה-IP שלכם.'],
         },
         {
+            h: 'פרסום',
+            p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
+                + 'Google (Google Tag Manager). דרכו Google מקבלת את כתובת העמוד שפתחתם, את כתובת ה-IP ואת תיאור הדפדפן, '
+                + 'ועשויה לשמור קובצי Cookie במכשיר. מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות, '
+                + 'ומה שכותבים במשחק לא נשלח לפרסום של Google.'],
+        },
+        {
             h: 'במכשיר שלכם',
             p: ['הדפדפן שומר כמה דברים כדי שהמשחק יזכור אתכם: הכינוי, השפה, המשחקים והחבורות האחרונים שלכם, השיא שלכם במשחק לבד. הם נשארים '
-                + 'במכשיר. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
+                + 'במכשיר. על קובצי ה-Cookie של הפרסום של Google, אם יש, כתוב תחת פרסום. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
         },
         {
             h: 'שירותים אחרים',
@@ -132,8 +149,8 @@ const he = {
         },
         {
             h: 'למה',
-            p: ['כדי להפעיל את המשחק, כדי להרחיק ממנו שמות ושקרים גסים, כדי לספור כמה אנשים משחקים ומה הם אוהבים, וכדי לתקן '
-                + 'את מה שנשבר.'],
+            p: ['כדי להפעיל את המשחק, כדי להרחיק ממנו שמות ושקרים גסים, כדי לספור כמה אנשים משחקים ומה הם אוהבים, כדי לראות '
+                + 'אילו מודעות שלנו מביאות שחקנים, וכדי לתקן את מה שנשבר.'],
         },
         {
             h: 'לכמה זמן',
