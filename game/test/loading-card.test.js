@@ -51,15 +51,9 @@ test('the beacon reads the card as not drawn yet', () => {
     assert.match(beacon, /send\('drawn'\)/);
 });
 
-test('no stylesheet from another site blocks the first draw', () => {
-    const links = head.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
-    links.forEach(l => {
-        if (/href="https?:\/\//.test(l) && !/fonts\.googleapis\.com/.test(l)) {
-            // Google Fonts is inlined by the build (Angular's font inlining); every other outside file waits.
-            assert.match(l, /media="print" onload="this\.media='all'"/, l);
-        }
-    });
-    assert.ok(links.some(l => /font-awesome/.test(l)), 'the icons are still loaded');
-    // Without scripts the icons still come, the normal way.
-    assert.match(head, /<noscript><link rel="stylesheet" href="https:\/\/maxcdn\.bootstrapcdn\.com\/font-awesome\/4\.7\.0\/css\/font-awesome\.min\.css"><\/noscript>/);
+test('no stylesheet from another site blocks the first draw: the head links none', () => {
+    const links = head.replace(/<!--[\s\S]*?-->/g, '').match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) || [];
+    links.forEach(l => assert.ok(!/href="https?:\/\//.test(l), l));
+    // The icons are drawn by the new look itself; a browser it does not fit gets the icon font from the app.
+    assert.ok(!/font-awesome/.test(head.replace(/<!--[\s\S]*?-->/g, '')));
 });
