@@ -95,15 +95,19 @@ export const hanukkahAskStrings = {
  * Christmas Eve and Christmas Day, 3 on the 26th and 10 on Saturday the 27th, so the Christmas
  * reminder is for the Saturday after Christmas, 26 December 2026. New Year's Eve had 22 Hebrew and
  * 14 English tables, so it asks in both languages, from the Sunday after Christmas, and reminds for
- * 31 December. After its night each ask is over, so this switches itself off on 1 January 2027 at
- * EVENING_TURNS_AT. `pack` is the pack CREATE asks for: the create page plays it only if it is a
+ * 31 December. Last winter's biggest night was not New Year's Eve but the Friday after it (Fri 2 Jan
+ * 2026: 91 players, 76 on their first day, against 53 on New Year's Eve; Hebrew 53 tables), so the New
+ * Year ask stays on through Saturday 2 January 2027, with words for after the night (lateAfterStrings).
+ * Its REMIND ME still saves 31 December until that night; from then on it saves the coming game night
+ * (defaultNight), which on the 31st is Friday 1 January. Christmas is over after its night. This
+ * switches itself off on 3 January 2027 at EVENING_TURNS_AT. `pack` is the pack CREATE asks for: the create page plays it only if it is a
  * pack of that language (christmas: English; newyear: English once #236 is live, Hebrew once it has
  * Hebrew questions), and otherwise the season's own pack, so a pack that isn't there yet asks for
  * nothing. Change the dates for another year.
  */
 export const LATE_ASKS: { [id: string]: { from: string; to: string; night: string; locales: string[] } } = {
     christmas: { from: '2026-12-18', to: '2026-12-26', night: '2026-12-26', locales: ['en'] },
-    newyear: { from: '2026-12-27', to: '2026-12-31', night: '2026-12-31', locales: ['en', 'he'] },
+    newyear: { from: '2026-12-27', to: '2027-01-02', night: '2026-12-31', locales: ['en', 'he'] },
 };
 
 /** Words of those asks. Hebrew avoids gendered verbs; it makes no claim of Hebrew holiday questions. */
@@ -131,6 +135,25 @@ export const lateHolidayStrings: { [id: string]: { [locale: string]: Partial<Hos
             lateCreate: 'לפתוח משחק לסילבסטר',
             remind: 'להזכיר לי בסילבסטר',
             eventTitle: 'סילבסטר: לפתוח משחק בולשיט',
+        },
+    },
+};
+
+/**
+ * The words of an ask after its night (LATE_ASKS: from the day after `night` to `to`): New Year's Eve
+ * has passed, so nothing says it is coming. REMIND ME is the plain one then (see askStrings).
+ */
+export const lateAfterStrings: { [id: string]: { [locale: string]: Partial<HostAskStrings> } } = {
+    newyear: {
+        en: {
+            lateTitle: 'Start the first game of the year',
+            lateText: 'A party game for the long weekend: everyone plays on their own phone. Free, and it takes 10 seconds.',
+            lateCreate: 'START A NEW YEAR GAME',
+        },
+        he: {
+            lateTitle: 'פתחו את המשחק הראשון של השנה',
+            lateText: 'משחק לסוף השבוע: כל אחד משחק מהטלפון שלו. בחינם ולוקח 10 שניות.',
+            lateCreate: 'לפתוח משחק לשנה החדשה',
         },
     },
 };
@@ -212,8 +235,11 @@ export function askStrings(locale: string, evening?: 'first' | 'next' | 'last' |
     const words = w && lateHolidayStrings[holiday][locale === 'he' ? 'he' : 'en'];
     if (words) {
         // On the holiday's own night REMIND ME saves the coming game night, in plain words.
-        const tonight = !!now && dayOf(eveningOf(now)) >= w.night;
-        return Object.assign({}, base, words, tonight ? { remind: base.remind, eventTitle: base.eventTitle } : {});
+        const day = now ? dayOf(eveningOf(now)) : '';
+        const tonight = day >= w.night;
+        // After the night (New Year's weekend), words that don't say it is still to come.
+        const after = day > w.night && lateAfterStrings[holiday] && lateAfterStrings[holiday][locale === 'he' ? 'he' : 'en'];
+        return Object.assign({}, base, words, after || {}, tonight ? { remind: base.remind, eventTitle: base.eventTitle } : {});
     }
     if (!evening) {
         return base;
