@@ -336,3 +336,126 @@ test('CREATE and the reminder from a Hanukkah game-over ask carry the Hanukkah p
     assert.strictEqual(h.askCreateUrl(h.ASK_TAGS['game-over'].create, 'he', pack),
         'https://bullshit.wtf/create-game?via=after-game-late&lang=he&pack=hanukkah');
 });
+
+test('the join page around Christmas and New Year\'s Eve: Christmas in English, New Year\'s Eve in both', () => {
+    const at = (day, hour = 20) => new Date(`${day}T${hour < 10 ? '0' : ''}${hour}:00:00`);
+    // Before the Christmas evenings, and Hanukkah stays as it was.
+    assert.strictEqual(h.lateAskPack(at('2026-12-17'), 'en', null), null);
+    assert.strictEqual(h.lateAskPack(at('2026-12-06'), 'en', null), null);
+    assert.strictEqual(h.lateAskPack(at('2026-12-06'), 'he', null), 'hanukkah');
+    // Christmas: English only, from Friday 18 to Saturday 26 December.
+    assert.strictEqual(h.lateAskPack(at('2026-12-18'), 'en', null), 'christmas');
+    assert.strictEqual(h.lateAskPack(at('2026-12-24'), 'en', null), 'christmas');
+    assert.strictEqual(h.lateAskPack(at('2026-12-26'), 'en', null), 'christmas');
+    assert.strictEqual(h.lateAskPack(at('2026-12-24'), 'he', null), null);
+    // New Year's Eve: both languages, from Sunday 27 through Saturday 2 January, past midnight.
+    assert.strictEqual(h.lateAskPack(at('2026-12-27'), 'en', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(at('2026-12-27'), 'he', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(at('2026-12-31'), 'he', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(new Date(2027, 0, 1, 2, 0), 'he', null), 'newyear');
+    // The Friday and Saturday after it (last winter's biggest night was the Friday after NYE).
+    assert.strictEqual(h.lateAskPack(new Date(2027, 0, 1, 6, 0), 'he', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(at('2027-01-01'), 'en', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(at('2027-01-02'), 'en', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(at('2027-01-02'), 'he', null), 'newyear');
+    assert.strictEqual(h.lateAskPack(new Date(2027, 0, 3, 2, 0), 'he', null), 'newyear');
+    // Off from Sunday 3 January 05:00, and nothing later in January.
+    assert.strictEqual(h.lateAskPack(new Date(2027, 0, 3, 6, 0), 'he', null), null);
+    assert.strictEqual(h.lateAskPack(at('2027-01-03'), 'en', null), null);
+    assert.strictEqual(h.lateAskPack(at('2027-01-09'), 'he', null), null);
+    assert.strictEqual(h.lateAskPack(at('2027-12-24'), 'en', null), null);
+    // A pack the page already knows is kept.
+    assert.strictEqual(h.lateAskPack(at('2026-12-24'), 'en', 'hanukkah'), 'hanukkah');
+});
+
+test('the Christmas and New Year\'s Eve asks: their words, the plain ask on the final screen', () => {
+    const xmas = h.askStrings('en', null, 'christmas', new Date(2026, 11, 20, 20));
+    assert.strictEqual(xmas.lateCreate, 'START A CHRISTMAS GAME');
+    assert.strictEqual(xmas.lateTitle, 'Start your own Christmas game');
+    assert.strictEqual(xmas.remind, 'REMIND ME ON SAT 26 DEC');
+    assert.strictEqual(xmas.create, h.hostAskStrings.en.create);
+    assert.strictEqual(xmas.title, h.hostAskStrings.en.title);
+    // On the 26th itself the reminder is a plain one.
+    assert.strictEqual(h.askStrings('en', null, 'christmas', new Date(2026, 11, 26, 20)).remind, 'REMIND ME');
+    const he = h.askStrings('he', null, 'newyear', new Date(2026, 11, 29, 20));
+    assert.strictEqual(he.lateCreate, 'לפתוח משחק לסילבסטר');
+    assert.strictEqual(he.remind, 'להזכיר לי בסילבסטר');
+    // Hebrew makes no claim of holiday questions (there are none in Hebrew).
+    assert.ok(!he.lateText.includes('שאלות'));
+    const en = h.askStrings('en', null, 'newyear', new Date(2026, 11, 29, 20));
+    assert.strictEqual(en.lateCreate, 'START A NEW YEAR\'S EVE GAME');
+    assert.strictEqual(h.askStrings('he', null, 'newyear', new Date(2026, 11, 31, 22)).remind, h.hostAskStrings.he.remind);
+    // Past midnight on New Year's Eve is still that night's words.
+    assert.strictEqual(h.askStrings('en', null, 'newyear', new Date(2027, 0, 1, 1)).lateCreate, 'START A NEW YEAR\'S EVE GAME');
+    // Friday 1 and Saturday 2 January: nothing says New Year's Eve is still to come.
+    for (const now of [new Date(2027, 0, 1, 20), new Date(2027, 0, 2, 21), new Date(2027, 0, 3, 2)]) {
+        for (const locale of ['en', 'he']) {
+            const t = h.askStrings(locale, null, 'newyear', now);
+            assert.strictEqual(t.remind, h.hostAskStrings[locale].remind);
+            assert.strictEqual(t.eventTitle, h.hostAskStrings[locale].eventTitle);
+            assert.ok(!/new year's eve|סילבסטר/i.test(t.lateTitle + t.lateText + t.lateCreate), locale + ' ' + t.lateTitle);
+        }
+    }
+    assert.strictEqual(h.askStrings('en', null, 'newyear', new Date(2027, 0, 1, 20)).lateCreate, 'START A NEW YEAR GAME');
+    assert.strictEqual(h.askStrings('he', null, 'newyear', new Date(2027, 0, 2, 20)).lateCreate, 'לפתוח משחק לשנה החדשה');
+    assert.ok(!h.askStrings('he', null, 'newyear', new Date(2027, 0, 2, 20)).lateText.includes('שאלות'));
+    // No holiday: the words of before.
+    assert.deepStrictEqual(h.askStrings('en', null, null), h.hostAskStrings.en);
+});
+
+test('CREATE and REMIND ME from the Christmas and New Year\'s Eve asks', () => {
+    // CREATE asks for the pack; the create page plays it only where it is a pack of that language.
+    assert.strictEqual(h.askCreateUrl(h.ASK_TAGS['game-over'].create, 'en', h.linkPack('game-over', 'christmas')),
+        'https://bullshit.wtf/create-game?via=after-game-late&lang=en&pack=christmas');
+    assert.strictEqual(h.askCreateUrl(h.ASK_TAGS['game-over'].create, 'he', h.linkPack('game-over', 'newyear')),
+        'https://bullshit.wtf/create-game?via=after-game-late&lang=he&pack=newyear');
+    // The final screen of a Christmas game keeps its plain link, as before.
+    assert.strictEqual(h.linkPack('after-game', 'christmas'), null);
+    assert.strictEqual(h.linkPack('after-game', 'hanukkah'), 'hanukkah');
+    assert.strictEqual(h.linkPack('after-game', 'hanukkah', '2026-12-18'), null);
+
+    // Christmas, from Sunday 20 December: Saturday 26 December at 21:00.
+    let now = new Date(2026, 11, 20, 21);
+    let pack = h.lateAskPack(now, 'en', null);
+    let start = h.reminderNight(now, 'en', h.hanukkahEvening(now, pack), pack);
+    assert.strictEqual(start.getTime(), new Date(2026, 11, 26, 21).getTime());
+    let ev = h.reminderEvent(start, 'game-over', 'en', pack, null);
+    assert.strictEqual(ev.title, 'Christmas weekend: host a game of Bullshit');
+    assert.strictEqual(ev.url, 'https://bullshit.wtf/create-game?via=after-game-late-remind&lang=en&pack=christmas');
+    // Past midnight on Christmas Eve is still that evening.
+    assert.strictEqual(h.reminderNight(new Date(2026, 11, 25, 1), 'en', null, 'christmas').getDate(), 26);
+
+    // On the 26th itself: the coming game night, a plain game.
+    now = new Date(2026, 11, 26, 21);
+    start = h.reminderNight(now, 'en', null, 'christmas');
+    assert.ok(start > new Date(2026, 11, 27));
+    ev = h.reminderEvent(start, 'game-over', 'en', 'christmas', null);
+    assert.strictEqual(ev.title, h.hostAskStrings.en.eventTitle);
+    assert.strictEqual(ev.url, 'https://bullshit.wtf/create-game?via=after-game-late-remind&lang=en');
+
+    // New Year's Eve, from Monday 28 December, in Hebrew: 31 December at 21:00.
+    now = new Date(2026, 11, 28, 20);
+    pack = h.lateAskPack(now, 'he', null);
+    start = h.reminderNight(now, 'he', null, pack);
+    assert.strictEqual(start.getTime(), new Date(2026, 11, 31, 21).getTime());
+    ev = h.reminderEvent(start, 'game-over', 'he', pack, null);
+    assert.strictEqual(ev.title, 'סילבסטר: לפתוח משחק בולשיט');
+    assert.strictEqual(ev.url, 'https://bullshit.wtf/create-game?via=after-game-late-remind&lang=he&pack=newyear');
+    // On the night itself: the coming game night in January, plain.
+    start = h.reminderNight(new Date(2026, 11, 31, 22), 'he', null, 'newyear');
+    assert.ok(start > new Date(2027, 0, 1, 12));
+    assert.strictEqual(h.reminderEvent(start, 'game-over', 'he', 'newyear', null).url,
+        'https://bullshit.wtf/create-game?via=after-game-late-remind&lang=he');
+    // Pressed on New Year's Eve, the coming game night is Friday 1 January.
+    assert.strictEqual(start.getTime(), new Date(2027, 0, 1, 21).getTime());
+    // Pressed on Friday 1 or Saturday 2 January: the next Friday, a plain game. CREATE keeps the pack.
+    for (const pressed of [new Date(2027, 0, 1, 22), new Date(2027, 0, 2, 20)]) {
+        start = h.reminderNight(pressed, 'en', null, 'newyear');
+        assert.strictEqual(start.getTime(), new Date(2027, 0, 8, 21).getTime());
+        ev = h.reminderEvent(start, 'game-over', 'en', 'newyear', null);
+        assert.strictEqual(ev.title, h.hostAskStrings.en.eventTitle);
+        assert.strictEqual(ev.url, 'https://bullshit.wtf/create-game?via=after-game-late-remind&lang=en');
+    }
+    assert.strictEqual(h.askCreateUrl(h.ASK_TAGS['game-over'].create, 'en', h.linkPack('game-over', 'newyear')),
+        'https://bullshit.wtf/create-game?via=after-game-late&lang=en&pack=newyear');
+});
