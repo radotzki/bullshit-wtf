@@ -78,9 +78,16 @@
     try { kept = w.sessionStorage.getItem('BS_CAMPAIGN') || ''; } catch (e) { }
     if (!tag || /^test(-|$)/.test(kept)) { tag = kept || tag; }
     // First visit: the browser holds nothing of the game yet (no player, crew, language or sign-in).
-    // Read from what the game already keeps; the beacon itself stores nothing.
+    // Read from what the game already keeps; the beacon itself stores nothing. Only the game's own
+    // entries count: every name the game has ever written starts with BS_ (the app) or bs-daily- (the
+    // daily page), and the Firebase library it loads writes firebase: names (the database's host, a
+    // sign-in). What another script keeps here (the Google tag's _gcl_ls after an ad click) is not ours.
     var fresh = null;
-    try { fresh = w.localStorage.length === 0; } catch (e) { }
+    try {
+      var ls = w.localStorage, own = false;
+      for (var i = 0; i < ls.length && !own; i++) { own = /^(BS_|bs-daily-|firebase:)/.test(ls.key(i) || ''); }
+      fresh = !own;
+    } catch (e) { }
     var res = '';
     // The first script error wins; a failed load counts only for a file of our own site
     // (an outside script, stylesheet or font that a network blocks does not stop the game).
@@ -138,19 +145,47 @@
   <!-- BS:VISIT:END -->
   <!--
     Google tag (BS:GTAG): the container the owner's Google Ads account gave for this site, so Google
-    Ads can see the visits its ads send. The snippet is Google's own, as its setup page hands it out;
-    the id lives here and nowhere else. game/seo/google-tag.js reads it from between the markers for
-    every plain page, and copy-shared.js for the pages the functions serve. It sits after the visit
-    beacon, so our own count never waits for it, and loads async: a browser that blocks it (an ad
-    blocker) loses nothing of the game. What the container does is set in Tag Manager, not here.
+    Ads can see the visits its ads send. The id lives here and nowhere else. game/seo/google-tag.js
+    reads the block from between the markers for every plain page, and copy-shared.js for the pages
+    the functions serve. It sits after the visit beacon, so our own count never waits for it, and
+    loads async: a browser that blocks it (an ad blocker) loses nothing of the game. What the
+    container does is set in Tag Manager, not here.
     Not in the CrazyGames version: scripts/build-portal.js writes that version's pages without this block.
+
+    The hold: Google's EU user consent policy asks for consent from visitors in the European Economic
+    Area, the United Kingdom and Switzerland before its tags fire, and the site has no consent choice.
+    So for a visitor who seems to be there the script below stops before anything of Google's exists
+    on the page: no request to Google's loader, no data layer, no tag function. The page has no country
+    (static hosting), so the sign is the browser's time zone, read on the generous side:
+      - every "Europe/" zone (that also holds back Turkey, Russia, Ukraine and the like);
+      - the zones of those countries outside that prefix, by the tz database's zone1970.tab and
+        backward files: Iceland, the Canaries, Ceuta, Madeira, the Azores, Cyprus, Svalbard and
+        Jan Mayen, the Faroes, and the French overseas regions where EU law applies (French Guiana,
+        Guadeloupe, Martinique, Saint Martin, Reunion, Mayotte);
+      - a zone that names no place: none at all, UTC, GMT, "Etc/...", and every name without a "/"
+        (CET, WET, GB, Eire and the like).
+    Everyone else gets the tag as before: the loader (async), the data layer and its first 'js' entry.
+    It misses a visitor in Europe whose device is set to another place's time zone.
+    The hold is part of the block, so every page that carries the tag carries the hold
+    (test/google-tag.test.js runs this script against stand-ins).
   -->
   <!-- BS:GTAG:START -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+  (function (w, d) {
+    var zone = '';
+    try { zone = String(w.Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { zone = ''; }
+    var hold = zone.indexOf('/') < 1
+      || /^(Europe|Etc)\//i.test(zone)
+      || /^(Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe|Jan_Mayen)|Arctic\/Longyearbyen|Africa\/Ceuta|Asia\/(Nicosia|Famagusta)|America\/(Cayenne|Guadeloupe|Martinique|Marigot)|Indian\/(Reunion|Mayotte))$/i.test(zone);
+    if (hold) { return; }
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function () { w.dataLayer.push(arguments); };
+    w.gtag('js', new Date());
+    var s = d.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C';
+    d.head.appendChild(s);
+  })(window, document);
   </script>
   <!-- BS:GTAG:END -->
 
