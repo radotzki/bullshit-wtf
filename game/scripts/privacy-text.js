@@ -5,7 +5,8 @@
 //   games:    the Realtime Database, games/<PIN>; old-games.ts moves players' parts out of reach, erases nothing
 //   crews:    functions/src/controllers/crew.ts, crew-night.ts (the night's date and who said "I'm in"); daily group rounds: daily-store.ts eraseOldRounds (nine days)
 //   errors:   game/src/app/sentry (setSentryUser: the uid; reportError: the PIN; Sentry keeps the IP); fonts and icons: game/src/index.html
-//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager
+//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager. As read on 30 Nov 2026:
+//             one Google Ads destination, automatic events on, automatic detection of user-provided data on
 //   portal:   game/src/app/portal (CrazyGames username and language)
 // No contact address: the site shows none, so questions go to the public repository's issues.
 
@@ -54,15 +55,18 @@ const en = {
             h: 'Advertising',
             p: ['We sometimes advertise the game on Google. So that Google Ads can tell which ads brought visitors, the game\'s '
                 + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address of the page you open, '
-                + 'your IP address and your browser\'s description, and may set cookies on your device. Google\'s own privacy '
-                + 'policy covers what it keeps. The game shows no ads of its own, and what you write in a game is never sent to '
-                + 'Google\'s advertising.'],
+                + 'your IP address and your browser\'s description, and that you moved to another page, scrolled to the end of '
+                + 'one, used a form or followed a link out of the site. It may set cookies on your device, and keep there the '
+                + 'id of an ad you clicked. The tag also looks through the page for email addresses, phone numbers and street '
+                + 'addresses, and sends Google those it finds in a scrambled (hashed) form. The game never asks for any of '
+                + 'these, so don\'t type one as a nickname or an answer. Apart from that, what you write in a game is not sent '
+                + 'to Google\'s advertising. Google\'s own privacy policy covers what it keeps. The game shows no ads of its own.'],
         },
         {
             h: 'On your device',
             p: ['Your browser keeps a few things so the game remembers you: your nickname, your language, your recent games and '
-                + 'crews, your best solo score. They stay on your device. Google\'s advertising cookies, if any, are described '
-                + 'under Advertising. Clearing your browser\'s data for this site removes them.'],
+                + 'crews, your best solo score. They stay on your device. What Google\'s advertising keeps on your device, if '
+                + 'anything, is described under Advertising. Clearing your browser\'s data for this site removes them.'],
         },
         {
             h: 'Other services',
@@ -134,13 +138,16 @@ const he = {
             h: 'פרסום',
             p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
                 + 'Google (Google Tag Manager). דרכו Google מקבלת את כתובת העמוד שפתחתם, את כתובת ה-IP ואת תיאור הדפדפן, '
-                + 'ועשויה לשמור קובצי Cookie במכשיר. מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות, '
-                + 'ומה שכותבים במשחק לא נשלח לפרסום של Google.'],
+                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר. היא עשויה '
+                + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. התג גם מחפש בעמוד כתובות אימייל, '
+                + 'מספרי טלפון וכתובות מגורים, ושולח ל-Google את מה שמצא בצורה מעורבלת (hash). המשחק אף פעם לא מבקש אותם, '
+                + 'אז אל תכתבו אותם ככינוי או כתשובה. חוץ מזה, מה שכותבים במשחק לא נשלח לפרסום של Google. '
+                + 'מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות.'],
         },
         {
             h: 'במכשיר שלכם',
             p: ['הדפדפן שומר כמה דברים כדי שהמשחק יזכור אתכם: הכינוי, השפה, המשחקים והחבורות האחרונים שלכם, השיא שלכם במשחק לבד. הם נשארים '
-                + 'במכשיר. על קובצי ה-Cookie של הפרסום של Google, אם יש, כתוב תחת פרסום. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
+                + 'במכשיר. על מה שהפרסום של Google שומר במכשיר, אם בכלל, כתוב תחת פרסום. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
         },
         {
             h: 'שירותים אחרים',

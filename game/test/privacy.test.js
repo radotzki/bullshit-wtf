@@ -70,16 +70,18 @@ test('the privacy page says what the join keeps, and the words the code backs', 
     assert.match(fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8'), /setSentryUser\(\{ id: user\.uid \}\)/);
     // A crew keeps its next night and who said "I'm in" (game-model CrewNight).
     assert.match(fs.readFileSync(path.join(root, '..', 'game-model.ts'), 'utf8'), /export interface CrewNight \{\s*time: number;\s*by\?: string;\s*in\?:/);
+    // The page no longer promises that nothing typed reaches Google's advertising: the container's detection may read it.
+    assert.doesNotMatch(en, /never sent to Google/);
     // The Google tag (the Advertising section): what Google gets and that it may set cookies, the device
     // section points to it, the reasons name the ads, and the visit's "no IP" is said of our own count only.
     const ads = (t, h) => t.sections.find(x => x.h === h).p.join(' ');
-    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*may set cookies.*no ads of its own/);
-    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*קובצי Cookie.*אין פרסומות/);
+    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*moved to another page.*scrolled.*used a form.*link out of the site.*may set cookies.*id of an ad you clicked.*email addresses, phone numbers and street addresses.*hashed.*don't type one as a nickname or an answer.*no ads of its own/);
+    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*שעברתם לעמוד אחר.*שגללתם.*בטופס.*קישור שיוצא מהאתר.*קובצי Cookie.*המזהה של מודעה.*כתובות אימייל, מספרי טלפון וכתובות מגורים.*hash.*אל תכתבו אותם ככינוי או כתשובה.*אין פרסומות/);
     const at = (t, h) => t.sections.findIndex(x => x.h === h);
     assert.strictEqual(at(PRIVACY.en, 'Advertising'), at(PRIVACY.en, 'Errors') + 1);
     assert.strictEqual(at(PRIVACY.he, 'פרסום'), at(PRIVACY.he, 'תקלות') + 1);
-    assert.match(ads(PRIVACY.en, 'On your device'), /They stay on your device\. Google's advertising cookies, if any, are described under Advertising\./);
-    assert.match(ads(PRIVACY.he, 'במכשיר שלכם'), /הם נשארים במכשיר\. על קובצי ה-Cookie של הפרסום של Google, אם יש, כתוב תחת פרסום\./);
+    assert.match(ads(PRIVACY.en, 'On your device'), /They stay on your device\. What Google's advertising keeps on your device, if anything, is described under Advertising\./);
+    assert.match(ads(PRIVACY.he, 'במכשיר שלכם'), /הם נשארים במכשיר\. על מה שהפרסום של Google שומר במכשיר, אם בכלל, כתוב תחת פרסום\./);
     assert.match(ads(PRIVACY.en, 'Why'), /to see which of our ads bring players, and to fix what breaks\./);
     assert.match(ads(PRIVACY.he, 'למה'), /כדי לראות אילו מודעות שלנו מביאות שחקנים, וכדי לתקן את מה שנשבר\./);
     assert.match(ads(PRIVACY.en, 'What a visit keeps'), /Our own count keeps no IP address and no name\.$/);
