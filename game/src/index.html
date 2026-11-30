@@ -78,9 +78,16 @@
     try { kept = w.sessionStorage.getItem('BS_CAMPAIGN') || ''; } catch (e) { }
     if (!tag || /^test(-|$)/.test(kept)) { tag = kept || tag; }
     // First visit: the browser holds nothing of the game yet (no player, crew, language or sign-in).
-    // Read from what the game already keeps; the beacon itself stores nothing.
+    // Read from what the game already keeps; the beacon itself stores nothing. Only the game's own
+    // entries count: every name the game has ever written starts with BS_ (the app) or bs-daily- (the
+    // daily page), and the Firebase library it loads writes firebase: names (the database's host, a
+    // sign-in). What another script keeps here (the Google tag's _gcl_ls after an ad click) is not ours.
     var fresh = null;
-    try { fresh = w.localStorage.length === 0; } catch (e) { }
+    try {
+      var ls = w.localStorage, own = false;
+      for (var i = 0; i < ls.length && !own; i++) { own = /^(BS_|bs-daily-|firebase:)/.test(ls.key(i) || ''); }
+      fresh = !own;
+    } catch (e) { }
     var res = '';
     // The first script error wins; a failed load counts only for a file of our own site
     // (an outside script, stylesheet or font that a network blocks does not stop the game).
