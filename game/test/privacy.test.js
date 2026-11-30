@@ -53,11 +53,11 @@ test('the privacy page has no way into the game: its only links are the other la
 test('the privacy page says what the join keeps, and the words the code backs', () => {
     const all = (t) => [t.intro].concat(...t.sections.map(s => (s.p || []).concat(s.list || []))).join(' ');
     const en = all(PRIVACY.en);
-    for (const fact of [/IP address/, /user agent/, /random id/, /game night/, /said they're in/, /nickname/, /Sentry/, /Google Fonts/, /BootstrapCDN/, /nine days/, /CrazyGames/]) {
+    for (const fact of [/IP address/, /user agent/, /random id/, /game night/, /said they're in/, /nickname/, /Sentry/, /Google Fonts/, /BootstrapCDN/, /nine days/, /CrazyGames/, /Google Tag Manager/, /Google Ads/, /cookies/]) {
         assert.match(en, fact);
     }
     const he = all(PRIVACY.he);
-    for (const fact of [/IP/, /user agent/, /המזהה האקראי/, /ערב המשחק הבא/, /Sentry/, /Google Fonts/, /BootstrapCDN/, /תשעה ימים/, /CrazyGames/]) {
+    for (const fact of [/IP/, /user agent/, /המזהה האקראי/, /ערב המשחק הבא/, /Sentry/, /Google Fonts/, /BootstrapCDN/, /תשעה ימים/, /CrazyGames/, /Google Tag Manager/, /Google Ads/, /Cookie/]) {
         assert.match(he, fact);
     }
     // The join keeps exactly these (functions/src/controllers/analytics.ts onJoinGame).
@@ -70,6 +70,20 @@ test('the privacy page says what the join keeps, and the words the code backs', 
     assert.match(fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8'), /setSentryUser\(\{ id: user\.uid \}\)/);
     // A crew keeps its next night and who said "I'm in" (game-model CrewNight).
     assert.match(fs.readFileSync(path.join(root, '..', 'game-model.ts'), 'utf8'), /export interface CrewNight \{\s*time: number;\s*by\?: string;\s*in\?:/);
+    // The Google tag (the Advertising section): what Google gets and that it may set cookies, the device
+    // section points to it, the reasons name the ads, and the visit's "no IP" is said of our own count only.
+    const ads = (t, h) => t.sections.find(x => x.h === h).p.join(' ');
+    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*may set cookies.*no ads of its own/);
+    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*קובצי Cookie.*אין פרסומות/);
+    const at = (t, h) => t.sections.findIndex(x => x.h === h);
+    assert.strictEqual(at(PRIVACY.en, 'Advertising'), at(PRIVACY.en, 'Errors') + 1);
+    assert.strictEqual(at(PRIVACY.he, 'פרסום'), at(PRIVACY.he, 'תקלות') + 1);
+    assert.match(ads(PRIVACY.en, 'On your device'), /They stay on your device\. Google's advertising cookies, if any, are described under Advertising\./);
+    assert.match(ads(PRIVACY.he, 'במכשיר שלכם'), /הם נשארים במכשיר\. על קובצי ה-Cookie של הפרסום של Google, אם יש, כתוב תחת פרסום\./);
+    assert.match(ads(PRIVACY.en, 'Why'), /to see which of our ads bring players, and to fix what breaks\./);
+    assert.match(ads(PRIVACY.he, 'למה'), /כדי לראות אילו מודעות שלנו מביאות שחקנים, וכדי לתקן את מה שנשבר\./);
+    assert.match(ads(PRIVACY.en, 'What a visit keeps'), /Our own count keeps no IP address and no name\.$/);
+    assert.match(ads(PRIVACY.he, 'מה ביקור שומר'), /בספירה שלנו אין כתובת IP ואין שם\.$/);
     // A visit keeps no IP (functions/src/controllers/visit.ts).
     assert.match(fs.readFileSync(path.join(root, '..', 'functions', 'src', 'controllers', 'visit.ts'), 'utf8'), /No IP, no user agent/);
 });
