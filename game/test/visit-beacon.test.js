@@ -12,6 +12,7 @@ const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const index = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
+const { GOOGLE_TAG } = require('../seo/google-tag');
 const match = /<!-- BS:VISIT:START -->\s*(<script>([\s\S]*?)<\/script>)\s*<!-- BS:VISIT:END -->/.exec(index);
 
 function htmlFiles(dir) {
@@ -54,7 +55,10 @@ function run(script, { plain, search = '', stored = {}, kept = null, blocked = f
 test('the game page carries the beacon first, and no Google Analytics', () => {
     assert.ok(match, 'BS:VISIT markers in src/index.html');
     assert.ok(index.indexOf('<!-- BS:VISIT:START -->') < index.indexOf('<meta name="description"'), 'before everything else in <head>');
-    assert.ok(!/googletagmanager|google-analytics|gtag\(|dataLayer|UA-\d+/.test(index), 'the retired tag is gone');
+    // The retired Google Analytics tag (UA-) stays gone. The Google tag of the owner's Ads account is
+    // the one Google script on the page, between its own markers (test/google-tag.test.js).
+    const rest = index.replace(/<!-- BS:GTAG:START -->[\s\S]*?<!-- BS:GTAG:END -->/, '');
+    assert.ok(!/googletagmanager|google-analytics|gtag\(|dataLayer|UA-\d+/.test(rest), 'the retired tag is gone');
     // The app no longer calls the tag where a missing one would throw.
     const session = fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8');
     assert.ok(!/gtag/.test(session));
@@ -167,7 +171,8 @@ test('every plain page gets the same beacon and is marked plain; none has Google
             assert.ok(html.indexOf(match[1]) > 0, path.relative(out, f) + ' carries the beacon');
             assert.ok(html.indexOf(match[1]) < html.indexOf('<title>'), path.relative(out, f) + ' runs it first');
             assert.ok(/<html [^>]*data-page="plain"/.test(html), path.relative(out, f) + ' is marked plain');
-            assert.ok(!/googletagmanager|google-analytics|gtag\(/.test(html), path.relative(out, f));
+            // Google Analytics stays gone; the one Google script is the Google tag (test/google-tag.test.js).
+            assert.ok(!/googletagmanager|google-analytics|gtag\(/.test(html.replace(GOOGLE_TAG, '')), path.relative(out, f));
         });
         // On a plain page there is no app to wait for: no 12 s timer, and the row says plain.
         const { posts, timers } = run(match[2], { plain: true });
