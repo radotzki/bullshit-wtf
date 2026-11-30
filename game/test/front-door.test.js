@@ -169,3 +169,32 @@ test('the picture uses a real opening question, with its true answer, in both la
         assert.ok(/[֐-׿]/.test(value) && !/[A-Za-z]/.test(value), `not Hebrew: ${value}`);
     }
 });
+
+test('a play-test tab makes test games, even from a Create page with its own tag', () => {
+    const { createCampaign } = load(sourceFile);
+    // The tab arrived with ?via=test (or test-<name>): the after-game ask's Create, the challenge page's
+    // "new game", the night-after recap all open /create-game?via=<their tag> in that tab.
+    assert.strictEqual(createCampaign('after-game', 'test'), 'test');
+    assert.strictEqual(createCampaign('after-game-late', 'test-qa-lobby'), 'test-qa-lobby');
+    assert.strictEqual(createCampaign('test', 'test'), 'test');
+    // Not a play-test: the page's own tag wins, as before; else the tab's; else none.
+    assert.strictEqual(createCampaign('after-game', 'fb-he-hanukkah'), 'after-game');
+    assert.strictEqual(createCampaign(null, 'fb-he-hanukkah'), 'fb-he-hanukkah');
+    assert.strictEqual(createCampaign('test', null), 'test');
+    assert.strictEqual(createCampaign(null, null), null);
+    // "testing" is no test tag.
+    assert.strictEqual(createCampaign('after-game', 'testing'), 'after-game');
+});
+
+test('a tab that arrived with ?via=test keeps its test mark for Create after a later tagged page', () => {
+    try {
+        const store = {};
+        arrive('?via=test', tabStorage(store));
+        // A full page load of /create-game?via=after-game in the same tab.
+        const source = arrive('?via=after-game', tabStorage(store));
+        assert.strictEqual(source.arrivalCampaign(), 'test');
+        assert.strictEqual(source.createCampaign(source.readCampaign('?via=after-game'), source.arrivalCampaign()), 'test');
+    } finally {
+        delete global.window;
+    }
+});

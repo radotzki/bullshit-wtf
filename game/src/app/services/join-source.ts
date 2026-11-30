@@ -91,6 +91,18 @@ export function arrivalCampaign(): string | null {
     }
 }
 
+/**
+ * The campaign of a game the Create page makes: the tag on the page's own address (after-game,
+ * challenge-over, ...), else the tab's. A tab that arrived as a play-test stays one: its test tag wins
+ * over the page's own, so a "start my own game" pressed after a test game is a test game too.
+ */
+export function createCampaign(pageTag: string | null, tabTag: string | null): string | null {
+    if (isTestTag(tabTag)) {
+        return tabTag;
+    }
+    return pageTag || tabTag || null;
+}
+
 /** The language this browser last arrived in ('he' from a Hebrew address), else from the browser. */
 export function preferredLocale(): string {
     try {
