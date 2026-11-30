@@ -2,7 +2,7 @@ import { reportError } from './../../sentry/sentry.module';
 import { ApiService } from './../../services/api.service';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { markHosted, markVisit, arrivalCampaign, preferredLocale, readCampaign } from '../../services/join-source';
+import { markHosted, markVisit, arrivalCampaign, createCampaign, preferredLocale, readCampaign } from '../../services/join-source';
 import { inPortal } from '../../portal/portal';
 import { questionPacks, seasonalPack, packFits, packIcon, KIDS_PACK, chosenPack, kidsSeasonPack } from '../../game-model';
 import { CreateStrings, createStrings } from './create-strings';
@@ -94,7 +94,8 @@ export class CreateGameComponent implements OnInit {
 
         // A kids game keeps the holiday's kid-friendly questions (the server checks the season again).
         const kidsHoliday = this.kids ? this.kidsHoliday : undefined;
-        const campaign = this.campaign || arrivalCampaign();
+        // A play-test tab's games stay test games, whatever tag the page itself was opened with.
+        const campaign = createCampaign(this.campaign, arrivalCampaign());
 
         (kidsHoliday
             ? this.apiService.createKidsGame(this.locale, this.length, pack, campaign, kidsHoliday)
