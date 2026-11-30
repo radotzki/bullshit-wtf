@@ -70,8 +70,8 @@ test('the privacy page says what the join keeps, and the words the code backs', 
     assert.match(fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8'), /setSentryUser\(\{ id: user\.uid \}\)/);
     // A crew keeps its next night and who said "I'm in" (game-model CrewNight).
     assert.match(fs.readFileSync(path.join(root, '..', 'game-model.ts'), 'utf8'), /export interface CrewNight \{\s*time: number;\s*by\?: string;\s*in\?:/);
-    // The page makes no flat promise that nothing typed reaches Google's advertising: an invitation's link carries its
-    // words in its address, and an outbound click sends the address. The detection of typed email, phone and address
+    // The page makes no flat promise that nothing typed reaches Google's advertising: a message's or a calendar entry's
+    // link carries its words in its address, and an outbound click sends the address. The detection of typed email, phone and address
     // is off in the tag's settings (30 Nov 2026), so the page says nothing of it.
     assert.doesNotMatch(en, /never sent to Google/);
     assert.doesNotMatch(en, /hashed|street addresses|Apart from that/);
@@ -79,8 +79,23 @@ test('the privacy page says what the join keeps, and the words the code backs', 
     // The Google tag (the Advertising section): what Google gets and that it may set cookies, the device
     // section points to it, the reasons name the ads, and the visit's "no IP" is said of our own count only.
     const ads = (t, h) => t.sections.find(x => x.h === h).p.join(' ');
-    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*moved to another page.*scrolled.*used a form.*link out of the site, and that link's address.*may set cookies.*id of an ad you clicked.*By Google's own description, none of this includes what you type in a game.*invitation you send from the game.*its address holds the invitation's words.*not loaded when your device is set to a time zone in the European Economic Area, the United Kingdom or Switzerland.*no ads of its own/);
-    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*שעברתם לעמוד אחר.*שגללתם.*בטופס.*קישור שיוצא מהאתר, יחד עם כתובת הקישור.*קובצי Cookie.*המזהה של מודעה.*לפי התיאור של Google עצמה, כל זה לא כולל את מה שאתם כותבים במשחק.*הזמנה ששולחים מהמשחק.*הכתובת שלו מכילה את מילות ההזמנה.*התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ.*אין פרסומות/);
+    assert.match(ads(PRIVACY.en, 'Advertising'), /Google tag \(Google Tag Manager\).*address of the page.*IP address.*browser's description.*moved to another page.*scrolled.*used a form.*link out of the site, and that link's address.*may set cookies.*id of an ad you clicked.*By Google's own description, none of this includes what you type in a game.*a message you send from the game on WhatsApp.*its address holds the words of the message or the calendar entry.*not loaded when your device is set to a time zone in the European Economic Area, the United Kingdom or Switzerland.*no ads of its own/);
+    assert.match(ads(PRIVACY.he, 'פרסום'), /תג של Google \(Google Tag Manager\).*כתובת העמוד.*IP.*תיאור הדפדפן.*שעברתם לעמוד אחר.*שגללתם.*בטופס.*קישור שיוצא מהאתר, יחד עם כתובת הקישור.*קובצי Cookie.*המזהה של מודעה.*לפי התיאור של Google עצמה, כל זה לא כולל את מה שאתם כותבים במשחק.*הודעה ששולחים מהמשחק בוואטסאפ.*הכתובת שלו מכילה את הטקסט של ההודעה או של האירוע ביומן.*התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ.*אין פרסומות/);
+    // The sentences on links out of the site, whole. They name every kind of link whose address can hold a player's
+    // words: a WhatsApp message (an invitation, the results, a crew's reminder, the daily puzzle's messages), a night
+    // added to Google Calendar, and the daily puzzle's own link for a lie (daily-core.js foolUrl: the name and the lie
+    // are in the page's address). An invitation alone was too narrow.
+    assert.ok(ads(PRIVACY.en, 'Advertising').includes('what you type in a game. ' + 'One thing to know: a message you send from the game on WhatsApp (an invitation, your results, a reminder, a daily puzzle message), or a game night you add to Google Calendar, is a link out of the site, and its address holds the words of the message or the calendar entry, which can include a crew\'s name, a nickname or first name, or an answer someone made up. And in the daily puzzle, when you send a friend a fake answer of your own, the link they open carries that answer, and your name if you gave one, in its own address.' + ' The tag is not loaded'));
+    assert.ok(ads(PRIVACY.he, 'פרסום').includes('כולל את מה שאתם כותבים במשחק. ' + 'דבר אחד שכדאי לדעת: הודעה ששולחים מהמשחק בוואטסאפ (הזמנה, התוצאות שלכם, תזכורת, הודעה של החידה היומית), או ערב משחק שמוסיפים ליומן Google, הם קישור שיוצא מהאתר, והכתובת שלו מכילה את הטקסט של ההודעה או של האירוע ביומן, שיכול לכלול שם של חבורה, כינוי או שם פרטי, או תשובה שמישהו המציא. ובחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת השם שלכם אם כתבתם אותו.' + ' התג לא נטען'));
+    assert.doesNotMatch(en, /an invitation you send from the game \(on WhatsApp/);
+    assert.doesNotMatch(he, /הזמנה ששולחים מהמשחק \(בוואטסאפ/);
+    // The links those sentences speak of are there: results and the crew's reminder go out as wa.me links, and the
+    // daily puzzle's link for a lie carries the name and the lie.
+    const src = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+    assert.match(src('src', 'app', 'services', 'share.service.ts'), /return `https:\/\/wa\.me\/\?text=\$\{encodeURIComponent\(message\)\}`/);
+    assert.match(src('src', 'app', 'components', 'share-results', 'share-results.component.ts'), /shareService\.whatsappUrl\(this\.text, this\.siteUrl\)/);
+    assert.match(src('src', 'app', 'pages', 'crew', 'crew.component.ts'), /whatsappUrl\(this\.t\.nudgeText\(this\.inNames\.length, this\.storedWhen, this\.inNames\)/);
+    assert.match(src('seo', 'daily-core.js'), /'\?via=daily-fool&n=' \+ no \+ '&f=' \+ id \+ '&l=' \+ encodeLie\(name, lie\)/);
     const at = (t, h) => t.sections.findIndex(x => x.h === h);
     assert.strictEqual(at(PRIVACY.en, 'Advertising'), at(PRIVACY.en, 'Errors') + 1);
     assert.strictEqual(at(PRIVACY.he, 'פרסום'), at(PRIVACY.he, 'תקלות') + 1);

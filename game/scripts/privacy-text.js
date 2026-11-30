@@ -62,9 +62,12 @@ const en = {
                 + 'your IP address and your browser\'s description, and that you moved to another page, scrolled to the end of '
                 + 'one, used a form or followed a link out of the site, and that link\'s address. It may set cookies on your '
                 + 'device, and keep there the id of an ad you clicked. By Google\'s own description, none of this includes '
-                + 'what you type in a game. One thing to know: an invitation you send from the game (on WhatsApp, or to Google '
-                + 'Calendar) is a link out of the site, and its address holds the invitation\'s words, which can include a '
-                + 'crew\'s name, a nickname or an answer someone made up. The tag is not loaded when your device is set to a '
+                + 'what you type in a game. One thing to know: a message you send from the game on WhatsApp (an invitation, '
+                + 'your results, a reminder, a daily puzzle message), or a game night you add to Google Calendar, is a link '
+                + 'out of the site, and its address holds the words of the message or the calendar entry, which can include a '
+                + 'crew\'s name, a nickname or first name, or an answer someone made up. And in the daily puzzle, when you '
+                + 'send a friend a fake answer of your own, the link they open carries that answer, and your name if you gave '
+                + 'one, in its own address. The tag is not loaded when your device is set to a '
                 + 'time zone in the European Economic Area, the United Kingdom or Switzerland. Google\'s own privacy policy '
                 + 'covers what it keeps. The game shows no ads of its own.'],
         },
@@ -146,9 +149,11 @@ const he = {
                 + 'Google (Google Tag Manager). דרכו Google מקבלת את כתובת העמוד שפתחתם, את כתובת ה-IP ואת תיאור הדפדפן, '
                 + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד, שהשתמשתם בטופס או שלחצתם על קישור שיוצא מהאתר, יחד עם כתובת הקישור. היא עשויה '
                 + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. לפי התיאור של Google עצמה, כל זה לא '
-                + 'כולל את מה שאתם כותבים במשחק. דבר אחד שכדאי לדעת: הזמנה ששולחים מהמשחק (בוואטסאפ, או ליומן Google) היא '
-                + 'קישור שיוצא מהאתר, והכתובת שלו מכילה את מילות ההזמנה, שיכולות לכלול שם של חבורה, כינוי או תשובה שמישהו '
-                + 'המציא. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
+                + 'כולל את מה שאתם כותבים במשחק. דבר אחד שכדאי לדעת: הודעה ששולחים מהמשחק בוואטסאפ (הזמנה, התוצאות שלכם, '
+                + 'תזכורת, הודעה של החידה היומית), או ערב משחק שמוסיפים ליומן Google, הם קישור שיוצא מהאתר, והכתובת שלו '
+                + 'מכילה את הטקסט של ההודעה או של האירוע ביומן, שיכול לכלול שם של חבורה, כינוי או שם פרטי, או תשובה שמישהו '
+                + 'המציא. ובחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת '
+                + 'השם שלכם אם כתבתם אותו. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
                 + 'מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות.'],
         },
         {
