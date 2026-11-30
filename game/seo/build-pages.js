@@ -28,6 +28,10 @@ function visitBeacon() {
 }
 const beacon = visitBeacon();
 
+// The pages' look: one style sheet for all of them, and the fonts each language needs first.
+const { pagesCss, fontPreloads } = require('./pages-style');
+const STYLE = pagesCss();
+
 const byPath = {};
 pages.forEach(p => byPath[p.path] = p);
 
@@ -118,39 +122,9 @@ function render(p) {
   <meta name="twitter:card" content="${p.image ? 'summary_large_image' : 'summary'}">
   ${ARRIVAL_NOTE}
   <link rel="icon" type="image/png" href="/assets/favicon-32x32.png" sizes="32x32">
-  <link href="https://fonts.googleapis.com/css?family=Luckiest+Guy|Suez+One" rel="stylesheet">
+  ${fontPreloads(s.lang)}
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
-  <style>
-    :root { --brand: #db7151; --gold: #f3d467; --wine: #97374e; --ink: #2b2523; --paper: #fffaf3; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
-    header { background: var(--wine); color: #fff; padding: 14px 16px; }
-    header .bar { max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .logo { font-family: "Luckiest Guy", cursive; font-size: 28px; color: var(--gold); text-decoration: none; letter-spacing: 1px; }
-    header a.lang { color: #fff; font-size: 15px; }
-    main { max-width: 760px; margin: 0 auto; padding: 8px 16px 32px; }
-    h1 { font-family: ${s.lang === 'he' ? '"Suez One", serif' : '"Luckiest Guy", cursive'}; color: var(--wine); font-weight: normal; font-size: 34px; line-height: 1.2; margin: 24px 0 12px; }
-    h2 { color: var(--wine); font-size: 22px; margin: 28px 0 8px; }
-    a { color: var(--wine); }
-    ol, ul { padding-inline-start: 22px; }
-    li { margin: 6px 0; }
-    table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; }
-    th, td { border: 1px solid #e6d9cc; padding: 6px 8px; text-align: start; }
-    th { background: #f7ece0; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 8px; }
-    .btn { display: inline-block; padding: 14px 22px; border-radius: 8px; text-decoration: none; font-size: 19px; font-weight: 600; }
-    .btn.primary { background: var(--brand); color: #fff; }
-    .btn.secondary { border: 2px solid var(--brand); color: var(--brand); }
-    .cta.top { margin: 16px 0 4px; }
-    .example { background: #fff; border: 1px solid #e6d9cc; border-inline-start: 6px solid var(--brand); border-radius: 8px; padding: 2px 16px; margin: 12px 0; }
-    .example .q { font-size: 19px; font-weight: 600; }
-    figure.shot { margin: 22px auto; max-width: 300px; text-align: center; }
-    figure.shot img { display: block; width: 100%; height: auto; border: 1px solid #e6d9cc; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
-    figure.shot figcaption { margin-top: 8px; font-size: 14px; color: #6b5f59; }
-    nav.more { border-top: 1px solid #e6d9cc; margin-top: 32px; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
-    nav.more a[aria-current] { color: var(--ink); text-decoration: none; font-weight: 600; }
-    footer { max-width: 760px; margin: 0 auto; padding: 0 16px 32px; font-size: 14px; color: #6b5f59; }
-  </style>
+  <style>${STYLE}</style>
 </head>
 <body>
   <header>
