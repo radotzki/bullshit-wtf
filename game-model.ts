@@ -952,6 +952,24 @@ export const questionPacks: { [id: string]: QuestionPack } = {
         locales: ['en'],
         icon: '🎄',
     },
+    // New Year's Eve in Hebrew, סילבסטר (functions/data/silvester-questions.json): Hebrew questions only,
+    // on how the world sees the new year in. In Israel New Year's Eve is a night of Hebrew parties
+    // (31 Dec 2025: 22 Hebrew tables against 14 English), and its week brought the most new players of
+    // the winter (29 Dec 2025: 290 new browsers against about 175 in the weeks around it), yet Hebrew
+    // games had no pack after Hanukkah. By default in Hebrew games from the Sunday before to the
+    // Saturday after (Thursday 31 December 2026, Friday 1 January 2027), by the date in Israel.
+    // English games keep Christmas (and #236's New Year's Eve pack, if it lands). The Hebrew home's
+    // search words for the night (game/scripts/he-season.js) read this season too. Next year's days go here.
+    silvester: {
+        perGame: 3,
+        season: { from: '2026-12-27', to: '2027-01-02' },
+        label: { en: 'New Year\'s Eve questions (in Hebrew)', he: 'שאלות סילבסטר' },
+        locales: ['he'],
+        icon: '🥂',
+        // A Silvester game opens with one an Israeli party half knows: the pope behind the name, the
+        // Spanish grapes, the Times Square ball, Novy God's yolka. Not the time-zone puzzles.
+        openers: ['01', '02', '03', '28'].map(n => `silvester-26-he-${n}`),
+    },
     // "Kids are playing" (functions/data/kids-questions.json): 50 strange-but-true facts in each
     // language that a child of 8 to 12 can follow. Not seasonal: the create page's own switch asks for
     // it, and it takes the place of the seasonal pack in that game (one pack a game). Every question
