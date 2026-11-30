@@ -15,14 +15,16 @@
 // Where the font files are, as seen from the compiled style sheet.
 $font-dir: 'fonts/' !default;
 // true: the whole site. false: Build 1, the pages before a game only. With false the layer is on
-// only while one of the pages it was drawn for is on screen (the phone home, the computer home,
-// create, join, how to play, present), and never beside a game screen (.game-container). Every
-// other page looks exactly as it does today: the game's own screens, the crew and challenge pages,
-// the portal home, and any page a later change adds. Parts 7 to 14 are left out of the file.
+// only while <html> carries the class bs-new-look, which the app sets from the address on every page
+// change (src/app/services/new-look.ts): the phone home, the computer home, create, join, how to
+// play, present. Every other page looks exactly as it does today: the game's own screens, the crew
+// and challenge pages, the portal home, and any page a later change adds. Parts 7 to 14 are left out
+// of the file. A class, and not a `:has()` test of what is on screen: with that test the browser
+// restyled the whole page on every change to it, on game screens too.
 $whole-game: true !default;
 $root: ':root:not(#nl)';
 @if not $whole-game {
-  $root: ':root:not(#nl):has(.top-frame, .computer-home, .arcade-form:not(.crew-page):not(.challenge-page)):not(:has(.game-container))';
+  $root: ':root.bs-new-look:not(#nl)';
 }
 
 @include t.fonts($font-dir);
@@ -272,10 +274,16 @@ $icons: (
       padding: 8px 10px 8px 14px;
       color: var(--nl-paper);
       .code-ask { font-size: 15px; font-weight: 700; }
-      .code-input { height: 44px; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 18px; font-weight: 800; color: var(--nl-ink); &::placeholder { color: #8c7a9c; font-weight: 500; } &:focus { outline: none; box-shadow: 0 0 0 3px var(--nl-gold); } }
-      .code-join { @include t.pressable; height: 44px; padding: 0 16px; background: var(--nl-gold); color: var(--nl-ink); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 15px; font-weight: 800; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-ink); }
+      // The hint ("GAME PIN", "קוד המשחק") is smaller than a typed code and unspaced, and the box and
+      // the button give up a little padding, so the hint shows whole from 360 px wide in both languages.
+      .code-input { height: 44px; padding: 0 6px; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 18px; font-weight: 800; color: var(--nl-ink); &::placeholder { color: #8c7a9c; font-size: 15px; font-weight: 500; letter-spacing: 0; } &:focus { outline: none; box-shadow: 0 0 0 3px var(--nl-gold); } }
+      .code-join { @include t.pressable; height: 44px; padding: 0 14px; background: var(--nl-gold); color: var(--nl-ink); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 15px; font-weight: 800; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-ink); }
     }
     &[dir="rtl"] .code-box { padding: 8px 14px 8px 10px; }
+    // Narrower than 360 px: the question takes its own line, and the box and the button share the next.
+    @media (max-width: 359px) {
+      .code-box .code-ask { flex-basis: 100%; }
+    }
     .front-door { background: none; padding: 10px 2px 2px; }
     .front-door .pitch { color: var(--nl-paper); font-size: 25px; line-height: 1.2; font-weight: 800; text-align: start; text-wrap: balance; }
     .front-door .facts { color: var(--nl-soft); font-size: 14px; font-weight: 500; text-align: start; margin-top: 8px; }

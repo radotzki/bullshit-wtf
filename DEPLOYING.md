@@ -1250,22 +1250,33 @@ What it is:
   screens, the crew and challenge pages, the CrazyGames home. So `index.html` still loads the icon
   font and the two Google faces, which those pages use. Colours, sizes and timings are in
   `_tokens.scss`, shared with the search pages.
+- **The layer's on-switch** is the class `bs-new-look` on `<html>`. The app sets it from the address
+  on every page change (`game/src/app/services/new-look.ts`, called in `app.component.ts`), and every
+  rule of the layer sits under it. It replaced a `:has()` test of the whole page, which made the
+  browser restyle everything on every change, on game screens too. One address differs from that
+  test: a big-screen link that carries its code (`/present-game/<PIN>`) keeps today's look, since it
+  shows a spinner and then the lobby; if its code is wrong, the form it shows is today's too.
 
 What it rests on:
 
-- The layer's on-switch is the CSS `:has()` selector (Safari 15.4 and later, Chrome 105, Firefox
-  121). A browser without it ignores the whole layer and shows the pages before a game as they
-  were; the search pages don't depend on it and get the new look everywhere.
+- The class is set only in a browser that knows the CSS `:has()` selector (Safari 15.4 and later,
+  Chrome 105, Firefox 121), the same browsers that got the layer while `:has()` was its switch. An
+  older one gets no class and shows the pages before a game as they were; the search pages don't
+  depend on it and get the new look everywhere.
 - `text-wrap: balance` (headlines) is skipped by a browser that lacks it: the lines break as usual.
   The diamond list marks on the search pages fall back to round ones in Safari.
 - It was pictured in Chromium only. Not seen on a real iPhone, in Safari or on a TV.
+- The home's code box: the hint ("GAME PIN", "קוד המשחק") shows whole from 320 px wide in both
+  languages. Under 360 px the question "Got a code?" takes its own line above the box.
 
 To undo it, revert in a pull request and merge it, like any rollback here. The two halves come
 off separately, and each was built and tested alone:
 
 - the search pages: `git revert` the commit "New look: the search pages";
-- the game client: `git revert` the commit "New look: homes, create, join and how to play";
-- both: revert both, or `git revert -m 1` the merge commit. The font files can stay; nothing
+- the game client: `git revert` the commit "New look: a root class as the on-switch, and the code
+  hint whole" first, then the commit "New look: homes, create, join and how to play" (in that
+  order: the second one alone no longer reverts cleanly);
+- both: revert all three, or `git revert -m 1` the merge commit. The font files can stay; nothing
   loads them once both are off.
 
 Build 2 (the game's own screens) changes the import in `styles/new-look-build-1.scss` to the
