@@ -34,6 +34,20 @@ const { GOOGLE_TAG } = require('./google-tag');
 const { pagesCss, fontPreloads } = require('./pages-style');
 const STYLE = pagesCss();
 
+// The foot's two links, the privacy page and the terms page of the page's own language
+// (scripts/build-privacy.js), in the words of the CrazyGames home's foot (src/app/portal/portal.ts).
+// The terms link is written only when the build writes the terms page: with one of the owner's
+// blanks left in terms-text.js there is no such page, and no link to it.
+const { termsBlanks } = require('../scripts/terms-text');
+const LEGAL = {
+    en: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }],
+    he: [{ href: '/he/privacy', label: 'פרטיות' }, { href: '/he/terms', label: 'תנאי שימוש' }],
+};
+function legalLinks(lang, termsReady = termsBlanks().length === 0) {
+    return LEGAL[lang === 'he' ? 'he' : 'en'].slice(0, termsReady ? 2 : 1)
+        .map(l => `<a href="${l.href}">${esc(l.label)}</a>`).join(' ');
+}
+
 const byPath = {};
 pages.forEach(p => byPath[p.path] = p);
 
@@ -148,7 +162,9 @@ ${p.body.trim().replace('<!--start-->', `<div class="cta top">${startButton(p)}<
       <a href="${dailyWords[s.lang].path}?via=daily-seo">${esc(dailyWords[s.lang].seoLink)}</a>
     </nav>
   </main>
-  <footer>${esc(s.footer)}</footer>
+  <footer>${esc(s.footer)}
+    <p class="legal">${legalLinks(s.lang)}</p>
+  </footer>
   <script>
     // Keep a post's ?via= tag on every link of this page that stays on the site (the two buttons,
     // the logo, the links in the text, the other pages and the other language), so the game

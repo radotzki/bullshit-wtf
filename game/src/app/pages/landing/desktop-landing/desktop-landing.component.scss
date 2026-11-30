@@ -348,6 +348,23 @@ app-demo-clip {
     }
 }
 
+// Privacy and Terms, under that row: smaller and quieter.
+.legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 14px;
+    margin: 8px 0 0;
+    font-size: 13px;
+
+    a {
+        padding: 4px;
+        color: #f4fcca;
+        opacity: .7;
+        text-decoration: underline;
+    }
+}
+
 // A narrow window: the picture goes under the words.
 @media (max-width: 999px) {
     .front-door {

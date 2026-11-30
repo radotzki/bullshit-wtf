@@ -144,6 +144,10 @@ nav.more a { display: inline-flex; align-items: center; min-height: 40px; paddin
 nav.more a:hover { background: var(--nl-gold); color: var(--nl-ink); }
 nav.more a[aria-current] { background: var(--nl-ink); color: var(--nl-paper); }
 footer { max-width: 760px; margin: 0 auto; padding: 0 16px 36px; font-size: 14px; color: var(--nl-soft-ink); }
+// Privacy and Terms: a line of their own under the footer's sentence.
+footer .legal { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0; }
+footer .legal a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 0; color: var(--nl-soft-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+footer .legal a:hover { color: var(--nl-ink); }
 
 @media (min-width: 761px) {
   body { font-size: 18px; }

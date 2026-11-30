@@ -317,6 +317,11 @@ $icons: (
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; padding: 12px 0 0; background: none;
       a { display: inline-flex; align-items: center; min-height: 38px; padding: 6px 13px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-paper); font-size: 13.5px; font-weight: 600; text-decoration: none; }
     }
+    // Privacy and Terms: plain quiet links under the chips, at the side the text starts.
+    .legal-links {
+      justify-content: flex-start; gap: 0 18px; padding: 2px 2px 0; background: none;
+      a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 2px; color: var(--nl-soft); font-size: 13px; font-weight: 500; opacity: 1; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } }
+    }
   }
   .crews { background: none; padding: 0 16px; .crew { @include t.sticker(var(--nl-plum), var(--nl-paper)); margin-bottom: 12px; border-bottom: var(--nl-line) solid var(--nl-ink); } .crew.tonight { background: var(--nl-gold); color: var(--nl-ink); i { color: var(--nl-ink); } } }
 
@@ -386,6 +391,7 @@ $icons: (
     .tonight-line { color: var(--nl-mint); .fa { color: var(--nl-whatsapp); } }
     .other-ways a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-paper); font-size: 15px; font-weight: 700; text-decoration: none; &:hover { border-color: var(--nl-gold); color: var(--nl-gold); } }
     .search-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 13px; margin: 3px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-soft); font-size: 13.5px; font-weight: 600; text-decoration: none; &:hover { color: var(--nl-gold); border-color: var(--nl-gold); } }
+    .legal-links { justify-content: flex-start; gap: 0 18px; margin: 6px 3px 0; a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 2px; color: var(--nl-soft); font-size: 13px; font-weight: 500; opacity: 1; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } } }
   }
   .computer-home[dir="rtl"] .pitch, .computer-home[dir="rtl"] .host-button { letter-spacing: 0; }
 
