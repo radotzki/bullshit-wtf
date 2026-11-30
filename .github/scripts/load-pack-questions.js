@@ -6,8 +6,9 @@
 // thanksgiving-26-en-01.., English only) and the Christmas and New Year pack
 // (functions/data/christmas-questions.json, ids christmas-26-en-01.., English only), the kids
 // pack for the create page's "Kids are playing" switch (functions/data/kids-questions.json, ids
-// kids-26-en-01.., -he-01..) and the everyday questions (functions/data/everyday-questions-2026-11.json,
-// ids everyday-26-en-01.., -he-01..).
+// kids-26-en-01.., -he-01..), the everyday questions (functions/data/everyday-questions-2026-11.json,
+// ids everyday-26-en-01.., -he-01..) and the Hebrew New Year's Eve pack
+// (functions/data/silvester-questions.json, ids silvester-26-he-01.., Hebrew only).
 // It adds or rewrites exactly the questions in those files, each under its own id, and touches
 // nothing else.
 //
@@ -77,6 +78,8 @@ const FILES = [
     { file: 'functions/data/christmas-questions.json', name: 'the Christmas and New Year pack', id: /^christmas-26-(en)-\d{2}$/, like: 'christmas-26-en-01', pack: 'christmas' },
     { file: 'functions/data/kids-questions.json', name: 'the kids pack', id: /^kids-26-(en|he)-\d{2}$/, like: 'kids-26-en-01', pack: 'kids' },
     { file: 'functions/data/everyday-questions-2026-11.json', name: 'the everyday questions', id: /^everyday-26-(en|he)-\d{2}$/, like: 'everyday-26-en-01', pack: null },
+    // Hebrew only: the id rule has no English, so an English question cannot be written under it.
+    { file: 'functions/data/silvester-questions.json', name: 'the Hebrew New Year\'s Eve pack', id: /^silvester-26-(he)-\d{2}$/, like: 'silvester-26-he-01', pack: 'silvester' },
 ];
 // Never a file of the game's bank, whatever a later edit adds to FILES: the daily puzzle reads
 // its questions from the functions bundle, and a daily question in questions/ would turn up in

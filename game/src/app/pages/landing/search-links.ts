@@ -86,6 +86,19 @@ export const christmasSeasons: { from: string; to: string }[] = [
     { from: '2026-12-01', to: '2027-01-01' },
 ];
 
+/**
+ * New Year's Eve in Hebrew (סילבסטר): on the days Hebrew games get the Silvester pack by default
+ * (game-model.ts, questionPacks.silvester), by the visitor's own calendar, the Hebrew line goes
+ * straight to the create page, where the pack is already switched on. There is no Hebrew New Year's
+ * Eve page: a new page waits weeks for Google, and the home is the page Hebrew searchers land on.
+ * Next year's days go here and in game-model.ts.
+ */
+const silvester: SearchLink = { href: '/create-game', label: 'סילבסטר כאן: משחקים עם שאלות סילבסטר 🥂' };
+
+export const silvesterSeasons: { from: string; to: string }[] = [
+    { from: '2026-12-27', to: '2027-01-02' },
+];
+
 /** A link keeps the visitor's post tag (?via=), so a game started from the page still counts for the post. */
 function withTag(link: SearchLink, campaign: string | null): SearchLink {
     return campaign ? { href: link.href + '?via=' + encodeURIComponent(campaign), label: link.label } : link;
@@ -107,7 +120,8 @@ export function searchLinks(locale: string, campaign: string | null, today: Date
 
 /**
  * The season's line above the buttons: Thanksgiving on its days and then Christmas and New Year
- * (English only), Hanukkah on the days of its season in Hebrew; null on every other day.
+ * (English only), Hanukkah on the days of its season, New Year's Eve (סילבסטר) in Hebrew on its
+ * days; null on every other day.
  */
 export function seasonLink(locale: string, today: Date, campaign: string | null): SearchLink | null {
     const d = day(today);
@@ -116,6 +130,9 @@ export function seasonLink(locale: string, today: Date, campaign: string | null)
     }
     if (locale !== 'he' && christmasSeasons.some(s => s.from <= d && d <= s.to)) {
         return withTag(christmas, campaign);
+    }
+    if (locale === 'he' && silvesterSeasons.some(s => s.from <= d && d <= s.to)) {
+        return withTag(silvester, campaign);
     }
     const inSeason = hanukkahSeasons.some(s => s.from <= d && d <= s.to);
     return inSeason ? withTag(hanukkah[locale === 'he' ? 'he' : 'en'], campaign) : null;

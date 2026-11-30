@@ -1,0 +1,362 @@
+{
+  "silvester-26-he-01": {
+    "questionText": "השם \"סילבסטר\" בא מהאפיפיור סילבסטר הראשון, שמת ב-31 בדצמבר בשנת $blank$",
+    "realAnswer": "335",
+    "fakeAnswers": [
+      "1066",
+      "1492",
+      "800"
+    ],
+    "citation": "https://www.ewtn.com/catholicism/library/st-sylvester-pope-confessor-5887",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-02": {
+    "questionText": "בספרד אוכלים בחצות 12 $blank$, אחד בכל צלצול של השעון",
+    "realAnswer": "ענבים",
+    "fakeAnswers": [
+      "זיתים",
+      "תמרים",
+      "שקדים"
+    ],
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-03": {
+    "questionText": "הכדור של טיימס סקוור בניו יורק ירד לראשונה בערב השנה החדשה של $blank$",
+    "realAnswer": "1907",
+    "fakeAnswers": [
+      "1945",
+      "1969",
+      "1880"
+    ],
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-04": {
+    "questionText": "את הכדור של טיימס סקוור התחילו להוריד בחצות כי העירייה אסרה על $blank$",
+    "realAnswer": "זיקוקים",
+    "fakeAnswers": [
+      "תזמורות ברחוב",
+      "שתייה ברחוב",
+      "פעמוני כנסיות"
+    ],
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-05": {
+    "questionText": "הכדור של טיימס סקוור עשוי מאלפי קריסטלים ושוקל כ-$blank$ טון",
+    "realAnswer": "5.6",
+    "fakeAnswers": [
+      "1.2",
+      "20",
+      "0.5"
+    ],
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-06": {
+    "questionText": "ב-1942 וב-1943 הכדור בטיימס סקוור לא ירד בגלל $blank$",
+    "realAnswer": "האפלה של זמן המלחמה",
+    "fakeAnswers": [
+      "שביתה של חשמלאים",
+      "סופת שלג",
+      "תקלה במנוף"
+    ],
+    "citation": "https://timessquarenyc.org/nye/nye-history-times-square-ball",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-07": {
+    "questionText": "ביפן, בלילה של השנה החדשה, המקדשים הבודהיסטים מצלצלים בפעמון $blank$ פעמים",
+    "realAnswer": "108",
+    "fakeAnswers": [
+      "12",
+      "365",
+      "88"
+    ],
+    "citation": "https://www.bells.org/blog/why-do-japanese-bells-ring-108-times-new-year-eve",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-08": {
+    "questionText": "ביפן הדואר מחלק את גלויות השנה החדשה שנשלחו בזמן $blank$",
+    "realAnswer": "ב-1 בינואר",
+    "fakeAnswers": [
+      "בערב השנה החדשה",
+      "ביום ההולדת של הקיסר",
+      "ביום הראשון של האביב"
+    ],
+    "citation": "https://www.us.emb-japan.go.jp/jicc/nengajo-about.html",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-09": {
+    "questionText": "בדנמרק נהוג לזרוק בחצות $blank$ על הדלתות של חברים ושכנים",
+    "realAnswer": "צלחות",
+    "fakeAnswers": [
+      "נעליים",
+      "כריות",
+      "עגבניות"
+    ],
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-10": {
+    "questionText": "בברזיל רבים מהחוגגים לובשים בליל השנה החדשה בגדים בצבע $blank$",
+    "realAnswer": "לבן",
+    "fakeAnswers": [
+      "אדום",
+      "ירוק",
+      "שחור"
+    ],
+    "citation": "https://www.sbs.com.au/news/article/from-eating-grapes-to-breaking-dishes-how-cultures-around-the-world-celebrate-the-new-year/jaox3ybk7",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-11": {
+    "questionText": "על החוף בברזיל נהוג לקפוץ בחצות מעל $blank$ גלים, משאלה בכל קפיצה",
+    "realAnswer": "שבעה",
+    "fakeAnswers": [
+      "שלושה",
+      "שנים עשר",
+      "עשרה"
+    ],
+    "citation": "https://www.afar.com/magazine/new-years-traditions-from-around-the-world",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-12": {
+    "questionText": "בסקוטלנד קוראים לערב השנה החדשה $blank$",
+    "realAnswer": "הוגמני",
+    "fakeAnswers": [
+      "בלטיין",
+      "סמהיין",
+      "קיילי"
+    ],
+    "citation": "https://www.mentalfloss.com/holidays/first-footing-scotland-new-years-day",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-13": {
+    "questionText": "בסקוטלנד האורח הראשון שנכנס הביתה אחרי חצות מביא מזל אם הוא גבר גבוה ו$blank$",
+    "realAnswer": "כהה שיער",
+    "fakeAnswers": [
+      "ג'ינג'י",
+      "קירח",
+      "עם זקן"
+    ],
+    "citation": "https://www.nationalgeographic.com/travel/article/five-must-knows-about-hogmanay-afitz",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-14": {
+    "questionText": "את המילים של \"אולד לנג סיין\", השיר ששרים בחצות, כתב המשורר $blank$",
+    "realAnswer": "רוברט ברנס",
+    "fakeAnswers": [
+      "ויליאם שייקספיר",
+      "לורד ביירון",
+      "וולטר סקוט"
+    ],
+    "citation": "https://www.dictionary.com/e/auld-lang-syne-meaning/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-15": {
+    "questionText": "\"אולד לנג סיין\" בסקוטית פירושו $blank$",
+    "realAnswer": "לזכר הימים ההם",
+    "fakeAnswers": [
+      "שנה חדשה טובה",
+      "עוד כוס אחת",
+      "הלילה הארוך"
+    ],
+    "citation": "https://www.dictionary.com/e/auld-lang-syne-meaning/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-16": {
+    "questionText": "החודש ינואר נקרא על שם האל הרומי $blank$, בעל שני הפנים",
+    "realAnswer": "יאנוס",
+    "fakeAnswers": [
+      "יופיטר",
+      "מרקורי",
+      "סטורן"
+    ],
+    "citation": "https://www.dictionary.com/e/january/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-17": {
+    "questionText": "המקום הראשון בעולם שנכנס לשנה החדשה הוא האי $blank$ שבאוקיינוס השקט",
+    "realAnswer": "קיריטימטי",
+    "fakeAnswers": [
+      "טונגה",
+      "פיג'י",
+      "ניו זילנד"
+    ],
+    "citation": "https://www.nationalgeographic.com/culture/article/new-year-map-first-last-countries-international-date-line",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-18": {
+    "questionText": "בין המקומות המיושבים האחרונים בעולם שנכנסים לשנה החדשה: $blank$",
+    "realAnswer": "סמואה האמריקנית",
+    "fakeAnswers": [
+      "הוואי",
+      "סמואה",
+      "איי גלפגוס"
+    ],
+    "citation": "https://www.nationalgeographic.com/culture/article/new-year-map-first-last-countries-international-date-line",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-19": {
+    "questionText": "בסוף 2011 סמואה עברה לצד השני של קו התאריך ודילגה על יום שלם: $blank$",
+    "realAnswer": "30 בדצמבר",
+    "fakeAnswers": [
+      "29 בפברואר",
+      "31 בדצמבר",
+      "1 בינואר"
+    ],
+    "citation": "https://earthsky.org/human-world/friday-december-30-2011-struck-from-samoan-calendar/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-20": {
+    "questionText": "בגרמניה משדרים בכל סילבסטר מאז 1972 מערכון בריטי בשחור-לבן בשם $blank$",
+    "realAnswer": "ארוחה לאחד",
+    "fakeAnswers": [
+      "תה לשניים",
+      "הבטלר האחרון",
+      "הנשף של הלורד"
+    ],
+    "citation": "https://www.goethe.de/ins/ca/en/kul/loe/mag/21453028.html",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-21": {
+    "questionText": "באקוודור שורפים בחצות $blank$ שמסמלות את השנה שעברה",
+    "realAnswer": "בובות",
+    "fakeAnswers": [
+      "שמלות כלה",
+      "לוחות שנה",
+      "מכתבי אהבה"
+    ],
+    "citation": "https://atlasobscura.com/articles/new-years-effigies-ecuador",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-22": {
+    "questionText": "במקסיקו מסתובבים בסילבסטר עם $blank$ ריקה, כדי לטייל הרבה בשנה החדשה",
+    "realAnswer": "מזוודה",
+    "fakeAnswers": [
+      "צנצנת",
+      "עגלת קניות",
+      "קופסת עוגיות"
+    ],
+    "citation": "https://www.afar.com/magazine/new-years-traditions-from-around-the-world",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-23": {
+    "questionText": "בפיליפינים שמים על השולחן בסילבסטר 12 פירות $blank$, סמל למטבעות",
+    "realAnswer": "עגולים",
+    "fakeAnswers": [
+      "צהובים",
+      "חמוצים",
+      "מיובשים"
+    ],
+    "citation": "https://www.westernunion.com/blog/en/philippines-new-year-traditions/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-24": {
+    "questionText": "בהולנד אוכלים בסילבסטר בצק מטוגן ששמו בהולנדית אומר $blank$",
+    "realAnswer": "כדורי שמן",
+    "fakeAnswers": [
+      "לחמניות אש",
+      "עוגות חצות",
+      "כריות מתוקות"
+    ],
+    "citation": "https://dutchreview.com/culture/food/dutch-oliebollen/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-25": {
+    "questionText": "ביוון אופים לשנה החדשה עוגה עם $blank$ חבוי בתוכה, ומי שמוצא אותו זוכה במזל",
+    "realAnswer": "מטבע",
+    "fakeAnswers": [
+      "טבעת",
+      "שקד",
+      "פול"
+    ],
+    "citation": "https://www.visitgreece.gr/experiences/gastronomy/traditional-cuisine/st-basils-cake/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-26": {
+    "questionText": "בדרום ארצות הברית אוכלים ב-1 בינואר למזל $blank$",
+    "realAnswer": "שעועית עין שחורה",
+    "fakeAnswers": [
+      "כרוב כבוש",
+      "תירס חם",
+      "בטטה"
+    ],
+    "citation": "https://www.almanac.com/content/hoppin-john-good-luck-food-new-year",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-27": {
+    "questionText": "בסידני יש בסילבסטר שני מופעי זיקוקים: בחצות, ובתשע בערב בשביל $blank$",
+    "realAnswer": "הילדים",
+    "fakeAnswers": [
+      "התיירים",
+      "הדייגים",
+      "הטלוויזיה האמריקאית"
+    ],
+    "citation": "https://news.cityofsydney.nsw.gov.au/media-releases/sydney-sparkles-for-family-fireworks",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-28": {
+    "questionText": "עולים מברית המועצות לשעבר חוגגים את \"נובי גוד\" עם עץ מקושט שנקרא $blank$",
+    "realAnswer": "יולקה",
+    "fakeAnswers": [
+      "בבושקה",
+      "מטריושקה",
+      "סמובר"
+    ],
+    "citation": "https://www.timesofisrael.com/for-jews-from-former-ussr-new-years-eve-always-involves-a-christmas-style-tree/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-29": {
+    "questionText": "בנובי גוד מופיעה לצד דד מורוז גם נכדתו, $blank$",
+    "realAnswer": "סנגורוצ'קה",
+    "fakeAnswers": [
+      "מאשה",
+      "קטיושה",
+      "נטשה"
+    ],
+    "citation": "https://www.al-monitor.com/originals/2019/12/israelis-take-soviet-novy-god-celebrations-to-heart.html",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-30": {
+    "questionText": "לפי האגדה, האפיפיור סילבסטר הראשון הטביל את הקיסר $blank$",
+    "realAnswer": "קונסטנטינוס",
+    "fakeAnswers": [
+      "נירון",
+      "יוליוס קיסר",
+      "יוסטיניאנוס"
+    ],
+    "citation": "https://www.britannica.com/biography/Saint-Sylvester-I",
+    "lang": "he",
+    "pack": "silvester"
+  }
+}

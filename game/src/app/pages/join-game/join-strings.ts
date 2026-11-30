@@ -66,7 +66,10 @@ const en: JoinStrings = {
     // The English pages show the server's own words, as before.
     error: (code, message) => message,
     englishLetters: 'Game codes are English letters.',
-    packGame: pack => pick({ hanukkah: '🕎 A Hanukkah game', christmas: '🎄 A Christmas game', thanksgiving: '🦃 A Thanksgiving game' }, pack),
+    packGame: pack => pick({
+        hanukkah: '🕎 A Hanukkah game', christmas: '🎄 A Christmas game', thanksgiving: '🦃 A Thanksgiving game',
+        silvester: '🥂 A New Year\'s Eve game',
+    }, pack),
     packHow: 'Everyone writes a fake answer, then finds the true one. Each on their own phone.',
 };
 
@@ -96,7 +99,10 @@ const he: JoinStrings = {
     seatTakenText: 'טלפון אחר הצטרף עם אותו כינוי. בחרו כינוי חדש כדי להצטרף שוב.',
     error: code => heErrors[code] || 'אופס, משהו השתבש. נסו שוב',
     englishLetters: 'הקוד באותיות באנגלית.',
-    packGame: pack => pick({ hanukkah: '🕎 משחק חנוכה', christmas: '🎄 משחק חג המולד', thanksgiving: '🦃 משחק חג ההודיה' }, pack),
+    packGame: pack => pick({
+        hanukkah: '🕎 משחק חנוכה', christmas: '🎄 משחק חג המולד', thanksgiving: '🦃 משחק חג ההודיה',
+        silvester: '🥂 משחק סילבסטר',
+    }, pack),
     packHow: 'כל אחד ממציא תשובה, ואז מחפשים את האמת. כל אחד מהטלפון שלו.',
 };
 

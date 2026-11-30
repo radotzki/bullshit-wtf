@@ -272,3 +272,16 @@ pages.forEach(p => {
 fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap());
 fs.writeFileSync(path.join(out, 'robots.txt'), robots);
 console.log(`Wrote ${pages.length} pages, sitemap.xml and robots.txt to ${out}`);
+
+// Before New Year's Eve, the Hebrew home (he.html, written by build-he.js earlier in the build) names
+// the night in its title, search description and one line of its text: scripts/he-season.js.
+const heHome = path.join(out, 'he.html');
+if (fs.existsSync(heHome)) {
+    const { seasonPage } = require('../scripts/he-season');
+    const before = fs.readFileSync(heHome, 'utf8');
+    const after = seasonPage(before);
+    if (after !== before) {
+        fs.writeFileSync(heHome, after);
+        console.log('Hebrew home: New Year\'s Eve search words in');
+    }
+}
