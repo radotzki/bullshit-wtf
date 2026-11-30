@@ -1,11 +1,12 @@
 // The words of the terms page (/terms, /he/terms), in the same shape as privacy-text.js, so
 // build-privacy.js's render() writes it. Checked against master 8a57564 on 30 November 2026.
 //
-// NOT LIVE while a blank remains. The owner's five choices are marked [OWNER: ...] below: who runs
-// it, the age line, which law, what is outside the MIT licence, and the date. They are legal
-// choices, so nobody fills them by guessing. While termsBlanks() finds one, the build writes no
-// terms page (build-privacy.js, writeTerms) and no "Terms" link shows (copy-shared.js writes
-// TERMS_READY for the portal's home). Filling every blank, in both languages, is what publishes.
+// The owner's five choices (who runs it, the age line, which law, what is outside the MIT licence,
+// and the date) were filled on 30 November 2026 from the owner's answer: they are legal choices, so
+// nobody changes them by guessing. The date is the day the page goes live: whoever merges on
+// another day sets it, in both languages. A blank is written "[OWNER: ...]". While termsBlanks()
+// finds one, the build writes no terms page (build-privacy.js, writeTerms) and no "Terms" link
+// shows (copy-shared.js writes TERMS_READY for the portal's home).
 //
 // Every line says what the game does today; nothing promises what it doesn't do:
 //   free, no ad code, no purchases, no account: no payment or ad code; anonymous Firebase sign-in only
@@ -29,13 +30,13 @@ const en = {
     title: 'Terms',
     pageTitle: 'Terms · Bullshit',
     other: { href: '/he/terms', label: 'בעברית' },
-    updated: 'Last updated [OWNER: the day it goes live]',
+    updated: 'Last updated 30 November 2026',
     intro: 'Bullshit is a free party trivia game. These are the rules for playing it, on bullshit.wtf, inside Discord and on the '
         + 'game sites that show it. By playing, you agree to them.',
     sections: [
         {
             h: 'Who runs it',
-            p: ['Bullshit is made in Tel Aviv, Israel, by [OWNER: your name, or your company\'s name]. "We" on this page means them.'],
+            p: ['Bullshit is made in Tel Aviv, Israel, by Itay Radotzki. "We" on this page means them.'],
         },
         {
             h: 'Free, with no account',
@@ -44,8 +45,8 @@ const en = {
         },
         {
             h: 'Who can play',
-            p: ['[OWNER: choose. Suggested: "You need to be old enough to use the service you play on (on Discord, Discord\'s own '
-                + 'minimum age). If you are under 13, play with a parent\'s or teacher\'s okay."]'],
+            p: ['You need to be old enough to use the service you play on (on Discord, Discord\'s own '
+                + 'minimum age). If you are under 13, play with a parent\'s or teacher\'s okay.'],
         },
         {
             h: 'What you write',
@@ -80,8 +81,7 @@ const en = {
         {
             h: 'Ours, and open',
             p: ['The game\'s code is open source, under the MIT licence, on GitHub. The name Bullshit is not part of that '
-                + 'licence. [OWNER: check this line. The 21 Nov draft also said "and the game\'s questions", but nine question '
-                + 'files are in the public repository under the same licence file. Add the art if it is yours to keep too.]'],
+                + 'licence.'],
             link: { href: REPO, label: 'github.com/radotzki/bullshit-wtf' },
         },
         {
@@ -92,8 +92,8 @@ const en = {
         },
         {
             h: 'Which law',
-            p: ['[OWNER: choose. Suggested: "These terms are governed by the laws of Israel, and the courts of Tel Aviv have '
-                + 'jurisdiction."]'],
+            p: ['These terms are governed by the laws of Israel, and the courts of Tel Aviv have '
+                + 'jurisdiction.'],
         },
         {
             h: 'Privacy',
@@ -119,13 +119,13 @@ const he = {
     title: 'תנאי שימוש',
     pageTitle: 'תנאי שימוש · בולשיט',
     other: { href: '/terms', label: 'In English' },
-    updated: 'עודכן ב-[OWNER: the day it goes live]',
+    updated: 'עודכן ב-30 בנובמבר 2026',
     intro: 'בולשיט הוא משחק טריוויה חינמי למסיבות. אלה הכללים למשחק בו: באתר bullshit.wtf, בתוך דיסקורד ובאתרי המשחקים '
         + 'שמציגים אותו. מי שמשחק מסכים להם.',
     sections: [
         {
             h: 'מי עומד מאחוריו',
-            p: ['בולשיט נוצר בתל אביב, ישראל, על ידי [OWNER: your name, or your company\'s name]. "אנחנו" בעמוד הזה הם הם.'],
+            p: ['בולשיט נוצר בתל אביב, ישראל, על ידי Itay Radotzki. "אנחנו" בעמוד הזה הם הם.'],
         },
         {
             h: 'חינם ובלי חשבון',
@@ -134,8 +134,8 @@ const he = {
         },
         {
             h: 'מי יכול לשחק',
-            p: ['[OWNER: choose. Suggested: "צריך להיות בגיל שמותר בו להשתמש בשירות שדרכו משחקים (בדיסקורד, הגיל המינימלי של '
-                + 'דיסקורד). מתחת לגיל 13, משחקים באישור של הורה או של מורה."]'],
+            p: ['צריך להיות בגיל שמותר בו להשתמש בשירות שדרכו משחקים (בדיסקורד, הגיל המינימלי של '
+                + 'דיסקורד). מתחת לגיל 13, משחקים באישור של הורה או של מורה.'],
         },
         {
             h: 'מה שאתם כותבים',
@@ -166,9 +166,7 @@ const he = {
         },
         {
             h: 'שלנו, ופתוח',
-            p: ['הקוד של המשחק פתוח, ברישיון MIT, ב-GitHub. השם בולשיט אינו חלק מהרישיון הזה. '
-                + '[OWNER: check this line. The 21 Nov draft also said "and the game\'s questions", but nine question '
-                + 'files are in the public repository under the same licence file. Add the art if it is yours to keep too.]'],
+            p: ['הקוד של המשחק פתוח, ברישיון MIT, ב-GitHub. השם בולשיט אינו חלק מהרישיון הזה.'],
             link: { href: REPO, label: 'github.com/radotzki/bullshit-wtf' },
         },
         {
@@ -179,7 +177,7 @@ const he = {
         },
         {
             h: 'איזה חוק',
-            p: ['[OWNER: choose. Suggested: "על התנאים האלה חלים דיני מדינת ישראל, וסמכות השיפוט היא לבתי המשפט בתל אביב."]'],
+            p: ['על התנאים האלה חלים דיני מדינת ישראל, וסמכות השיפוט היא לבתי המשפט בתל אביב.'],
         },
         {
             h: 'פרטיות',

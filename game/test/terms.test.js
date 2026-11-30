@@ -75,6 +75,15 @@ test('the five choices are marked in both languages, until the owner fills them'
     }
 });
 
+test('filled, the page names who runs it as the licence file does, and dates both languages alike', { skip: !live && 'the blanks are not filled yet' }, () => {
+    const holder = fs.readFileSync(path.join(root, '..', 'LICENSE'), 'utf8').match(/^Copyright \(c\) \d{4} (.+)$/m)[1].trim();
+    for (const lang of ['en', 'he']) {
+        assert.ok(TERMS[lang].sections[0].p[0].includes(holder), lang);
+    }
+    const day = (s) => s.match(/(\d{1,2})\D+(\d{4})$/).slice(1).join(' ');
+    assert.strictEqual(day(TERMS.en.updated), day(TERMS.he.updated));
+});
+
 test('with a blank left, the build writes no terms page, and removes one that was there', () => {
     const dir = tmp();
     const one = filled(TERMS);
@@ -101,7 +110,8 @@ test('with every blank filled, the build writes /terms and /he/terms, twins of e
     assert.match(he, /<h1>תנאי שימוש<\/h1>/);
     for (const html of [en, he]) {
         assert.doesNotMatch(html, /OWNER/);
-        assert.match(html, /TEST VALUE/);
+        // The test value stands in only while the real text still has a blank to fill.
+        assert.strictEqual(/TEST VALUE/.test(html), !live);
         assert.doesNotMatch(html, /<script/i);
     }
     assert.strictEqual(TERMS.en.sections.length, TERMS.he.sections.length);
