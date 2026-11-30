@@ -27,6 +27,8 @@ function visitBeacon() {
     return m[1];
 }
 const beacon = visitBeacon();
+// The Google tag, after the beacon (see google-tag.js).
+const { GOOGLE_TAG } = require('./google-tag');
 
 const byPath = {};
 pages.forEach(p => byPath[p.path] = p);
@@ -100,6 +102,7 @@ function render(p) {
 <head>
   <meta charset="utf-8">
   ${beacon}
+  ${GOOGLE_TAG}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(p.title)}</title>
   <meta name="description" content="${esc(p.description)}">

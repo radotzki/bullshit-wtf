@@ -217,8 +217,8 @@ export function answerOrder(q: DailyQuestion): { k: number, t: string }[] {
 
 // ---------- the pages ----------
 
-/** Scripts every plain page of the site carries in <head>: the arrival note and the visit beacon. */
-export interface PageScripts { arrival: string, beacon: string }
+/** Scripts every plain page of the site carries in <head>: the arrival note, the visit beacon and, after it, the Google tag. */
+export interface PageScripts { arrival: string, beacon: string, tag?: string }
 
 export interface Answer {
     status: number;
@@ -244,6 +244,7 @@ function head(lang: DailyLang, o: { title: string, description: string, path: st
 <head>
   <meta charset="utf-8">
   ${o.scripts.beacon}
+  ${o.scripts.tag || ''}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(o.title)}</title>
   <meta name="description" content="${esc(o.description)}">

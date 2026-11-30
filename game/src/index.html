@@ -136,6 +136,22 @@
   })();
   </script>
   <!-- BS:VISIT:END -->
+  <!--
+    Google tag (BS:GTAG): the container the owner's Google Ads account gave for this site, so Google
+    Ads can see the visits its ads send. The snippet is Google's own, as its setup page hands it out;
+    the id lives here and nowhere else. game/seo/google-tag.js reads it from between the markers for
+    every plain page, and copy-shared.js for the pages the functions serve. It sits after the visit
+    beacon, so our own count never waits for it, and loads async: a browser that blocks it (an ad
+    blocker) loses nothing of the game. What the container does is set in Tag Manager, not here.
+  -->
+  <!-- BS:GTAG:START -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+  <!-- BS:GTAG:END -->
 
   <!--
     Link previews (WhatsApp, Facebook, X, Telegram, Slack) and search.

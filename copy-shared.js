@@ -11,6 +11,7 @@
 // carries in <head> (the arrival note of game/seo/arrival-note.js, and the visit beacon between the
 // BS:VISIT markers of game/src/index.html), for the past daily puzzle pages the dailyPast function
 // serves (controllers/daily-past.ts), so those pages count visits and arrivals like the search pages.
+// With them goes the Google tag (game/seo/google-tag.js, from the BS:GTAG markers of the same file).
 const fs = require('fs');
 const path = require('path');
 
@@ -42,6 +43,7 @@ if (path.resolve(dest).startsWith(path.join(__dirname, 'game') + path.sep)) {
 
 if (path.resolve(dest).startsWith(path.join(__dirname, 'functions') + path.sep)) {
     const { ARRIVAL_NOTE } = require(path.join(__dirname, 'game', 'seo', 'arrival-note.js'));
+    const { GOOGLE_TAG } = require(path.join(__dirname, 'game', 'seo', 'google-tag.js'));
     const index = fs.readFileSync(path.join(__dirname, 'game', 'src', 'index.html'), 'utf8');
     const m = /<!-- BS:VISIT:START -->\s*(<script>[\s\S]*?<\/script>)\s*<!-- BS:VISIT:END -->/.exec(index);
     fs.writeFileSync(path.join(dest, 'plain-scripts.ts'),
@@ -49,5 +51,7 @@ if (path.resolve(dest).startsWith(path.join(__dirname, 'functions') + path.sep))
         '/** The arrival note every plain page writes into <head>. */\n' +
         'export const ARRIVAL_NOTE = ' + JSON.stringify(ARRIVAL_NOTE) + ';\n' +
         '/** The visit beacon of the site\'s pages (empty if the game\'s page carries none). */\n' +
-        'export const VISIT_BEACON = ' + JSON.stringify(m ? m[1] : '') + ';\n');
+        'export const VISIT_BEACON = ' + JSON.stringify(m ? m[1] : '') + ';\n' +
+        '/** The Google tag of the site\'s pages (game/seo/google-tag.js). */\n' +
+        'export const GOOGLE_TAG = ' + JSON.stringify(GOOGLE_TAG) + ';\n');
 }

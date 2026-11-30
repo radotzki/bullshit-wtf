@@ -77,6 +77,9 @@ function visitBeacon() {
 // The page's scripts, in the order the page runs them: the rules, the round's rules (which use the
 // rules), the round's page script (a function the page script calls), and the page script. The note
 // of where a visit started is not one of them: it goes into <head> (ARRIVAL_NOTE), before the body.
+// The Google tag, after the beacon (see google-tag.js).
+const { GOOGLE_TAG } = require('./google-tag');
+
 const SCRIPTS = ['daily-core.js', 'daily-round-core.js', 'daily-round-client.js', 'daily-client.js'];
 const pageScripts = () => SCRIPTS.map(file => read(__dirname, file));
 
@@ -97,6 +100,7 @@ function render(lang) {
 <head>
   <meta charset="utf-8">
   ${visitBeacon()}
+  ${GOOGLE_TAG}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(s.title)}</title>
   <meta name="description" content="${esc(s.description)}">
