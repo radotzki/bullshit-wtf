@@ -1326,8 +1326,9 @@ ignores it.
 To undo it, revert in a pull request and merge it. Each of these was built and tested alone, with
 Build 1 still live:
 
-- **today's game screens back:** `git revert` the commit "New look, Build 2: the game's own screens".
-  The homes, create, join, how to play and the search pages keep the new look; the game's screens,
+- **today's game screens back:** `git revert` two commits, in this order: first "New look, Build 2:
+  fixes after the TV fit run" (a later fix to the layer; the other one alone no longer reverts
+  cleanly), then "New look, Build 2: the game's own screens". The homes, create, join, how to play and the search pages keep the new look; the game's screens,
   the crew and challenge pages, the loading card and the outside font links are today's again.
 - the results picture alone: `git revert` the commit "Results picture in the new look".
 - the previews alone: `git revert` the commit "Link previews in the new look" (the last one).
