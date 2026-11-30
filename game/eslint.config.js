@@ -19,6 +19,7 @@ module.exports = tseslint.config(
             'src/app/name-flag.ts',
             'src/app/name-lists.ts',
             'src/app/daily-launch.ts',
+            'src/app/terms-ready.ts',
         ],
     },
     {

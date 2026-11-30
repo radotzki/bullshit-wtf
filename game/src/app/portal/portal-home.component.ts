@@ -6,6 +6,7 @@ import { cleanCode } from '../services/game-code';
 import { gameStrings } from '../pages/game-strings';
 import { PortalHomeStrings, onPortalLocale, portalHomeStrings } from './portal';
 import { PortalService } from './portal.service';
+import { TERMS_READY } from '../terms-ready';
 
 /**
  * The CrazyGames version's home (portal.ts). Most players arrive alone from the game's tile, so it
@@ -51,7 +52,12 @@ import { PortalService } from './portal.service';
         </div>
     </form>
     <a class="portal-create" role="button" tabindex="0" (click)="create()" (keydown.enter)="create()">{{ p.options }}</a>
-    <p class="portal-foot"><a class="portal-privacy" [attr.href]="p.privacyHref" target="_blank" rel="noopener">{{ p.privacy }}</a></p>
+    <p class="portal-foot"><a class="portal-privacy" [attr.href]="p.privacyHref" target="_blank" rel="noopener">{{ p.privacy }}</a>
+        @if (termsReady) {
+            <span class="portal-foot-dot" aria-hidden="true">·</span>
+            <a class="portal-privacy portal-terms" [attr.href]="p.termsHref" target="_blank" rel="noopener">{{ p.terms }}</a>
+        }
+    </p>
 </section>`,
     styles: [`
 /* In px: the page's rem grows with the window, and the two starts must be on the first screen of a
@@ -79,6 +85,7 @@ import { PortalService } from './portal.service';
     cursor: pointer; }
 .portal-foot { margin: 10px 0 0; font-size: 12px; }
 .portal-privacy { color: #f4fcca; opacity: .6; text-decoration: underline; }
+.portal-foot-dot { opacity: .6; margin: 0 6px; }
 @media (min-width: 600px) {
     .portal-starts { flex-direction: row; }
 }
@@ -99,6 +106,8 @@ export class PortalHomeComponent implements OnInit, OnDestroy {
     t: HomeStrings = homeStrings('en');
     p: PortalHomeStrings = portalHomeStrings('en');
     g = gameStrings('en');
+    /** Whether the build wrote the terms page: its link shows only then (terms-ready.ts). */
+    termsReady = TERMS_READY;
     code = '';
     /** Which start is making its game. */
     busy: '' | 'friends' | 'solo' = '';

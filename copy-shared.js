@@ -7,6 +7,9 @@
 // the earliest `day` in functions/data/daily-questions.json, so the home's puzzle line
 // (pages/landing/daily-line.ts) shows from the same date as the puzzle, and none of the
 // questions or answers reach the game's bundle.
+// For the game only, it also writes terms-ready.ts: whether the terms page will be built, which is
+// when game/scripts/terms-text.js has none of the owner's [OWNER: ...] blanks left. The portal's home
+// shows its "Terms" link only then, so no link ever points at a page the build didn't write.
 // For the functions only, it writes plain-scripts.ts: the two scripts every plain page of the site
 // carries in <head> (the arrival note of game/seo/arrival-note.js, and the visit beacon between the
 // BS:VISIT markers of game/src/index.html), for the past daily puzzle pages the dailyPast function
@@ -38,6 +41,11 @@ if (path.resolve(dest).startsWith(path.join(__dirname, 'game') + path.sep)) {
         '// Made by copy-shared.js from functions/data/daily-questions.json. Do not edit.\n' +
         '// The daily puzzle\'s first day in each language (null: no question yet).\n' +
         'export const DAILY_FIRST_DAY: { en: string | null; he: string | null } = ' + JSON.stringify(first) + ';\n');
+    const { termsBlanks } = require(path.join(__dirname, 'game', 'scripts', 'terms-text.js'));
+    fs.writeFileSync(path.join(dest, 'terms-ready.ts'),
+        '// Made by copy-shared.js from game/scripts/terms-text.js. Do not edit.\n' +
+        '// Whether the build writes /terms and /he/terms: true only with no [OWNER: ...] blank left.\n' +
+        'export const TERMS_READY: boolean = ' + JSON.stringify(termsBlanks().length === 0) + ';\n');
 }
 
 if (path.resolve(dest).startsWith(path.join(__dirname, 'functions') + path.sep)) {
