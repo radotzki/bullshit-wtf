@@ -1315,8 +1315,8 @@ What it is:
 - **The Jackbox search pages at 320 px** no longer scroll sideways (`new-look-pages.scss`).
 - **The link previews** (`game/src/assets/og-*.png`, 49 files, same names) are redrawn in the new
   look, and their makers live in `graphics/previews` (`cards.json` holds every picture's words;
-  `node graphics/previews/render.js`, then `python3 graphics/previews/shrink.py`). This is the last
-  commit of the pull request, on purpose: **leave it out, or revert it, if the release is before the
+  `node graphics/previews/render.js`, then `python3 graphics/previews/shrink.py`). This is a commit
+  of its own in the pull request, on purpose: **revert it if the release is before the
   Hanukkah nights end (12 December)**, so no family group sees a picture change mid-week.
 
 What it rests on, and what was not seen: as Build 1. Chromium only; not a real iPhone, Safari or a
@@ -1331,7 +1331,7 @@ Build 1 still live:
   cleanly), then "New look, Build 2: the game's own screens". The homes, create, join, how to play and the search pages keep the new look; the game's screens,
   the crew and challenge pages, the loading card and the outside font links are today's again.
 - the results picture alone: `git revert` the commit "Results picture in the new look".
-- the previews alone: `git revert` the commit "Link previews in the new look" (the last one).
+- the previews alone: `git revert` the commit "Link previews in the new look".
 - The links commit and the Jackbox fix need no undo for the look; they stand on Build 1.
 
 ## Known leftovers
