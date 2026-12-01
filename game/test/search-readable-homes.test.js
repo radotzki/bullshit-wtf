@@ -160,3 +160,17 @@ test('the English phone page is full, and the long English titles are short', ()
             assert.ok(page.title.length <= 60, `${p}: ${page.title.length} characters`);
         });
 });
+
+test('each home keeps the other language\'s text in a template, for a home that runs in that language', () => {
+    const keptHe = /<template id="bs-about-he">([\s\S]*?)<\/template>/.exec(html.en);
+    const keptEn = /<template id="bs-about-en">([\s\S]*?)<\/template>/.exec(html.he);
+    assert.ok(keptHe && keptEn, 'both templates');
+    // The same text as the other page's own, and outside the block that search engines read.
+    assert.strictEqual(keptHe[1].trim(), aboutText(html.he).trim());
+    assert.strictEqual(keptEn[1].trim(), aboutText(html.en).trim());
+    assert.ok(!/<template/.test(aboutText(html.en)) && !/<template/.test(aboutText(html.he)));
+    assert.match(keptHe[1], /<main id="bs-about"[^>]*lang="he" dir="rtl"/);
+    assert.match(keptHe[1], /<h2>בולשיט: /);
+    // One template a page, also when the script runs twice on the same folder.
+    assert.strictEqual((html.en.match(/<template id="bs-about-he">/g) || []).length, 1);
+});

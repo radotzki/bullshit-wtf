@@ -10,6 +10,7 @@ import { CodeBox } from '../code-box';
 import { dailyHref, dailyLive } from '../daily-line';
 import { DAILY_FIRST_DAY } from '../../../daily-launch';
 import { pinError } from '../../join-game/join-strings';
+import { matchAboutLanguage } from '../../../services/home-about';
 import { TONIGHT_SHARE, TonightStrings, readStored, showTonight, tonightHref, tonightStrings } from '../tonight-line';
 
 @Component({
@@ -81,6 +82,8 @@ export class DesktopLandingComponent {
 
     private setLocale(locale: string) {
         this.t = homeStrings(locale);
+        // The text under the menu (index.html, BS:ABOUT) in the menu's own language.
+        matchAboutLanguage(typeof document !== 'undefined' ? document : null, this.t.lang);
         this.facts = factParts(this.t.facts);
         this.pitch = this.t.pitch.split(/(\S+-\S+)/);
         this.p = pictureStrings(locale);
