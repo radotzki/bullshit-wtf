@@ -1326,10 +1326,10 @@ ignores it.
 To undo it, revert in a pull request and merge it. Each of these was built and tested alone, with
 Build 1 still live:
 
-- **today's game screens back:** `git revert` three commits, in this order: first the two
-  later fixes to the layer, "New look, Build 2: the solo final fits a computer's frame" and then
-  "New look, Build 2: fixes after the TV fit run" (without them the last one no longer reverts
-  cleanly), then "New look, Build 2: the game's own screens". The homes, create, join, how to play and the search pages keep the new look; the game's screens,
+- **today's game screens back:** `git revert` four commits, in this order: first the three
+  later fixes to the layer, "New look, Build 2: three small-phone faults mended", then "New look,
+  Build 2: the solo final fits a computer's frame" and then "New look, Build 2: fixes after the TV
+  fit run" (without them the last one no longer reverts cleanly), then "New look, Build 2: the game's own screens". The homes, create, join, how to play and the search pages keep the new look; the game's screens,
   the crew and challenge pages, the loading card and the outside font links are today's again.
 - the results picture alone: `git revert` the commit "Results picture in the new look".
 - the previews alone: `git revert` the commit "Link previews in the new look".
