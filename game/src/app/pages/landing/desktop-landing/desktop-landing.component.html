@@ -21,9 +21,9 @@
                 <p class="code-error" *ngIf="box.error" role="alert">{{ box.error }}</p>
             </form>
 
-            <p class="pitch">{{ t.pitch }}</p>
+            <p class="pitch"><ng-container *ngFor="let part of pitch; let odd = odd"><span *ngIf="odd; else plain" class="whole">{{ part }}</span><ng-template #plain>{{ part }}</ng-template></ng-container></p>
             <!-- What a stranger from a search asks first: what it costs, whether to download, who plays. -->
-            <p class="facts"><span class="facts-row"><span class="fact" *ngFor="let fact of facts">{{ fact }}</span></span></p>
+            <p class="facts" [class.facts-he]="t.lang === 'he'"><span class="facts-row"><span class="fact" *ngFor="let fact of facts">{{ fact }}</span></span></p>
 
             <!-- The one big button: the create flow, carrying the post's ?via= tag (front-door.ts).
                  A press shows in the visits log as the page moving to /create-game. -->

@@ -185,6 +185,11 @@
     font-size: 30px;
     line-height: 1.3;
     text-wrap: balance;
+
+    // A hyphenated word ("made-up") stays on one line: no "made- / up" at phone widths.
+    .whole {
+        white-space: nowrap;
+    }
 }
 
 // The one thing to do: host a game on this screen.
@@ -423,6 +428,14 @@ app-demo-clip {
 
         .fact::before {
             width: .8em;
+        }
+    }
+
+    // Firefox does not balance a line of inline boxes, so the Hebrew line broke three and one.
+    // There, cap the row just under three parts' width, for the two-and-two of Chromium and WebKit.
+    @supports (-moz-appearance: none) {
+        .facts-he .facts-row {
+            max-inline-size: 14.5em;
         }
     }
 
