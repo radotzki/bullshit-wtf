@@ -1,4 +1,4 @@
-// The Privacy and Terms links at the foot of the two homes (src/app/pages/landing) and of every plain
+// The Privacy and Terms links at the foot of the two homes (the last line of BS:ABOUT) and of every plain
 // search page (seo/build-pages.js): each language links its own two pages, in the words the
 // CrazyGames home's foot already uses (src/app/portal/portal.ts), and the terms link is there only
 // when the build writes the terms page.
@@ -43,18 +43,28 @@ test('with no terms page built, the homes show the privacy link alone', () => {
     assert.deepStrictEqual(legalLinks('he', false).map(l => l.href), ['/he/privacy']);
 });
 
-test('both homes draw the links under the row of search pages, from TERMS_READY', () => {
+test('both homes end with the links: the last line of the text under the home, in each address\'s language', () => {
+    // The text under the app (BS:ABOUT) ends the page on both homes, phone and computer, so the two
+    // links close it there; the homes' own templates no longer draw them mid-page.
+    const ready = termsBlanks().length === 0;
+    const pages = {
+        en: /<!-- BS:ABOUT:START -->([\s\S]*?)<!-- BS:ABOUT:END -->/.exec(read('src', 'index.html'))[1],
+        he: /const about = `([\s\S]*?)`;/.exec(read('scripts', 'build-he.js'))[1],
+    };
+    for (const lang of ['en', 'he']) {
+        const m = /<p class="bs-legal">(.*?)<\/p>\s*<\/main>\s*$/.exec(pages[lang]);
+        assert.ok(m, `${lang}: the last line of the about text`);
+        const got = [...m[1].matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(a => ({ href: a[1], label: a[2] }));
+        assert.deepStrictEqual(got, legalLinks(lang, ready), `${lang}: the same links as the portal foot, and terms only once its page is built`);
+    }
     for (const kind of ['desktop', 'mobile']) {
         const dir = ['src', 'app', 'pages', 'landing', `${kind}-landing`];
-        const html = read(...dir, `${kind}-landing.component.html`);
-        const at = html.indexOf('class="legal-links"');
-        assert.ok(at > html.indexOf('class="search-links"'), `${kind}: under the search pages' row`);
-        assert.match(html.slice(at), /^class="legal-links">\s*<a \*ngFor="let link of legal" \[href\]="link\.href">\{\{ link\.label \}\}<\/a>/, kind);
-        assert.match(read(...dir, `${kind}-landing.component.ts`), /this\.legal = legalLinks\(locale, TERMS_READY\);/, kind);
-        assert.match(read(...dir, `${kind}-landing.component.scss`), /\n\.legal-links \{/, `${kind}: styled with the layer off`);
+        assert.ok(!read(...dir, `${kind}-landing.component.html`).includes('legal-links'), `${kind}: not mid-page any more`);
     }
     const layer = read('src', 'styles', 'new-look.scss');
-    assert.strictEqual(layer.match(/\.legal-links \{/g).length, 2, 'the new look styles them on both homes');
+    assert.ok(!layer.includes('.legal-links'), 'no styles left for the old place');
+    assert.match(layer, /\.bs-legal \{[\s\S]*?min-height: 40px/, 'the new look styles them, a finger wide');
+    assert.match(read('src', 'index.html'), /\.bs-about \.bs-legal \{/, 'styled with the layer off');
 });
 
 test('every search page\'s footer carries the two links of its language', () => {

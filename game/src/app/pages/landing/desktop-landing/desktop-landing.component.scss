@@ -348,23 +348,6 @@ app-demo-clip {
     }
 }
 
-// Privacy and Terms, under that row: smaller and quieter.
-.legal-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 14px;
-    margin: 8px 0 0;
-    font-size: 13px;
-
-    a {
-        padding: 4px;
-        color: #f4fcca;
-        opacity: .7;
-        text-decoration: underline;
-    }
-}
-
 // A narrow window: the picture goes under the words.
 @media (max-width: 999px) {
     .front-door {
@@ -426,22 +409,20 @@ app-demo-clip {
         font-size: 22px;
     }
 
-    // One fact a line, with no dots: a fact too long for the line broke inside its own box, and the
-    // clipped edge cut the first letter of its second line ("n their own phone").
+    // The facts stay one line with their dots, a little smaller and the dots a little narrower:
+    // stacked one a line, they took four lines under the pitch. Each part is short and holds its
+    // spaces (home-strings.ts), so a window too narrow for the whole line (the Hebrew one at 390 px)
+    // breaks it between two parts, in two even lines, with no stray dot.
     .facts {
         margin: -10px 0 18px;
-        font-size: 16px;
+        font-size: 14px;
 
         .facts-row {
-            margin-inline-start: 0;
+            margin-inline-start: -.8em;
         }
 
-        .fact {
-            display: block;
-
-            &::before {
-                display: none;
-            }
+        .fact::before {
+            width: .8em;
         }
     }
 
