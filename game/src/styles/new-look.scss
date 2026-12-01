@@ -361,6 +361,13 @@ $icons: (
     }
     .tonight-line { color: var(--nl-mint); .fa { color: var(--nl-whatsapp); margin-inline-end: 4px; } }
     .tonight-line.is-low { background: none; }
+    // The Hanukkah line and the demo clip sat on the old look's brown bands (#2f1b2c, from
+    // mobile-landing.component.scss): boxes of another colour on the night table. They go on the table.
+    .season {
+      background: none; padding: 4px 2px; text-align: start; color: var(--nl-gold); font-size: 15px;
+      text-decoration-thickness: 2px; text-underline-offset: 4px;
+    }
+    app-demo-clip { background: none; padding: 0; }
     .search-links {
       display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; padding: 12px 0 0; background: none;
       a { display: inline-flex; align-items: center; min-height: 38px; padding: 6px 13px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-paper); font-size: 13.5px; font-weight: 600; text-decoration: none; }
@@ -393,6 +400,9 @@ $icons: (
   .picture .dots i { background: var(--nl-plum-line); }
   .demo-clip {
     background: none;
+    // Smaller than the clip's own 360 px: it is a glimpse of a round, not the page's main act.
+    max-width: 296px;
+    margin: var(--nl-4) auto var(--nl-2);
     .frame { border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-l); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); overflow: hidden; background: var(--nl-paper); }
     video { display: block; }
     figcaption { color: var(--nl-soft); font-size: 14px; font-weight: 500; }
@@ -445,7 +455,8 @@ $icons: (
     .tonight-line { color: var(--nl-mint); .fa { color: var(--nl-whatsapp); } }
     .other-ways a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-paper); font-size: 15px; font-weight: 700; text-decoration: none; &:hover { border-color: var(--nl-gold); color: var(--nl-gold); } }
     .search-links a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 13px; margin: 3px; border: 2px solid var(--nl-plum-line); border-radius: 999px; color: var(--nl-soft); font-size: 13.5px; font-weight: 600; text-decoration: none; &:hover { color: var(--nl-gold); border-color: var(--nl-gold); } }
-    .legal-links { justify-content: flex-start; gap: 0 18px; margin: 6px 3px 0; a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 2px; color: var(--nl-soft); font-size: 13px; font-weight: 500; opacity: 1; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } } }
+    // Under the centred row of chips, centred too: at the far side of the box they looked dropped.
+    .legal-links { justify-content: center; gap: 0 18px; margin: 6px 3px 0; a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 2px; color: var(--nl-soft); font-size: 13px; font-weight: 500; opacity: 1; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } } }
   }
   .computer-home[dir="rtl"] .pitch, .computer-home[dir="rtl"] .host-button { letter-spacing: 0; }
 
@@ -455,61 +466,66 @@ $icons: (
   // words, same links: index.html's own <style> keeps the old look for browsers without the layer.
   // ===========================================================================================
   .bs-about {
-    max-width: 760px;
-    padding: var(--nl-7) 16px 56px;
+    max-width: 720px;
+    // index.html starts the text one screen down under the computer menu (data-at="d"), from when
+    // that menu was laid over the first screen. In the new look the menu is in the page's flow, so
+    // that margin left an empty screen between the demo clip and this text: it follows straight on.
+    margin: 0 auto;
+    padding: var(--nl-6) 16px var(--nl-7);
     background: none;
     color: var(--nl-soft);
-    font: 400 16px/1.65 var(--nl-text);
+    font: 400 15px/1.6 var(--nl-text);
     // One coral stroke opens the block, where the home ends.
-    &::before { content: ""; display: block; width: 72px; height: 8px; margin-bottom: var(--nl-5); background: var(--nl-coral); border-radius: 4px; transform: rotate(-2deg); }
+    &::before { content: ""; display: block; width: 56px; height: 6px; margin-bottom: var(--nl-4); background: var(--nl-coral); border-radius: 3px; transform: rotate(-2deg); }
     &[dir="rtl"]::before { transform: rotate(2deg); }
-    h2 { margin: var(--nl-6) 0 var(--nl-3); color: var(--nl-paper); font: 700 34px/1 var(--nl-display); letter-spacing: .01em; text-wrap: balance; }
-    h2:first-of-type { margin-top: 0; color: var(--nl-gold); font-size: 42px; text-shadow: 0 3px 0 var(--nl-ink); }
-    &[dir="rtl"] h2 { letter-spacing: 0; line-height: 1.05; }
-    p { margin: 0 0 var(--nl-3); }
+    h2 { margin: var(--nl-5) 0 var(--nl-2); color: var(--nl-paper); font: 700 24px/1.05 var(--nl-display); letter-spacing: .01em; text-wrap: balance; }
+    h2:first-of-type { margin-top: 0; color: var(--nl-gold); font-size: 28px; text-shadow: 0 2px 0 var(--nl-ink); }
+    &[dir="rtl"] h2 { letter-spacing: 0; line-height: 1.1; }
+    p { margin: 0 0 var(--nl-2); }
     strong { color: var(--nl-paper); font-weight: 700; }
     a { color: var(--nl-gold); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; &:hover { color: var(--nl-paper); } }
     a:focus-visible { outline: 3px solid var(--nl-gold); outline-offset: 3px; border-radius: 4px; }
     // How it works: three numbered slips on the table.
-    ol { list-style: none; counter-reset: bs-step; padding: 0; margin: 0 0 var(--nl-4); display: grid; gap: 10px; }
+    ol { list-style: none; counter-reset: bs-step; padding: 0; margin: 0 0 var(--nl-3); display: grid; gap: 8px; }
     li {
       counter-increment: bs-step;
       position: relative;
       background: var(--nl-plum);
       border: 2px solid var(--nl-plum-line);
-      border-radius: var(--nl-r);
-      padding: 12px 16px;
-      padding-inline-start: 62px;
-      min-height: 56px;
+      border-radius: var(--nl-r-s);
+      padding: 8px 12px;
+      padding-inline-start: 48px;
+      min-height: 44px;
       color: var(--nl-paper);
+      font-size: 14.5px;
       font-weight: 500;
+      line-height: 1.45;
       &::before {
         content: counter(bs-step);
-        position: absolute; inset-inline-start: 12px; top: 10px;
-        width: 36px; height: 36px; display: grid; place-items: center;
+        position: absolute; inset-inline-start: 10px; top: 8px;
+        width: 26px; height: 26px; display: grid; place-items: center;
         background: var(--nl-gold); color: var(--nl-ink);
-        border: 2px solid var(--nl-ink); border-radius: 50%; box-shadow: 0 3px 0 var(--nl-ink);
-        font: 800 17px/1 var(--nl-text);
+        border: 2px solid var(--nl-ink); border-radius: 50%; box-shadow: 0 2px 0 var(--nl-ink);
+        font: 800 14px/1 var(--nl-text);
       }
       strong { color: var(--nl-gold); }
     }
     // More about the game: chips, as under the home's buttons. The " · " between the links stays in
     // the page's text; at font-size 0 it takes no room, and each chip brings back its own size.
     .bs-links {
-      font-size: 0; line-height: 0; margin: 0 -3px var(--nl-4);
+      font-size: 0; line-height: 0; margin: 0 -3px var(--nl-3);
       a {
-        display: inline-flex; align-items: center; min-height: 38px; margin: 3px; padding: 5px 13px;
+        display: inline-flex; align-items: center; min-height: 34px; margin: 3px; padding: 4px 11px;
         border: 2px solid var(--nl-plum-line); border-radius: 999px; background: rgba(51, 25, 79, .6);
-        color: var(--nl-paper); font-size: 13.5px; font-weight: 600; line-height: 1.25; text-decoration: none;
+        color: var(--nl-soft); font-size: 13px; font-weight: 600; line-height: 1.25; text-decoration: none;
         &:hover { border-color: var(--nl-gold); color: var(--nl-gold); }
       }
       // The other language: the one chip in gold, it leads off the page's language.
       a[hreflang] { border-color: var(--nl-gold); color: var(--nl-gold); }
     }
     @media (min-width: 761px) {
-      font-size: 17px;
-      h2 { font-size: 40px; }
-      h2:first-of-type { font-size: 52px; }
+      h2 { font-size: 26px; }
+      h2:first-of-type { font-size: 32px; }
       ol { grid-template-columns: repeat(3, 1fr); }
     }
   }
