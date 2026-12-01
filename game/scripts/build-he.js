@@ -93,6 +93,7 @@ const about = `
       <a href="/?lang=en" hreflang="en" lang="en">Bullshit in English</a></p>
     <p>מחפשים את משחק הקלפים? כאן מוסבר <a href="/he/bullshit-card-game">איך משחקים בולשיט בקלפים</a>.</p>
     <noscript><p>המשחק עצמו צריך JavaScript פעיל בדפדפן.</p></noscript>
+    <p class="bs-legal"><a href="/he/privacy">פרטיות</a> · <a href="/he/terms">תנאי שימוש</a></p>
   </main>
   `;
 

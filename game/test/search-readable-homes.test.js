@@ -44,7 +44,8 @@ function aboutText(page) {
 }
 const words = (s) => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean);
 const links = (s) => [...s.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-const paths = pages.map(p => p.path).concat(['/', '/he']);
+// With the privacy and terms pages (scripts/build-privacy.js), linked from the text's last line.
+const paths = pages.map(p => p.path).concat(['/', '/he', '/privacy', '/terms', '/he/privacy', '/he/terms']);
 
 test('he.html is a Hebrew page: language and direction, title, schema.org block', () => {
     assert.match(html.he, /<html lang="he" dir="rtl"/);
