@@ -128,5 +128,20 @@ out = out
     .replace(/<html lang="en"([ >])/, '<html lang="he" dir="rtl"$1')
     .replace(/<title>[^<]*<\/title>/, () => `<title>${pageTitle}</title>`);
 
+// The same text in the other language, kept inert in a <template> right after the block, so a home
+// that runs in the other language shows its own (services/home-about.ts, matchAboutLanguage): the
+// English "/" in Hebrew (a browser that chose Hebrew once, or the menu's switch), and /he in English.
+// A <template> draws nothing, and a search engine reads each page's own text only.
+function keepOther(page, lang, inner) {
+    const id = `bs-about-${lang}`;
+    if (page.includes(`<template id="${id}">`)) {
+        return page;
+    }
+    return page.replace('<!-- BS:ABOUT:END -->', () => `<!-- BS:ABOUT:END -->\n  <template id="${id}">${inner}</template>`);
+}
+const english = /<!-- BS:ABOUT:START -->([\s\S]*?)<!-- BS:ABOUT:END -->/.exec(html)[1];
+out = keepOther(out, 'en', english);
+
 fs.writeFileSync(path.join(dist, 'he.html'), out);
-console.log('build-he: wrote dist/he.html');
+fs.writeFileSync(path.join(dist, 'index.html'), keepOther(html, 'he', about));
+console.log('build-he: wrote dist/he.html, and the Hebrew text into dist/index.html');

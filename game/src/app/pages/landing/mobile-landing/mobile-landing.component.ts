@@ -10,6 +10,7 @@ import { CodeBox } from '../code-box';
 import { dailyHref, dailyLive } from '../daily-line';
 import { DAILY_FIRST_DAY } from '../../../daily-launch';
 import { pinError } from '../../join-game/join-strings';
+import { matchAboutLanguage } from '../../../services/home-about';
 import { TONIGHT_SHARE, TonightStrings, showTonight, tonightHref, tonightStrings } from '../tonight-line';
 
 /** Reads a key the game keeps in this browser: localStorage, else the tab's storage, else nothing. */
@@ -99,6 +100,8 @@ export class MobileLandingComponent {
 
     private setLocale(locale: string) {
         this.t = homeStrings(locale);
+        // The text under the menu (index.html, BS:ABOUT) in the menu's own language.
+        matchAboutLanguage(typeof document !== 'undefined' ? document : null, this.t.lang);
         this.p = pictureStrings(locale);
         this.links = searchLinks(locale, this.tag);
         this.season = seasonLink(locale, new Date(), this.tag);
