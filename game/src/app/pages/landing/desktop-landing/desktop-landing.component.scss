@@ -458,17 +458,6 @@ app-demo-clip {
 // Less motion asked for: one still frame, the reveal, as on the phone.
 @media (prefers-reduced-motion: reduce) {
     .front-door {
-        .frame,
-        .dots i {
-            animation: none;
-        }
-
-        .frame-reveal {
-            opacity: 1;
-        }
-
-        .dots {
-            display: none;
-        }
+        @include rp.round-picture-calm;
     }
 }
