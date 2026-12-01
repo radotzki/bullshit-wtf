@@ -82,7 +82,10 @@ test('the switch is one class on the root, with no test of the whole page', () =
     subjects.forEach((s) => assert.ok(!s.includes(':has('), `the root is not tested with :has(): ${s}`));
     const app = read('src', 'app', 'app.component.ts');
     assert.match(app, /classList\.toggle\(NEW_LOOK_CLASS, on\)/);
-    assert.match(app, /wearNewLook\(fits && newLookAt\(e\.urlAfterRedirects, inPortal\(\)\)\)/);
+    assert.match(app, /wearNewLook\(fits && newLookAt\(e\.urlAfterRedirects, inPortal\(\)\), !!aboutPlace\(e\.urlAfterRedirects\)\)/);
+    // The homes wear the sheet on top of the layer: a second class, only while the layer is on.
+    assert.match(app, /classList\.toggle\(HOME_CLASS, on && home\)/);
+    assert.strictEqual(look.HOME_CLASS, 'bs-home');
 });
 
 test('the class is on for the pages before a game, and off for every other page', () => {

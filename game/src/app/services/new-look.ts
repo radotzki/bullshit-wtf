@@ -13,6 +13,12 @@
  * Kept free of Angular so it can be tested in Node (test/new-look-layer.test.js).
  */
 export const NEW_LOOK_CLASS = 'bs-new-look';
+/**
+ * On <html> with NEW_LOOK_CLASS while the page is a home (/ and /he, phone and computer): the homes
+ * are drawn as a printed sheet (styles/new-look.scss, part 5), the rest of the pages before a game
+ * keep the night table.
+ */
+export const HOME_CLASS = 'bs-home';
 
 const CREATE_OR_JOIN = /^(he\/)?(create-game|join-game(\/[^/]+)?)$/;
 const TODAYS_LOOK = new RegExp('^(he/)?(c|challenge|present-game|game-staging|round-intro|show-question|show-answers'

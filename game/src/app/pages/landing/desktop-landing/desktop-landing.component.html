@@ -56,34 +56,15 @@
 
         <div class="picture" role="img" [attr.aria-label]="p.alt">
             <div class="screen" aria-hidden="true">
+                <p class="label">{{ p.label }}</p>
                 <p class="question">{{ p.before }} <span class="blank"></span> {{ p.after }}</p>
-
-                <div class="frame frame-write">
-                    <p class="step">{{ p.steps[0] }}</p>
-                    <p class="typed">{{ p.lie }}</p>
-                    <p class="send">{{ p.send }}</p>
-                </div>
-
-                <div class="frame frame-pick">
-                    <p class="step">{{ p.steps[1] }}</p>
-                    <p class="answer">{{ p.otherLie }}</p>
-                    <p class="answer">{{ p.truth }}</p>
-                    <p class="answer">{{ p.lie }}</p>
-                </div>
-
-                <div class="frame frame-reveal">
-                    <p class="step">{{ p.steps[2] }}</p>
-                    <div class="row">
-                        <p class="text">{{ p.lie }}</p>
-                        <p class="who"><span>{{ p.fooled }}</span> <span class="points">{{ p.yourLie }} <span dir="ltr">+500</span></span></p>
-                    </div>
-                    <div class="row truth">
-                        <p class="text">{{ p.truth }}</p>
-                        <p class="who"><span></span> <span class="points">{{ p.theTruth }} <span dir="ltr">+1000</span></span></p>
-                    </div>
-                </div>
+                <ol class="slips">
+                    <li class="slip lie"><span class="text">{{ p.otherLie }}</span><b class="stamp">{{ p.stampLie }}</b></li>
+                    <li class="slip truth"><span class="text">{{ p.truth }}</span><b class="stamp">{{ p.stampTrue }}</b></li>
+                    <li class="slip lie mine"><span class="text">{{ p.lie }}</span><b class="stamp">{{ p.stampLie }}</b><span class="note">{{ p.yourLie }}: {{ p.fooled }} <span dir="ltr">+500</span></span></li>
+                </ol>
             </div>
-            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <!-- end of the picture -->
         </div>
     </div>
 
