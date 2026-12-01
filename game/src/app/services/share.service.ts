@@ -110,11 +110,20 @@ export class ShareService {
         warmInviteLink(this.inviteUrl(pin, locale, 'link'), fetcher);
     }
 
-    /** Home page link, in the game's language, tagged with where it was shared from. */
-    siteUrl(locale: string, via: string) {
+    /**
+     * Home page link, in the game's language, tagged with where it was shared from.
+     * An English Hanukkah game links to the English Hanukkah page instead: in December the English home
+     * offers Christmas questions, so a friend who taps a Hanukkah brag would land on a Christmas game.
+     * That page keeps the tag on its Start button (seo/build-pages.js), so the visit still counts as `via`.
+     * The Hebrew home already offers Hanukkah, so Hebrew games keep it.
+     */
+    siteUrl(locale: string, via: string, pack?: string) {
         if (inPortal()) {
             // The game's page on CrazyGames, never the playable site ('' when unknown: text only).
             return portalGameLink();
+        }
+        if (locale !== 'he' && pack === 'hanukkah') {
+            return `${SITE}/hanukkah-party-game?via=${via}`;
         }
         return `${SITE}${locale === 'he' ? '/he' : '/'}?via=${via}`;
     }

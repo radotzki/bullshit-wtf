@@ -96,7 +96,7 @@ export class ShareResultsComponent implements OnInit, OnDestroy {
     }
 
     get siteUrl() {
-        return this.shareService.siteUrl(this.locale, 'results');
+        return this.shareService.siteUrl(this.locale, 'results', this.pack);
     }
 
     get whatsappUrl() {
