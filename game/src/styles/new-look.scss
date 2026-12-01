@@ -261,6 +261,9 @@ $icons: (
     .title { display: inline-block; color: var(--nl-gold); font: 700 64px/.9 var(--nl-display); letter-spacing: .02em; text-shadow: 0 4px 0 var(--nl-ink); transform: rotate(-3deg); }
     &[dir="rtl"] .title { letter-spacing: 0; transform: rotate(3deg); }
     .lang-switch { top: 20px; transform: none; color: var(--nl-paper); font-size: 13px; font-weight: 600; text-decoration: none; border: 2px solid var(--nl-plum-line); border-radius: 999px; padding: 8px 12px; }
+    // Narrower than 360 px the logo is smaller, so the language button in its corner stays clear of it
+    // (at 320 px the button sat on the T of BULLSHIT). The line keeps its height: nothing below moves.
+    @media (max-width: 359px) { .title { font-size: 48px; line-height: 1.2; } }
   }
   .home {
     gap: 12px;
@@ -359,6 +362,12 @@ $icons: (
     .title { font-size: 116px; }
     .sub-title { font-size: 22px; color: var(--nl-soft); font-weight: 600; }
     .lang-switch { top: 28px; }
+    // A window as narrow as a phone (a phone the home didn't recognise as one, a tablet's split screen,
+    // a narrow window): the logo shrinks with the window, so the language button in the corner stays
+    // 12 px clear of it in both languages. The two steps follow the button, which is smaller and nearer
+    // the corner up to 480 px (desktop-landing.component.scss).
+    @media (max-width: 520px) { .title { font-size: min(116px, calc((100vw - 220px) * .375)); } }
+    @media (max-width: 480px) { .title { font-size: calc((100vw - 184px) * .375); } }
     .front-door {
       background: var(--nl-plum);
       border: var(--nl-line) solid var(--nl-ink);
