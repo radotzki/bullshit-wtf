@@ -28,6 +28,8 @@ export class DesktopLandingComponent {
     t: HomeStrings;
     /** The facts line in its parts (front-door.ts), each kept whole on the screen. */
     facts: string[] = [];
+    /** The pitch in parts: every odd part is a hyphenated word ("made-up"), kept whole on a line. */
+    pitch: string[] = [];
     // The words of the picture of one round, as on the phone home.
     p: PictureStrings;
     // The query the big Host button carries: the post's ?via= tag, if the visit came with one.
@@ -80,6 +82,7 @@ export class DesktopLandingComponent {
     private setLocale(locale: string) {
         this.t = homeStrings(locale);
         this.facts = factParts(this.t.facts);
+        this.pitch = this.t.pitch.split(/(\S+-\S+)/);
         this.p = pictureStrings(locale);
         this.links = searchLinks(locale, this.tag);
         this.season = seasonLink(locale, new Date(), this.tag);
