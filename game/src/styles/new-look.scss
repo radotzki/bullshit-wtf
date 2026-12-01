@@ -237,6 +237,51 @@ $icons: (
   .arcade-form[dir="rtl"] .title, [dir="rtl"] .arcade-form .title, .arcade-form:lang(he) .title { letter-spacing: 0; transform: rotate(3deg); }
   .arcade-form.join-game .controls, .arcade-form .controls-wrapper .controls { width: auto; flex: 1; max-width: 460px; }
   .arcade-form .create-game-controls-wrapper, .arcade-form .learn-wrapper { max-width: 520px; margin: 0 auto; }
+  // Create on a phone: keep the button that opens the game on the first screen. The stacked rows
+  // put it 124 px under an iPhone 13's first screen (390 by 664) once a holiday's box was added.
+  // The two pick-one groups go side by side as tiles, so language takes one row and length one
+  // row in place of five. The dot goes: the gold tile is the mark. Tick boxes keep their boxes.
+  @media (max-width: 599px) {
+    .arcade-form.create-game {
+      .control:has(> .radio.vertical) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .radio.vertical {
+        position: relative;
+        justify-content: center;
+        margin: 0;
+        padding: 6px;
+        line-height: 1.15;
+        text-align: center;
+        // Still the real radio button, for the keyboard and for screen readers: only out of sight.
+        input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        &:has(input:checked) { font-weight: 800; }
+        &:has(input:focus-visible) { outline: 3px solid var(--nl-coral); outline-offset: 2px; }
+      }
+      // Three tiles in a row: "7 questions" breaks after the number, and the word has to fit a
+      // third of a 320 px phone in bold.
+      .control:has(> .radio.vertical:nth-child(3)) .radio.vertical { padding: 6px 2px; font-size: clamp(13px, 4.1vw, 17px); }
+      // Whatever is left over on a very short screen (or with the kids' lines open): the button
+      // stays in reach at the bottom of the screen, and the form scrolls under it.
+      .control.action { position: sticky; bottom: 12px; z-index: 1; }
+    }
+  }
+  // A short phone screen, or a browser's bars taking their share: less air, same parts.
+  @media (max-width: 599px) and (max-height: 700px) {
+    .arcade-form.create-game {
+      .title-area { padding-top: 12px; }
+      .title { font-size: clamp(52px, 16vw, 68px); margin-bottom: 2px; }
+      .sub-title { margin: 4px 0 8px; font-size: 18px; }
+      .controls { margin-top: 8px; padding: 14px 16px; }
+      .controls > label { margin-top: 12px; margin-bottom: 4px; }
+      .controls > label:first-child { margin-top: 0; }
+      .control.action { margin-top: 14px; }
+    }
+  }
   // How to play, inside the game
   .arcade-form.learn .controls {
     font-size: 16.5px; line-height: 1.6; font-weight: 400;
