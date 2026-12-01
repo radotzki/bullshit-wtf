@@ -1,0 +1,3 @@
+// Build 1: the homes and the pages before a game; the game's own screens stay as they are today.
+// Build 2 imports new-look itself (the whole game) in this file's place.
+@use 'new-look' with ($whole-game: false, $font-dir: '/assets/fonts/');
