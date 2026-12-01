@@ -121,6 +121,12 @@ ol > li::marker { font-weight: 800; color: var(--nl-coral-press); }
 table { border-collapse: separate; border-spacing: 0; width: 100%; margin: 14px 0 20px; font-size: 15.5px; line-height: 1.5; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); overflow: hidden; background: #fff; box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); }
 th, td { padding: 10px 12px; text-align: start; vertical-align: top; border-bottom: 1.5px solid var(--nl-paper-dim); }
 tr:last-child > td { border-bottom: 0; }
+// The narrowest phones (320 px): the comparison table's three columns give up padding and may break a
+// long word, so the page never scrolls sideways.
+@media (max-width: 359px) {
+  table { font-size: 14px; }
+  th, td { padding: 8px 7px; overflow-wrap: anywhere; }
+}
 th { background: var(--nl-gold); font-weight: 800; border-bottom: var(--nl-line) solid var(--nl-ink); }
 
 details { @include t.sticker(#fff); box-shadow: 0 3px 0 var(--nl-ink); padding: 4px 16px; margin: 12px 0; }

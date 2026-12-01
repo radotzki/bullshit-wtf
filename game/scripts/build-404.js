@@ -22,6 +22,8 @@ function visitBeacon() {
 
 // The Google tag, after the beacon (see seo/google-tag.js).
 const { GOOGLE_TAG } = require('../seo/google-tag');
+// Privacy and Terms under each language's lines (seo/legal-links.js).
+const { legalLinks } = require('../seo/legal-links');
 
 const page = `<!doctype html>
 <html lang="en" data-page="plain">
@@ -41,6 +43,8 @@ const page = `<!doctype html>
     section { margin: 24px 0; }
     h1 { color: #97374e; font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
     a { color: #97374e; }
+    .legal { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 13px; }
+    .legal a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px; color: #6b5f59; }
     .btn { display: inline-block; margin-top: 8px; padding: 12px 20px; border-radius: 8px; background: #db7151; color: #fff; text-decoration: none; font-weight: 600; }
   </style>
 </head>
@@ -51,11 +55,13 @@ const page = `<!doctype html>
       <h1>This page doesn't exist</h1>
       <p>The address may be mistyped, or the page has moved. To join a game, ask the host for the four-letter PIN.</p>
       <a class="btn" href="/?via=notfound-en">Go to the game</a> <a href="/how-to-play">How to play</a>
+      <p class="legal">${legalLinks('en')}</p>
     </section>
     <section lang="he" dir="rtl">
       <h1>הדף הזה לא קיים</h1>
       <p>אולי יש טעות בכתובת, או שהדף עבר. כדי להצטרף למשחק, בקשו מהמארח את הקוד בן ארבע האותיות.</p>
       <a class="btn" href="/he?via=notfound-he">למשחק</a> <a href="/he/how-to-play">איך משחקים</a>
+      <p class="legal">${legalLinks('he')}</p>
     </section>
   </main>
 </body>

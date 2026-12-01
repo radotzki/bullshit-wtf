@@ -1279,8 +1279,61 @@ off separately, and each was built and tested alone:
 - both: revert all three, or `git revert -m 1` the merge commit. The font files can stay; nothing
   loads them once both are off.
 
-Build 2 (the game's own screens) changes the import in `styles/new-look-build-1.scss` to the
-whole layer and then drops the two outside font links from `index.html`.
+Build 2 (the game's own screens) is the next section.
+
+## The new look, Build 2 (the game's own screens)
+
+A style change again: no word, timer, address, `?via=` tag, analytics call, beacon, Google tag or
+50/50 split changes, and no game logic. It needs Build 1 on master first. Nothing has to be deployed
+before or after it; a normal release carries it (the one function it touches is the past daily
+puzzles' page, for two links, see below).
+
+What it is:
+
+- **The whole layer.** `styles.scss` now imports `styles/new-look-game.scss`, which is
+  `new-look.scss` with nothing left out: the lobby and invite, the round card, the question, the
+  answers, both reveals, the scores, the final screen and its cards, the crew and challenge pages,
+  the taste, the big screen. Same rules as Build 1: every rule sits under `:root.bs-new-look:not(#nl)`,
+  no component's own `.scss` is touched.
+- **The switch is on at every address** (`services/new-look.ts`, `newLookAt` is always true), in the
+  CrazyGames version too. What still decides is the browser (`newLookFits`): one without `:has()`
+  (before Safari 15.4, Chrome 105, Firefox 121) keeps today's look, whole.
+- **No font or icon comes from another site any more.** `index.html` lost the Font Awesome and Google
+  Fonts links; the layer draws the icons and serves the two faces. A browser that keeps today's look
+  is handed those two outside style sheets by the app (`TODAYS_FONTS`, loaded in `app.component.ts`),
+  so it still looks as it does today, a moment later than before.
+- **The loading card and the browser's bar** (`#bs-load` and `theme-color` in `index.html`) are night
+  violet, so an invited guest does not see cream flash before the game.
+- **The results picture** (`services/results-card.service.ts`) is drawn in the new look: same size,
+  labels, avatars and file name; Hebrew rows are mirrored; names are drawn as typed and shrink to
+  fit; ties each get a gold slip. It waits for Karantina and Rubik before it draws.
+- **Privacy and Terms links** where Build 1 left none: create, join and how to play
+  (`components/legal-foot`, the last line of the screen, never inside a game), the daily puzzle
+  (`seo/daily-page.js`), the not-found page (`scripts/build-404.js`) and the past daily puzzles
+  (`functions/src/controllers/daily-past.ts`). All use the words and addresses of `legalLinks`
+  (`pages/landing/search-links.ts`); `game/test/legal-links.test.js` keeps them equal.
+- **The Jackbox search pages at 320 px** no longer scroll sideways (`new-look-pages.scss`).
+- **The link previews** (`game/src/assets/og-*.png`, 49 files, same names) are redrawn in the new
+  look, and their makers live in `graphics/previews` (`cards.json` holds every picture's words;
+  `node graphics/previews/render.js`, then `python3 graphics/previews/shrink.py`). This is a commit
+  of its own in the pull request, on purpose: **revert it if the release is before the
+  Hanukkah nights end (12 December)**, so no family group sees a picture change mid-week.
+
+What it rests on, and what was not seen: as Build 1. Chromium only; not a real iPhone, Safari or a
+TV. `overflow-x: clip` (Safari 16+) keeps a tilted slip from widening a game screen; an older Safari
+ignores it.
+
+To undo it, revert in a pull request and merge it. Each of these was built and tested alone, with
+Build 1 still live:
+
+- **today's game screens back:** `git revert` four commits, in this order: first the three
+  later fixes to the layer, "New look, Build 2: three small-phone faults mended", then "New look,
+  Build 2: the solo final fits a computer's frame" and then "New look, Build 2: fixes after the TV
+  fit run" (without them the last one no longer reverts cleanly), then "New look, Build 2: the game's own screens". The homes, create, join, how to play and the search pages keep the new look; the game's screens,
+  the crew and challenge pages, the loading card and the outside font links are today's again.
+- the results picture alone: `git revert` the commit "Results picture in the new look".
+- the previews alone: `git revert` the commit "Link previews in the new look".
+- The links commit and the Jackbox fix need no undo for the look; they stand on Build 1.
 
 ## Known leftovers
 

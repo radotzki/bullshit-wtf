@@ -1,0 +1,100 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The new-look link preview, 1200 x 630. One pattern for every page: render.js fills it from cards.json.
+     Fonts are the site's own four files in game/src/assets/fonts. Tokens are those of game/src/styles/_tokens.scss. -->
+<style>
+@font-face{font-family:"Karantina";font-weight:700;src:url("../../game/src/assets/fonts/karantina-hebrew-700.woff2") format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Karantina";font-weight:700;src:url("../../game/src/assets/fonts/karantina-latin-700.woff2") format("woff2");unicode-range:U+0000-002F,U+003A-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Rubik";font-weight:300 900;src:url("../../game/src/assets/fonts/rubik-hebrew-var.woff2") format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Rubik";font-weight:300 900;src:url("../../game/src/assets/fonts/rubik-latin-var.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--night:#24123a;--deep:#180a29;--plum:#33194f;--line:#4d2a70;--ink:#150a22;--paper:#fff6e3;--dim:#f3e4c8;--coral:#ff5d3b;--gold:#ffd23f;--mint:#3fe0a0;--soft:#cdbbe0;
+  --display:"Karantina","Rubik",Arial,sans-serif;--text:"Rubik",Arial,sans-serif}
+html,body{margin:0;background:#777}
+.card{width:1200px;height:630px;position:relative;overflow:hidden;margin-bottom:20px;font-family:var(--text);color:var(--paper);
+  background:radial-gradient(circle at 2px 2px,rgba(255,255,255,.07) 2px,transparent 2.6px) 0 0/28px 28px,
+   radial-gradient(52% 90% at 50% 112%,rgba(255,93,59,.5),transparent 72%),var(--night)}
+.card[dir=rtl]{direction:rtl}
+/* The band: the old terracotta strip, now the coral "go" colour with ink words. */
+.band{position:absolute;left:0;right:0;bottom:0;height:80px;background:var(--coral);border-top:5px solid var(--ink);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px;white-space:nowrap;letter-spacing:.01em}
+.band span{direction:inherit}
+/* The middle column is 630 wide: the square that chat apps cut out of the picture. Everything a thumbnail needs is in it. */
+.mid{position:absolute;top:0;bottom:85px;left:285px;width:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.logo{font:700 176px/0.86 var(--display);color:var(--gold);letter-spacing:.02em;transform:rotate(-3deg);
+  text-shadow:0 4px 0 var(--ink),0 9px 0 var(--ink),4px 6px 0 var(--ink),-4px 6px 0 var(--ink),0 -3px 0 var(--ink),4px 0 0 var(--ink),-4px 0 0 var(--ink);padding:10px 0 0;white-space:nowrap}
+[dir=rtl] .logo{transform:rotate(3deg);letter-spacing:0}
+.slip{margin-top:22px;background:var(--paper);color:var(--ink);border:5px solid var(--ink);border-radius:22px;box-shadow:0 10px 0 var(--ink);
+  padding:14px 30px 18px;max-width:590px;box-sizing:border-box;font:700 96px/0.95 var(--display);text-wrap:balance;transform:rotate(-1deg)}
+[dir=rtl] .slip{transform:rotate(1deg)}
+.slip.plain{font:800 46px/1.14 var(--text);padding:20px 30px 22px;transform:none}
+.sub{margin-top:26px;font-weight:700;font-size:34px;line-height:1.22;color:var(--paper);max-width:620px;text-wrap:balance}
+/* The sides: decoration only. A sticker with the page's own drawing, and a hand of lies with the truth among them. */
+.side{position:absolute;top:0;bottom:85px;width:285px;display:flex;align-items:center;justify-content:center}
+.side.a{inset-inline-start:0}.side.b{inset-inline-end:0}
+.sticker{width:226px;height:226px;border-radius:50%;border:5px solid var(--ink);box-shadow:0 10px 0 var(--ink);background:var(--gold);
+  display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);overflow:hidden;direction:ltr}
+[dir=rtl] .sticker{transform:rotate(6deg)}
+.sticker svg,.sticker img{width:184px!important;height:184px!important;margin:0!important;position:static!important;display:block;flex:none;object-fit:contain}
+.sticker.coral{background:var(--coral)}.sticker.mint{background:var(--mint)}.sticker.paper{background:var(--paper)}.sticker.plum{background:var(--plum)}
+/* A menorah needs the dark: no sticker, its own candle light. */
+.sticker.bare{background:radial-gradient(closest-side,rgba(255,210,63,.3),transparent);border:0;box-shadow:none;border-radius:0;width:285px;height:285px;overflow:visible;transform:none!important}
+.sticker.bare svg{width:296px!important;height:auto!important;filter:drop-shadow(0 6px 0 var(--ink))}
+.hand{display:flex;flex-direction:column;gap:16px;width:190px}
+.lie{height:58px;border-radius:14px;border:5px solid var(--ink);box-shadow:0 7px 0 var(--ink);background:var(--paper);position:relative}
+.lie:before{content:"";position:absolute;inset-inline-start:18px;top:50%;margin-top:-6px;height:12px;border-radius:6px;background:var(--ink);opacity:.8;width:56%}
+.lie:nth-child(1){transform:rotate(-4deg)}.lie:nth-child(1):before{width:44%}
+.lie:nth-child(2){transform:rotate(3deg);background:var(--mint);margin-inline-start:16px}
+.lie:nth-child(2):after{content:"✓";position:absolute;inset-inline-end:14px;top:4px;font:900 36px/1.2 var(--text);color:var(--ink)}
+.lie:nth-child(3){transform:rotate(-2deg)}.lie:nth-child(3):before{width:64%}
+/* The daily question: its own card, the question on a slip and four answers. */
+.daily .mid{left:120px;width:960px}
+.daily .logo{font-size:104px;padding-top:0}
+.daily .slip{max-width:900px;font:800 54px/1.2 var(--text);padding:20px 34px;transform:none}
+.blank{display:inline-block;width:190px;border-bottom:9px solid var(--coral);height:38px;margin:0 8px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;margin-top:30px;width:760px}
+.chip{background:var(--paper);color:var(--ink);border:5px solid var(--ink);border-radius:16px;box-shadow:0 8px 0 var(--ink);font-weight:800;font-size:40px;padding:12px 0}
+.chip.truth{background:var(--mint);box-shadow:0 8px 0 var(--ink),0 0 0 6px var(--gold)}
+</style></head><body>
+<script>
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+// Sticker colour by the old picture's colour class, so pages still differ at a glance.
+const STICKER = { wine: 'coral', autumn: 'coral', sun: 'coral', green: 'mint', teal: 'mint', sky: 'paper', white: 'paper', purim: 'coral' };
+function build(cards) {
+  for (const c of cards) {
+    const card = el('div', 'card' + (c.daily ? ' daily' : '')); card.id = c.file.replace('.png', ''); if (c.he) card.dir = 'rtl';
+    const mid = el('div', 'mid'); card.appendChild(mid);
+    if (c.daily) {
+      mid.appendChild(el('div', 'logo', c.daily.kicker));
+      const q = el('div', 'slip'); q.append(c.daily.q + ' '); q.appendChild(el('span', 'blank')); mid.appendChild(q);
+      const chips = el('div', 'chips'); c.daily.chips.forEach(([t, truth]) => chips.appendChild(el('div', 'chip' + (truth ? ' truth' : ''), t))); mid.appendChild(chips);
+    } else {
+      mid.appendChild(el('div', 'logo', c.logo || (c.he ? 'בולשיט' : 'BULLSHIT')));
+      const head = c.lines.length > 1 ? c.lines[0] : null;
+      const rest = head ? c.lines.slice(1) : c.lines;
+      if (head) { mid.appendChild(el('div', 'slip', head)); rest.forEach(t => mid.appendChild(el('div', 'sub', t))); }
+      else rest.forEach(t => mid.appendChild(el('div', 'slip plain', t)));
+      const a = el('div', 'side a'), st = el('div', 'sticker ' + (STICKER[(c.cls.split(' ').find(k => STICKER[k])) || ''] || ''));
+      if (c.art === 'hand' || !c.art) { const i = el('img'); i.src = 'logo.png'; st.appendChild(i); if (!c.art || c.art === 'hand') st.classList.add('paper'); }
+      else { st.innerHTML = c.art.replace(/font-family="[^"]*"/g, 'font-family="Rubik" font-weight="800"'); if (/class="[^"]*menorah/.test(c.art)) st.className = 'sticker bare';
+        // Words drawn in gold for a dark background would vanish on a gold sticker: they turn ink there.
+        else if (!/coral|mint|paper|plum/.test(st.className)) st.querySelectorAll('text[fill="#f3d467"]').forEach(t => t.setAttribute('fill', '#150a22')); }
+      a.appendChild(st); card.appendChild(a);
+      const b = el('div', 'side b'), h = el('div', 'hand'); for (let i = 0; i < 3; i++) h.appendChild(el('div', 'lie')); b.appendChild(h); card.appendChild(b);
+    }
+    const band = el('div', 'band'); band.appendChild(el('span', '', c.band)); card.appendChild(band);
+    document.body.appendChild(card);
+    // Fit: the headline shrinks until the column fits its height; the band shrinks to one line.
+    const room = mid.clientHeight - 16, slip = mid.querySelector('.slip:not(.plain)'), logo = mid.querySelector('.logo');
+    const tall = () => [...mid.children].reduce((s, x) => s + x.offsetHeight + parseFloat(getComputedStyle(x).marginTop), 0);
+    let fs = slip ? parseFloat(getComputedStyle(slip).fontSize) : 0, ls = parseFloat(getComputedStyle(logo).fontSize);
+    // A short headline on one line grows to fill the square (up to 136), so it reads in a small thumbnail.
+    const oneLine = () => slip.offsetHeight < fs * 1.5 + 40;
+    if (slip && !c.daily && oneLine()) {
+      while (fs < 136) { fs += 4; slip.style.fontSize = fs + 'px'; if (!oneLine() || tall() > room || slip.offsetWidth > 586) { fs -= 4; slip.style.fontSize = fs + 'px'; break; } }
+    }
+    while (slip && !c.daily && tall() > room && fs > 60) { fs -= 4; slip.style.fontSize = fs + 'px'; }
+    while (tall() > room && ls > 110) { ls -= 6; logo.style.fontSize = ls + 'px'; }
+    const sp = band.firstChild; let bs = 34; while (sp.offsetWidth > 1130 && bs > 20) { bs -= 1; band.style.fontSize = bs + 'px'; }
+    card.dataset.fit = JSON.stringify({ headline: fs, logo: ls, band: bs, over: tall() > room });
+  }
+}
+</script></body></html>

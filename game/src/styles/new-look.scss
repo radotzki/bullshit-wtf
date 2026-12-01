@@ -14,18 +14,13 @@
 
 // Where the font files are, as seen from the compiled style sheet.
 $font-dir: 'fonts/' !default;
-// true: the whole site. false: Build 1, the pages before a game only. With false the layer is on
-// only while <html> carries the class bs-new-look, which the app sets from the address on every page
-// change (src/app/services/new-look.ts): the phone home, the computer home, create, join, how to
-// play, present. Every other page looks exactly as it does today: the game's own screens, the crew
-// and challenge pages, the portal home, and any page a later change adds. Parts 7 to 14 are left out
-// of the file. A class, and not a `:has()` test of what is on screen: with that test the browser
-// restyled the whole page on every change to it, on game screens too.
+// true: the whole site, the game's own screens too (parts 7 to 14). false: only the pages before a
+// game (Build 1 shipped that way).
 $whole-game: true !default;
-$root: ':root:not(#nl)';
-@if not $whole-game {
-  $root: ':root.bs-new-look:not(#nl)';
-}
+// The on-switch: the class bs-new-look on <html>, which the app sets on every page change
+// (src/app/services/new-look.ts) in a browser the layer fits. A class, and not a `:has()` test of
+// what is on screen: with that test the browser restyled the whole page on every change to it.
+$root: ':root.bs-new-look:not(#nl)';
 
 @include t.fonts($font-dir);
 
@@ -55,8 +50,6 @@ $icons: (
   @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='#{$d}'/%3E%3C/svg%3E");
 }
 
-// Under the same root as the rest: in Build 1 the game's own screens keep the icon font's drawings,
-// so they stay exactly as they are (src/index.html still loads that font).
 #{$root} {
   .fa {
     display: inline-block;
@@ -235,6 +228,8 @@ $icons: (
     .lang-switch { color: var(--nl-paper); font-size: 14px; font-weight: 600; text-decoration: none; border: 2px solid var(--nl-plum-line); border-radius: 999px; padding: 8px 14px; }
   }
   .arcade-form[dir="rtl"] .title, [dir="rtl"] .arcade-form .title, .arcade-form:lang(he) .title { letter-spacing: 0; transform: rotate(3deg); }
+  // Privacy and Terms, the last line of create, join and how to play (components/legal-foot).
+  .legal-foot { padding: 10px 16px 14px; a { min-height: 40px; color: var(--nl-soft); font-family: inherit; font-size: 13px; font-weight: 500; opacity: 1; text-shadow: none; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; &:hover { color: var(--nl-gold); } } }
   .arcade-form.join-game .controls, .arcade-form .controls-wrapper .controls { width: auto; flex: 1; max-width: 460px; }
   .arcade-form .create-game-controls-wrapper, .arcade-form .learn-wrapper { max-width: 520px; margin: 0 auto; }
   // How to play, inside the game
@@ -251,6 +246,25 @@ $icons: (
     .value.negative { color: var(--nl-red-ink); }
   }
   .arcade-form.learn .join-line { margin: 18px 16px 0; text-align: center; color: var(--nl-soft); a { color: var(--nl-gold); font-weight: 700; } }
+
+  // ---- The CrazyGames home (src/app/portal): the same table, the logo in the poster face. Its sizes
+  // stay in px, as its own rules have them: the page's rem grows with the window, and its two starts
+  // must stay on the first screen of CrazyGames' 1280x720 and 800x450 frames.
+  app-portal-home { background: none; color: var(--nl-paper); }
+  .portal-home {
+    .lang-switch, .portal-create, .portal-privacy { color: var(--nl-soft); opacity: 1; }
+    .portal-foot-dot { color: var(--nl-soft); opacity: 1; }
+    .portal-title { font: 700 58px/1 var(--nl-display); letter-spacing: .03em; color: var(--nl-gold); text-shadow: 0 4px 0 var(--nl-ink); margin-bottom: 8px; }
+    .portal-step { background: var(--nl-gold); color: var(--nl-ink); font-weight: 800; }
+    .portal-start { min-height: 58px; padding: 8px 14px; font-size: 16px; }
+    .portal-start-sub { opacity: 1; font-weight: 600; }
+    .portal-code-row .input, .portal-code-row .button { height: 44px; min-height: 44px; font-size: 16px; padding: 0 14px; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-ink); }
+    .portal-code-row .input { padding: 0 8px; box-shadow: inset 0 3px 0 rgba(21, 10, 34, .10); &::placeholder { font-size: 14px; letter-spacing: .06em; } }
+  }
+  .portal-home[dir="rtl"] .portal-title { letter-spacing: 0; }
+  @media (max-height: 560px) and (orientation: landscape) {
+    .portal-home .portal-title { font-size: 40px; margin-bottom: 2px; }
+  }
 
   // ===========================================================================================
   // 5. The home on a phone
@@ -401,6 +415,8 @@ $icons: (
   // ===========================================================================================
   .game-container {
     color: var(--nl-paper);
+    // A slip that lands tilted or oversized (part 14) must never make the screen scroll sideways.
+    overflow-x: clip;
   }
   .game-header {
     min-height: 60px;
@@ -458,26 +474,64 @@ $icons: (
     .pack-banner, .pack-chip { background: var(--nl-gold); color: var(--nl-ink); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); font-weight: 700; transform: rotate(-.8deg); box-shadow: 0 3px 0 var(--nl-ink); }
     .lobby .player {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
-      .picture { width: 96px; height: 96px; max-width: 60%; object-fit: contain; padding: 10px; background: var(--nl-paper); border: var(--nl-line) solid var(--nl-ink); border-radius: 50%; box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); }
+      .picture { width: min(96px, 60%); height: auto; aspect-ratio: 1; object-fit: contain; padding: 10px; background: var(--nl-paper); border: var(--nl-line) solid var(--nl-ink); border-radius: 50%; box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); }
       span { font-weight: 700; font-size: 1.2rem; }
       &:nth-child(3n + 1) .picture { transform: rotate(-4deg); }
       &:nth-child(3n + 2) .picture { transform: rotate(3deg); }
     }
+    // A phone's lobby: the component gives each player a quarter of the screen's height, and on a short
+    // phone that is less than a picture and a name. The picture follows the screen's height (60 to 96 px),
+    // and the box grows with what is in it, so a row's pictures never cover the names of the row above.
+    @media screen and (max-width: 768px) {
+      .lobby:not(.with-invite):not(.alone) .player {
+        height: auto;
+        min-height: calc((100vh - 250px) / 4);
+        margin-block: 6px; padding-block: 4px;
+        .picture { width: min(clamp(60px, calc((100vh - 250px) / 4 - 34px), 96px), 60%); }
+        span { line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+      }
+    }
+    // On the big screen the pictures are small and many: rows keep clear of each other.
+    .lobby.with-invite .player { padding-bottom: 16px; }
+    // Host alone: the invite takes the screen, the host's own picture stays small and clear of the lines above.
+    .lobby.alone .player {
+      height: auto; min-height: 90px;
+      .picture { width: 72px; height: 72px; padding: 7px; }
+    }
+    @media screen and (min-width: 769px) {
+      .lobby.alone.with-guest .player {
+        flex-direction: row; height: 84px; min-height: 0;
+        .picture { width: 76px; height: 76px; max-width: none; box-sizing: border-box; padding: 6px; }
+      }
+    }
     .start-alone-link, .start-alone a { color: var(--nl-gold); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     .start-panel { background: none; }
-    .big-screen-offer { color: var(--nl-soft); }
+    // The offer's row is sized in px by its own sheet, so the players stay on a laptop's first screen.
+    .big-screen-offer {
+      color: var(--nl-soft); border-color: rgba(255, 246, 228, .35);
+      .words { color: var(--nl-soft); strong { color: var(--nl-paper); } }
+      .button { font-size: 16px; min-height: 42px; padding: .35em 1em; margin-bottom: var(--nl-drop); }
+    }
   }
   // The invite (lobby, sheets): WhatsApp first, the code on paper
   .invite-phone, .invite-inline, .invite-presenter, .invite-computer {
     .headline { font-weight: 800; font-size: 1.55rem; line-height: 1.2; text-wrap: balance; }
     .hint, .tip, .scan-hint, .how { color: var(--nl-soft); font-weight: 500; }
     .button.whatsapp { background: var(--nl-whatsapp); color: var(--nl-ink); }
-    .qr { background: #fff; padding: 12px; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); display: inline-block; img, canvas { display: block; } }
+    .qr { background: #fff; padding: 12px; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); img, canvas { display: block; } }
     .pin { font: 700 3rem/1 var(--nl-display); letter-spacing: .08em; color: var(--nl-gold); }
     .url { color: var(--nl-paper); font-weight: 700; }
   }
   .invite-presenter.box, .invite-computer.box { color: var(--nl-ink); .hint, .tip, .scan-hint, .how { color: var(--nl-soft-ink); } .pin { color: var(--nl-ink); } .url { color: var(--nl-ink); } }
   .invite-sheet { color: var(--nl-ink); }
+  // The lone host's card on a computer is sized in px by its own sheet (the page's rem grows with the
+  // window, and the card must stay on a laptop's first screen): the look keeps those sizes.
+  .invite-computer {
+    .headline { font-size: 30px; }
+    &.compact .headline { font-size: 24px; }
+    .qr { box-sizing: border-box; padding: 10px; }
+    .send .button { font-size: 18px; min-height: 48px; padding: .45em 1em; }
+  }
 
   // ===========================================================================================
   // 9. A question: write your lie
@@ -497,6 +551,30 @@ $icons: (
     .give-me-a-lie { font-size: 1.05rem; }
     .screen-center { font: 700 3.4rem/1 var(--nl-display); padding: 0 16px; text-wrap: balance; }
     .screen-center .question { font-family: var(--nl-text); font-weight: 800; line-height: 1.2; }
+  }
+  // Writing a lie with the keyboard up. A phone's keyboard leaves 300 to 400 px of screen, and SEND must
+  // stay on it under a question of three lines and its hint: the bar, the question and the gaps give way.
+  @media screen and (max-width: 768px) and (max-height: 480px) {
+    .show-question:has(form) {
+      .game-header { min-height: 52px; padding-block: 4px; }
+      .game-main { padding-block: 12px; }
+      .question { font-size: 1.55rem; line-height: 1.2; margin: 2px 0 10px; }
+      .lie-hint, .hint { font-size: 1rem; line-height: 1.35; margin: 6px 0 10px; }
+      .field:not(:last-child) { margin-bottom: 10px; }
+      .input { min-height: 50px; padding-block: 8px; }
+    }
+  }
+  @media screen and (max-width: 768px) and (max-height: 360px) {
+    .show-question:has(form) {
+      .game-header { min-height: 46px; padding-block: 1px; }
+      .progress { height: 6px; }
+      .game-main { padding-block: 8px; }
+      .question { font-size: 1.25rem; margin: 0 0 6px; }
+      .lie-hint, .hint { font-size: .93rem; line-height: 1.3; margin: 2px 0 6px; }
+      .field:not(:last-child) { margin-bottom: 8px; }
+      .input { min-height: 46px; padding-block: 6px; font-size: 1.2rem; }
+      form .button[type="submit"] { min-height: 44px; padding-block: .3em; }
+    }
   }
 
   // ===========================================================================================
@@ -576,6 +654,8 @@ $icons: (
   // ===========================================================================================
   .round-intro {
     .screen-center { flex-direction: column; gap: 22px; padding: 0 20px; text-align: center; }
+    // The slips land from one and a half times their size: clipped here, so the page never grows a scroll bar meanwhile.
+    .game-main { overflow: clip; }
     .bullshit, .truth {
       @include t.sticker(var(--nl-paper));
       width: 100%; max-width: 30rem;
@@ -587,6 +667,24 @@ $icons: (
     .bullshit { background: var(--nl-coral); transform: rotate(-2deg); }
     .truth { background: var(--nl-mint); transform: rotate(1.5deg); }
     .final-question, .final-card { color: var(--nl-paper); }
+    // Before the last question the card also carries its name and the leader's gap: the slips give way.
+    .final-question {
+      gap: 14px;
+      .final-title, .final-gap { margin: 0; }
+      .final-gap { color: var(--nl-ink); }
+      .bullshit, .truth { font-size: 2.2rem; padding: 12px 14px; }
+    }
+    // A computer or TV can't scroll, and its rem is a headline's size: the card is sized by the screen's height.
+    @media screen and (min-width: 769px) {
+      .screen-center { gap: 3vh; }
+      .bullshit, .truth { font-size: min(3rem, 9vh); padding: 2.2vh 16px; max-width: min(30rem, 72vw); }
+      .final-question {
+        gap: 2.2vh;
+        .final-title { font-size: min(2.8rem, 10vh); }
+        .final-gap { font-size: min(1.5rem, 5vh); }
+        .bullshit, .truth { font-size: min(2.2rem, 6.5vh); padding: 1.6vh 16px; }
+      }
+    }
   }
   [dir="rtl"] .round-intro .bullshit, [dir="rtl"] .round-intro .truth { letter-spacing: 0; }
   .score-board {
@@ -609,13 +707,41 @@ $icons: (
       border-radius: var(--nl-r-l);
       background-image: radial-gradient(circle at 1px 1px, rgba(21, 10, 34, .10) 1.2px, transparent 1.6px);
       background-size: 16px 16px;
-      .trophy, .trophy * { color: var(--nl-ink); opacity: 1; }
+      // The trophy is a drawing with its own fill: ink on the gold card.
+      .trophy { fill: var(--nl-ink); filter: none; opacity: .9; }
       .headline { font: 700 4.4rem/.95 var(--nl-display); letter-spacing: .02em; color: var(--nl-ink); text-shadow: none; }
-      .winner-score { color: var(--nl-ink); font-weight: 800; }
+      .winner-score { color: var(--nl-ink); font-weight: 800; margin-top: .35em; }
+      // A solo run's best and longest streak: ink on the gold card, like the points.
+      .run-best { color: var(--nl-ink); font-weight: 800; text-shadow: none; .run-streak-line { color: var(--nl-soft-ink); font-weight: 700; text-shadow: none; } }
       .you, .my-line, .tied { background: var(--nl-ink); color: var(--nl-paper); border-radius: 999px; font-weight: 700; }
     }
     .hint, .idle-line, .run-streak-line, .run-best { color: var(--nl-soft); font-weight: 500; }
     .button.rematch { font: 700 2.6rem/1 var(--nl-display); letter-spacing: .03em; min-height: 68px; --nl-drop: 7px; box-shadow: 0 7px 0 var(--nl-ink); }
+    // A game played alone, on a phone: INVITE FRIENDS over the solo run's button. Each is as tall as its
+    // words (the screen's own sheet shares the column's height between them, which cut a second line),
+    // in a size that keeps KEEP GOING ALONE on one line at 320 px, with the run's rule on its own line under it.
+    @media screen and (max-width: 599px) {
+      .final.solo .solo-buttons .button.rematch {
+        flex: 0 0 auto; height: auto; min-height: 60px; padding: 10px 12px;
+        font-size: 2.1rem; line-height: 1; letter-spacing: .02em; text-wrap: balance;
+      }
+      .final.solo .solo-buttons .solo-again {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+        .solo-again-main, .solo-again-sub { display: block; }
+        .solo-again-sub { font: 700 .9rem/1.2 var(--nl-text); letter-spacing: 0; opacity: 1; }
+      }
+    }
+    // A game played alone ends on one screen of a computer's frame (1280x720, and a portal's smaller one): its
+    // own sheet sizes it in px, since the page's rem grows with the window, and so does the look there.
+    @media screen and (min-width: 769px) {
+      .final.solo {
+        .hero .headline { font-size: 40px; }
+        .button.rematch { font-size: 24px; min-height: 50px; --nl-drop: 5px; box-shadow: 0 5px 0 var(--nl-ink); }
+      }
+    }
+    @media screen and (min-width: 769px) and (max-height: 520px) {
+      .final.solo .hero .headline { font-size: 30px; }
+    }
     .box.player {
       padding: 10px 14px;
       .place { font: 700 2.2rem/1 var(--nl-display); color: var(--nl-red-ink); }
@@ -633,13 +759,81 @@ $icons: (
     .crew-link-text, .crew-form-hint { color: var(--nl-soft); }
   }
   [dir="rtl"] .score-board-final .hero .headline, [dir="rtl"] .score-board-final .button.rematch { letter-spacing: 0; }
+  // The narrowest phones: the place and the score give up a little size, so a name is not cut short.
+  @media (max-width: 349px) {
+    .score-board-final .box.player { padding: 10px 10px; .place, .score { font-size: 1.8rem; } }
+  }
+  // The big screen keeps the sizes its own rules chose so twelve players fit a TV: a poster headline,
+  // but not the phone's.
+  .score-board-final.presenter {
+    .hero .headline { font-size: 3.2rem; }
+    .final.lots .hero .headline { font-size: 2.3rem; }
+    .hero .winner-score { margin-top: .15em; }
+    // The rows' pictures follow the big screen's type (today's are 32 px beside 40 px names).
+    .player .picture { height: 1.35rem; }
+  }
   // Cards that sit on the final screen with their own light ground: paper stickers, ink text.
-  .host-ask, .challenge-ask {
+  .host-ask, .challenge-ask, .invite-ask {
     @include t.sticker(var(--nl-paper));
     padding: 14px;
-    .ask-title { font-weight: 800; font-size: 1.3rem; }
-    .ask-text, .ask-saved { color: var(--nl-soft-ink); font-weight: 500; }
+    color: var(--nl-ink);
+    .ask-title { font-weight: 800; font-size: 1.3rem; color: var(--nl-ink); }
+    .ask-text, .ask-saved, .ask-now, .ask-set { color: var(--nl-soft-ink); font-weight: 500; font-family: var(--nl-text); }
+    .link-button { color: var(--nl-ink); font-weight: 700; text-underline-offset: 3px; }
   }
+
+  // WhatsApp is green wherever it is offered, and an icon keeps its gap from the words in both directions.
+  .button.whatsapp:not(.is-disabled):not([disabled]) { background: var(--nl-whatsapp); color: var(--nl-ink); }
+  .button .icon:first-child:not(:last-child) { margin-left: 0; margin-right: 0; margin-inline: -.15em .35em; }
+  // On paper (sheets and cards) an underlined text button is ink: gold is for the night.
+  .modal-content, .host-ask, .challenge-ask, .invite-ask, .next-week-banner, .versus {
+    .button.is-text, .link-button { color: var(--nl-ink); }
+    .button.is-text[disabled], .link-button[disabled] { color: var(--nl-soft-ink); background: none; border-color: transparent; transform: none; }
+    .sheet-title { font-weight: 800; font-size: 1.4rem; line-height: 1.2; color: var(--nl-ink); }
+    .sheet-when, .saved, .sheet-note, .sheet-set, .sheet-google, .sheet-other { color: var(--nl-ink); }
+    .sheet-error { color: var(--nl-red-ink); font-weight: 700; }
+    a:not(.button) { color: var(--nl-ink); font-weight: 700; }
+  }
+  // Next week's date, set by one phone and shown on every phone's final screen.
+  .next-week .next-week-banner {
+    @include t.sticker(var(--nl-paper));
+    padding: 14px;
+    color: var(--nl-ink);
+    .banner-when { font-weight: 800; font-size: 1.2rem; line-height: 1.25; color: var(--nl-ink); }
+    .banner-by, .saved, .banner-done, .banner-youre-in { color: var(--nl-soft-ink); font-weight: 600; }
+    .banner-lost { background: #fff; border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); box-shadow: none; }
+    .lost-line { color: var(--nl-ink); font-weight: 600; }
+  }
+  .next-week-sheet .sheet-lost { background: #fff; border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); .lost-line { color: var(--nl-ink); } }
+  // A challenge's end: our table beside theirs.
+  .versus {
+    @include t.sticker(var(--nl-paper));
+    padding: 14px;
+    color: var(--nl-ink);
+    .versus-label { color: var(--nl-soft-ink); font-weight: 800; letter-spacing: .06em; }
+    .versus-line { color: var(--nl-ink); font-weight: 800; font-size: 1.3rem; line-height: 1.2; }
+    &.won .versus-line { color: var(--nl-mint-ink); }
+    &.lost .versus-line { color: var(--nl-red-ink); }
+    .versus-table { background: #fff; border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); box-shadow: none; color: var(--nl-ink); }
+    .versus-name, .versus-more { color: var(--nl-soft-ink); font-weight: 700; }
+    .versus-top { color: var(--nl-ink); font: 700 2.2rem/1 var(--nl-display); letter-spacing: .02em; }
+    .versus-row { color: var(--nl-ink); font-weight: 600; }
+  }
+  [dir="rtl"].versus .versus-label, [dir="rtl"].versus .versus-top { letter-spacing: 0; }
+
+  // The crew's page: one paper card on the night, headings in ink that reads on paper.
+  .arcade-form.crew-page {
+    .controls-wrapper { display: block; }
+    .controls { width: auto; max-width: 460px; min-width: 0; margin: 12px auto 0; padding: 0 16px 24px; background: none; border: 0; box-shadow: none; border-radius: 0; }
+    .crew-box { min-width: 0; padding: 18px 16px; font-family: var(--nl-text); }
+    .night-inputs .input { min-width: 0; }
+    .leader, .title-holder { font-family: var(--nl-text); font-weight: 800; color: var(--nl-red-ink); }
+    .night-title { font-family: var(--nl-text); font-weight: 800; letter-spacing: .06em; color: var(--nl-soft-ink); }
+    .meta, .standings th, .standings .rank { color: var(--nl-soft-ink); }
+    .standings td { border-top-color: rgba(21, 10, 34, .14); font-weight: 600; }
+    a:not(.button), .link-button, .button.is-text { color: var(--nl-ink); }
+  }
+  .arcade-form.crew-page[dir="rtl"] .night-title, .crew-page .is-rtl .night-title { letter-spacing: 0; }
 
   } // whole game
 

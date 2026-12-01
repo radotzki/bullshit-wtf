@@ -1,5 +1,5 @@
-// The new look in the game client, Build 1 (src/styles/new-look.scss through new-look-build-1.scss):
-// a layer over the pages before a game, which leaves every other page as it is.
+// The new look in the game client (src/styles/new-look.scss through new-look-game.scss): a layer over
+// the whole site since Build 2, the game's own screens too, on while <html> carries one class.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -8,15 +8,15 @@ const sass = require('sass');
 
 const root = path.join(__dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
-const css = sass.compile(path.join(root, 'src', 'styles', 'new-look-build-1.scss'), { style: 'expanded' }).css;
+const css = sass.compile(path.join(root, 'src', 'styles', 'new-look-game.scss'), { style: 'expanded' }).css;
 const ON = ':root.bs-new-look:not(#nl)';
 
 test('the layer is the last import of styles.scss', () => {
     const imports = read('src', 'styles.scss').match(/^@import .*$/gm);
-    assert.strictEqual(imports[imports.length - 1], '@import "styles/new-look-build-1";');
+    assert.strictEqual(imports[imports.length - 1], '@import "styles/new-look-game";');
 });
 
-test('every rule that draws something is on only for the pages before a game', () => {
+test('every rule that draws something sits under the on-switch', () => {
     // Top-level rules: a selector list, then "{". Rules inside @media and @font-face are indented.
     const selectors = css.match(/^[^\s@}][^{]*(?=\{)/gm).map((s) => s.trim());
     assert.ok(selectors.length > 150, 'a real layer');
@@ -31,9 +31,10 @@ test('every rule that draws something is on only for the pages before a game', (
     inMedia.forEach((s) => assert.ok(s.startsWith(ON), `in a media block: ${s}`));
 });
 
-test('the game\'s own screens are not in Build 1', () => {
-    for (const name of ['.game-header', '.game-footer', '.show-answers', '.revael-the-truth', '.score-board', '.game-staging']) {
-        assert.ok(!css.includes(`${name} `) && !css.includes(`${name}{`), `${name} waits for Build 2`);
+test('the game\'s own screens are in the layer', () => {
+    for (const name of ['.game-header', '.game-footer', '.show-answers', '.revael-the-truth', '.score-board', '.game-staging',
+        '.score-board-final', '.round-intro', '.show-question', '.crew', '.challenge', '.legal-foot']) {
+        assert.ok(css.includes(`${ON} ${name}`), `${name} is styled`);
     }
 });
 
@@ -46,10 +47,11 @@ test('the fonts are the site\'s own files', () => {
     });
 });
 
-test('the page still loads the icon font the game\'s own screens use, and fetches the new fonts early', () => {
+test('the page asks no other site for a font, and fetches its own early', () => {
     const index = read('src', 'index.html');
-    // From wherever it is served: Build 1 draws its own icons only on the pages it restyles.
-    assert.match(index, /<link\b[^>]*rel="stylesheet"[^>]*font-awesome/, 'the icon font, for the game screens');
+    const head = index.slice(0, index.indexOf('</head>')).replace(/<!--[\s\S]*?-->/g, '');
+    assert.ok(!/font-awesome|fonts\.googleapis|maxcdn/.test(head), 'no outside font or icon file');
+    assert.ok(!/<link\b[^>]*rel="stylesheet"[^>]*href="https?:/.test(head), 'no outside style sheet');
     const block = /<!-- BS:FONTS:START -->([\s\S]*?)<!-- BS:FONTS:END -->/.exec(index);
     assert.ok(block, 'BS:FONTS markers');
     const hrefs = (block[1].match(/href="([^"]+)"/g) || []).map((h) => h.slice(6, -1));
@@ -85,29 +87,24 @@ test('the switch is one class on the root, with no test of the whole page', () =
     assert.match(app, /wearNewLook\(fits && newLookAt\(e\.urlAfterRedirects, inPortal\(\)\)\)/);
 });
 
-test('the class is on for the pages before a game, and off for every other page', () => {
-    const on = ['/', '/?via=fb-he-friday', '/he', '/he?via=test', '/m', '/d', '/create-game', '/create-game?via=home',
-        '/join-game', '/join-game/ABCD?via=home', '/he/join-game', '/he/join-game/ABCD', '/learn', '/present-game',
-        // An address the app does not know opens the home.
-        '/no-such-page', '/game-staging', '/c/a/b'];
-    on.forEach((u) => assert.strictEqual(look.newLookAt(u), true, u));
-    const off = ['/game-staging/ABCD', '/round-intro/ABCD', '/show-question/ABCD', '/show-answers/ABCD', '/reveal-the-truth/ABCD',
-        '/score-board/ABCD', '/score-board-final/ABCD', '/step/ABCD', '/c/abc123', '/he/c/abc123', '/challenge/ABCD',
-        '/he/challenge/ABCD?via=challenge-whatsapp', '/present-game/ABCD'];
-    off.forEach((u) => assert.strictEqual(look.newLookAt(u), false, u));
-    // Every route of the app is on one list or the other.
+test('the class is on at every address, in the CrazyGames version too', () => {
     const routes = read('src', 'app', 'app-routing', 'app-routing.module.ts').match(/path: '([^']*)'/g).map((r) => r.slice(7, -1));
     assert.ok(routes.length > 20);
-    const listed = (list) => list.map((u) => u.split('?')[0].replace(/^\//, '').replace(/ABCD|abc123/, ':pin'));
-    routes.filter((r) => r !== '**').forEach((r) => {
-        const as = r.replace(':id', ':pin');
-        assert.ok(listed(on).includes(as) || listed(off).includes(as), `the route ${r} is on a list`);
+    routes.forEach((r) => {
+        const url = '/' + r.replace(':pin', 'ABCD').replace(':id', 'abc123').replace('**', 'no-such-page');
+        assert.strictEqual(look.newLookAt(url), true, url);
+        assert.strictEqual(look.newLookAt(url + '?via=test', true), true, url + ' in the portal');
     });
 });
 
-test('in the CrazyGames version only create and join wear it', () => {
-    ['/create-game', '/join-game', '/join-game/ABCD', '/he/join-game/ABCD'].forEach((u) => assert.strictEqual(look.newLookAt(u, true), true, u));
-    ['/', '/he', '/learn', '/present-game', '/no-such-page', '/game-staging/ABCD'].forEach((u) => assert.strictEqual(look.newLookAt(u, true), false, u));
+test('a browser the layer does not fit is handed today\'s outside fonts by the app, and nobody else is', () => {
+    assert.deepStrictEqual(look.TODAYS_FONTS, [
+        'https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css',
+        'https://fonts.googleapis.com/css?family=Luckiest+Guy|Suez+One',
+    ]);
+    const app = read('src', 'app', 'app.component.ts');
+    assert.match(app, /if \(!fits\) \{\s*loadTodaysFonts\(\);\s*\}/);
+    assert.strictEqual(app.match(/loadTodaysFonts\(\)/g).length, 2, 'called in that one place');
 });
 
 test('a browser that lacked the old switch keeps today\'s look', () => {

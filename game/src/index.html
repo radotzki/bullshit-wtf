@@ -190,7 +190,7 @@
   <!-- BS:LD:START -->
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Bullshit","alternateName":"בולשיט","url":"https://bullshit.wtf/","description":"A free party game for phones. Everyone writes a lie to fill in a strange true fact, then tries to find the truth among all the answers.","genre":["Party game","Trivia","Bluffing"],"gamePlatform":"Web browser","playMode":"MultiPlayer","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":12},"inLanguage":["en","he"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <!-- BS:LD:END -->
-  <meta name="theme-color" content="#db7151">
+  <meta name="theme-color" content="#24123a">
 
   <base href="/">
 
@@ -199,8 +199,7 @@
   <meta name="msapplication-tap-highlight" content="no">
   <!-- The new look's own fonts (src/assets/fonts, see styles/_tokens.scss): the headline face and the
        text face, fetched early so the home draws in them at once. scripts/build-he.js names the
-       Hebrew files between these markers in he.html. The Google Fonts link at the end of this head stays while
-       the game's own screens still use its two faces. -->
+       Hebrew files between these markers in he.html. -->
   <!-- BS:FONTS:START -->
   <link rel="preload" href="/assets/fonts/karantina-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/rubik-latin-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -211,7 +210,7 @@
     beacon reads #bs-load as "not drawn yet"). scripts/build-he.js puts the Hebrew words between the
     BS:LOAD markers in he.html.
   -->
-  <style>#bs-load{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fffaf3;color:#2b2523;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center;padding:16px}#bs-load b{color:#db7151;font:400 44px/1 "Luckiest Guy","Suez One",Impact,"Arial Black",sans-serif;letter-spacing:1px}#bs-load i{display:block;width:28px;height:28px;border:3px solid #f0c8b8;border-top-color:#db7151;border-radius:50%;-webkit-animation:bsSpin .7s linear infinite;animation:bsSpin .7s linear infinite}@-webkit-keyframes bsSpin{to{-webkit-transform:rotate(360deg)}}@keyframes bsSpin{to{transform:rotate(360deg)}}</style>
+  <style>#bs-load{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#24123a;color:#fff6e3;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center;padding:16px}#bs-load b{color:#ff5d3b;font:700 56px/1 Karantina,Impact,"Arial Black",sans-serif;letter-spacing:1px}#bs-load i{display:block;width:28px;height:28px;border:3px solid #4d2a70;border-top-color:#ffd23f;border-radius:50%;-webkit-animation:bsSpin .7s linear infinite;animation:bsSpin .7s linear infinite}@-webkit-keyframes bsSpin{to{-webkit-transform:rotate(360deg)}}@keyframes bsSpin{to{transform:rotate(360deg)}}</style>
   <style>
     /* The text under the app (BS:ABOUT). Hidden until the app has drawn, so it never flashes above the
        menu while the game loads; the app hides it on every screen but home (app.component.ts). */
@@ -229,12 +228,9 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32" />
   <link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16" />
-  <!-- The icons (Font Awesome, from another site) load without holding up the page: the browser draws
-       and starts the app without waiting for them, and the icons appear once the file is in. -->
-  <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com" crossorigin>
-  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"></noscript>
-  <link href="https://fonts.googleapis.com/css?family=Luckiest+Guy|Suez+One" rel="stylesheet">
+  <!-- No font or icon comes from another site: the new look draws its icons itself and serves its own
+       two faces (BS:FONTS above). A browser the new look does not fit is handed today's outside fonts
+       by the app (src/app/services/new-look.ts, TODAYS_FONTS). -->
 </head>
 <body>
   <app-root><!-- BS:LOAD:START --><div id="bs-load" role="status" lang="en" dir="ltr"><b>BULLSHIT</b><i></i><span>Loading the game…</span></div><!-- BS:LOAD:END --></app-root>

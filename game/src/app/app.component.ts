@@ -4,7 +4,7 @@ import { rememberArrivalSource } from './services/join-source';
 import { rememberArrival } from './services/arrival';
 import { aboutPlace } from './services/home-about';
 import { inPortal } from './portal/portal';
-import { NEW_LOOK_CLASS, newLookAt, newLookFits } from './services/new-look';
+import { NEW_LOOK_CLASS, TODAYS_FONTS, newLookAt, newLookFits } from './services/new-look';
 
 @Component({
     standalone: false,
@@ -24,8 +24,12 @@ export class AppComponent {
             document.documentElement.removeAttribute('dir');
         } catch (e) { /* no document */ }
         // The text about the game under the app (index.html, BS:ABOUT) belongs to the home screens only.
-        // The new look (services/new-look.ts) is on for the pages before a game only.
+        // The new look (services/new-look.ts) is on at every address, in a browser it fits. Any other
+        // browser keeps today's look, and is handed the outside fonts that look is drawn in.
         const fits = newLookFits(typeof CSS !== 'undefined' ? CSS : null);
+        if (!fits) {
+            loadTodaysFonts();
+        }
         router.events.subscribe(e => {
             if (e instanceof NavigationEnd) {
                 showAbout(e.urlAfterRedirects);
@@ -48,5 +52,16 @@ function showAbout(url: string) {
 function wearNewLook(on: boolean) {
     try {
         document.documentElement.classList.toggle(NEW_LOOK_CLASS, on);
+    } catch (e) { /* no document */ }
+}
+
+function loadTodaysFonts() {
+    try {
+        for (const href of TODAYS_FONTS) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            document.head.appendChild(link);
+        }
     } catch (e) { /* no document */ }
 }

@@ -234,6 +234,19 @@ export function cacheSeconds(now: number): number {
     return Math.max(60, Math.min(3600, Math.floor((nextPublicAt(now) - now) / 1000)));
 }
 
+/**
+ * Privacy and Terms, the last line of every past-puzzle page: the same two links, words and addresses
+ * as the homes' foot (legalLinks in game/src/app/pages/landing/search-links.ts). The game's
+ * test/legal-links.test.js keeps them equal, and fails if the terms page is no longer built.
+ */
+const LEGAL: { [lang in DailyLang]: { href: string, label: string }[] } = {
+    en: [{ href: '/privacy', label: 'Privacy' }, { href: '/terms', label: 'Terms' }],
+    he: [{ href: '/he/privacy', label: 'פרטיות' }, { href: '/he/terms', label: 'תנאי שימוש' }],
+};
+function legalFoot(lang: DailyLang): string {
+    return `    <p class="legal">${LEGAL[lang].map(l => `<a href="${l.href}">${esc(l.label)}</a>`).join(' ')}</p>\n`;
+}
+
 function head(lang: DailyLang, o: { title: string, description: string, path: string, twin: string, ld: any, scripts: PageScripts, noindex?: boolean, type?: string }): string {
     const w = words(lang);
     const en = lang === 'en' ? o.path : o.twin;
@@ -302,6 +315,8 @@ ${o.noindex ? '  <meta name="robots" content="noindex">' : `  <link rel="canonic
     .btn { display: block; width: 100%; padding: 13px 18px; border-radius: 8px; border: 0; text-decoration: none; text-align: center; font-family: inherit; font-weight: 700; font-size: 17px; line-height: 1.25; background: var(--brand); color: #fff; }
     .hint { margin: 8px 0 0 !important; text-align: center; font-size: 14px; color: #6b5f59; }
     nav.days { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 0; font-size: 16px; }
+    .legal { margin: 10px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; font-size: 13px; }
+    .legal a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px; color: #6b5f59; }
     nav.more { margin: 14px 0 0; text-align: center; font-size: 15px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
     ol.past { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
     ol.past a { display: block; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
@@ -425,7 +440,7 @@ ${gameCard(lang, VIA_DAY)}    <nav class="days">
       <a href="${listPath(lang)}">${esc(w.list)}</a>
       <a href="${lang === 'he' ? '/he' : ''}/daily?via=${VIA_DAY}">${esc(w.today)}</a>
     </nav>
-  </main>
+${legalFoot(lang)}  </main>
   ${pickScript(lang)}
 </body>
 </html>
@@ -457,7 +472,7 @@ ${shown.map(q => `      <li><a href="${dayPath(lang, q.day)}"><span class="when"
 `}    <nav class="more">
       <a href="${lang === 'he' ? '/he' : ''}/daily?via=${VIA_DAY}">${esc(w.today)}</a>
     </nav>
-${gameCard(lang, VIA_LIST)}  </main>
+${gameCard(lang, VIA_LIST)}${legalFoot(lang)}  </main>
 </body>
 </html>
 `;
@@ -474,7 +489,7 @@ export function missingPage(lang: DailyLang, scripts: PageScripts): string {
       <a href="${listPath(lang)}">${esc(w.list)}</a>
       <a href="${lang === 'he' ? '/he' : ''}/daily?via=${VIA_DAY}">${esc(w.today)}</a>
     </nav>
-  </main>
+${legalFoot(lang)}  </main>
 </body>
 </html>
 `;

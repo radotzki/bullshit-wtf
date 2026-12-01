@@ -79,6 +79,8 @@ function visitBeacon() {
 // of where a visit started is not one of them: it goes into <head> (ARRIVAL_NOTE), before the body.
 // The Google tag, after the beacon (see google-tag.js).
 const { GOOGLE_TAG } = require('./google-tag');
+// Privacy and Terms, the last line of the page (legal-links.js).
+const { legalLinks } = require('./legal-links');
 
 const SCRIPTS = ['daily-core.js', 'daily-round-core.js', 'daily-round-client.js', 'daily-client.js'];
 const pageScripts = () => SCRIPTS.map(file => read(__dirname, file));
@@ -146,6 +148,8 @@ function render(lang) {
     .answer { display: block; width: 100%; padding: 14px 16px; border: 2px solid var(--wine); border-radius: 10px; background: #fff; color: var(--ink); font-family: inherit; font-weight: 600; font-size: 18px; line-height: 1.3; text-align: center; cursor: pointer; text-transform: uppercase; overflow-wrap: anywhere; }
     .answer:hover, .answer:focus-visible { background: #fbeee6; outline: none; }
     .foot { margin: 16px 0 0; text-align: center; color: #6b5f59; font-size: 14px; }
+    .legal { margin: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; font-size: 13px; }
+    .legal a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px; color: #6b5f59; }
     h2 { color: var(--wine); font-size: 21px; line-height: 1.25; margin: 0 0 6px; }
     h2.head { font-family: ${s.lang === 'he' ? '"Suez One", serif' : '"Luckiest Guy", cursive'}; font-weight: normal; font-size: 30px; line-height: 1.15; margin: 6px 0 4px; text-transform: uppercase; overflow-wrap: anywhere; }
     h2.head.won { color: var(--good); }
@@ -223,6 +227,7 @@ function render(lang) {
     <div id="d-reveal" hidden></div>
     <p class="past-link"><a href="${s.path}/past">${esc(s.pastLink)}</a></p>
     <p class="foot" id="d-foot">${esc(s.foot)}</p>
+    <p class="legal">${legalLinks(s.lang)}</p>
     <noscript><p class="note">${esc(s.noscript)}</p></noscript>
   </main>
   <script>window.BSDaily = ${json(config)};</script>

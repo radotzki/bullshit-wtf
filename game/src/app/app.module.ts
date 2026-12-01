@@ -1,6 +1,7 @@
 import { RunBarComponent } from './components/run-bar/run-bar.component';
 import { GameService } from './services/game.service';
 import { inject, provideAppInitializer } from '@angular/core';
+import { LegalFootComponent } from './components/legal-foot/legal-foot.component';
 import { PortalHomeComponent } from './portal/portal-home.component';
 import { PortalService } from './portal/portal.service';
 import { SentryModule } from './sentry/sentry.module';
@@ -57,6 +58,7 @@ import { HanukkahNightComponent } from './components/hanukkah-night/hanukkah-nig
     declarations: [
         AppComponent,
         PortalHomeComponent,
+        LegalFootComponent,
         MobileLandingComponent,
         DesktopLandingComponent,
         CreateGameComponent,

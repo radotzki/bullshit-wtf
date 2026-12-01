@@ -1,0 +1,26 @@
+// Privacy and Terms under an entry screen's form: small and quiet, each still a finger high.
+:host {
+    display: block;
+}
+
+.legal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 18px;
+    margin: 0;
+    padding: 4px 15px 10px;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 4px 2px;
+        color: white;
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+        font-size: 13px;
+        text-decoration: underline;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        opacity: 0.9;
+    }
+}
