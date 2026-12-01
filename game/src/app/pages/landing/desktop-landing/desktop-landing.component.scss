@@ -432,10 +432,13 @@ app-demo-clip {
     }
 
     // Firefox does not balance a line of inline boxes, so the Hebrew line broke three and one.
-    // There, cap the row just under three parts' width, for the two-and-two of Chromium and WebKit.
+    // There, cap the row just under three parts' width, for the two-and-two of Chromium and WebKit,
+    // only up to 394 px, where the line wraps anyway: wider, it stays one line.
     @supports (-moz-appearance: none) {
-        .facts-he .facts-row {
-            max-inline-size: 14.5em;
+        @media (max-width: 394px) {
+            .facts-he .facts-row {
+                max-inline-size: 14.5em;
+            }
         }
     }
 
