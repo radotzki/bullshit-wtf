@@ -3,6 +3,38 @@
     "public": "game/dist",
     "cleanUrls": true,
     "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/חנוכה/משחק-משפחתי",
+        "destination": "/he/hanukkah",
+        "type": 301
+      },
+      {
+        "source": "/%D7%97%D7%A0%D7%95%D7%9B%D7%94/%D7%9E%D7%A9%D7%97%D7%A7-%D7%9E%D7%A9%D7%A4%D7%97%D7%AA%D7%99",
+        "destination": "/he/hanukkah",
+        "type": 301
+      },
+      {
+        "source": "/משחק-משפחתי/בטלפון",
+        "destination": "/he/family-evening",
+        "type": 301
+      },
+      {
+        "source": "/%D7%9E%D7%A9%D7%97%D7%A7-%D7%9E%D7%A9%D7%A4%D7%97%D7%AA%D7%99/%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F",
+        "destination": "/he/family-evening",
+        "type": 301
+      },
+      {
+        "source": "/משחק-חברה/בטלפון",
+        "destination": "/he/party-game-phone",
+        "type": 301
+      },
+      {
+        "source": "/%D7%9E%D7%A9%D7%97%D7%A7-%D7%97%D7%91%D7%A8%D7%94/%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F",
+        "destination": "/he/party-game-phone",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/_daily",
