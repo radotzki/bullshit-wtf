@@ -9,6 +9,10 @@
 // paths, the stand-in forwards those to the emulators, and the content policy refuses everything else.
 // Chromium resolves no host but the two stand-in names, so nothing can reach production.
 //
+// The shell itself (src/app/portal/discord.ts) stays off here: the stand-in's host carries a test app
+// id, not the build's (the owner's), and the shell needs its own app's host. This run checks the proxy
+// start-up alone; game/scripts/discord-shell-run.js plays the shell, with the test id swapped in.
+//
 // Three phones and a computer play every question to the final scoreboard: the host creates the game
 // from the Activity's home, the others type its PIN in the home's code box.
 //
@@ -118,11 +122,17 @@ async function newPlayer(browser, proxy, name, role, desktop) {
     }
     page.on('pageerror', (err) => player.problems.push(`uncaught exception: ${err.stack || err.message || err}`));
     page.on('crash', () => player.problems.push('the page crashed'));
+    // The final scoreboard asks validateGameName about the finished game's challenges (challengeOf in
+    // api.service.ts): the expected answer is GAME_OVER, a 400, and the browser logs that as a failed
+    // load. Such a line is allowed only while every 400 this player got is that call.
+    const answered400 = [];
+    context.on('response', (res) => { if (res.status() === 400) answered400.push(new URL(res.url()).pathname); });
     page.on('console', (msg) => {
         if (process.env.VERBOSE) log(`[${name} console.${msg.type()}] ${msg.text().slice(0, 300)}`);
         if (msg.type() !== 'error') return;
         const text = msg.text();
         if (ALLOWED_CONSOLE_ERRORS.some((re) => re.test(text))) return;
+        if (/status of 400 \(Bad Request\)/.test(text) && answered400.length && answered400.every((u) => /\/cf\/validateGameName$/.test(u))) return;
         player.problems.push(`console error: ${text.slice(0, 300)}`);
     });
     await page.goto(proxy.client(desktop ? 'desktop' : 'mobile', `f-${name}`));
@@ -232,7 +242,9 @@ async function main() {
         const unexpected = blocks.filter((b) => !EXPECTED_BLOCKS.some((re) => re.test(b.blocked)));
         const styled = await host.page.evaluate(() => Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
             .filter((l) => /styles-[^/]*\.css$/.test(l.href)).every((l) => l.media === 'all' || l.media === '')).catch(() => false);
-        // The app id is a placeholder in this build, so the page in Discord is the site: no Discord look yet.
+        // The stand-in serves the Activity at a test app id's host, not the build's app id's, so the shell's
+        // switch (portal.ts, runningInFrom) keeps the site: no Discord look. The shell has its own run,
+        // game/scripts/discord-shell-run.js.
         const look = await host.page.evaluate(() => ({ classes: document.documentElement.className, card: !!document.querySelector('.bs-discord-pip-card') })).catch(() => null);
         const kinds = {};
         proxy.events.forEach((e) => { const k = `${e.method === 'WEBSOCKET' ? 'ws' : 'http'} ${e.kind}`; kinds[k] = (kinds[k] || 0) + 1; });
@@ -310,7 +322,9 @@ async function main() {
             const want = p.role === 'host' ? 'create' : 'join';
             if (!p.visits.some((r) => r.k === want)) problems.push(`${p.name}: no ${want} row inside Discord (${p.visits.map((r) => r.k).join(' ')})`);
         });
-        if (!(assets[host.name] && assets[host.name].photo && assets[host.name].photo.length)) problems.push('the host never loaded the background photo inside Discord');
+        // The new look (#282) draws the home and the create page on its own table, without the arcade
+        // photo, so a player may never load it; any photo that does load must still come from the Activity
+        // (the check above).
         // Off Discord: the inline beacon alone (no file), the same fields, fonts and icons from the site.
         if (plainVisits.filter((r) => r.k === 'view').length !== 1) problems.push(`off Discord: ${plainVisits.filter((r) => r.k === 'view').length} view rows, not 1`);
         plainVisits.forEach((r) => { if (Object.keys(r).sort().join(',') !== VISIT_FIELDS) problems.push(`off Discord: a visit row with other fields: ${Object.keys(r).join(',')}`); });
@@ -319,7 +333,7 @@ async function main() {
         if (!plainAssets.iconsOn) problems.push('off Discord the icons\' stylesheet is not on');
         ['Luckiest Guy', 'Suez One', 'FontAwesome'].forEach((f) => { if (!(plainAssets.fonts || {})[f]) problems.push(`off Discord the font ${f} did not load`); });
         plainOut.filter((h) => /fonts\.googleapis|fonts\.gstatic|maxcdn/.test(h)).forEach((h) => problems.push(`off Discord a request went to ${h}`));
-        if (!look || /bs-discord/.test(look.classes) || look.card) problems.push(`the shell's Discord look is on with the app id's placeholder: ${JSON.stringify(look)}`);
+        if (!look || /bs-discord/.test(look.classes) || look.card) problems.push(`the shell's Discord look is on at another app's host: ${JSON.stringify(look)}`);
         unexpected.forEach((b) => problems.push(`${b.player}: the content policy refused ${b.blocked} (${b.directive}, ${b.source}:${b.line})`));
         players.forEach((p) => {
             Array.from(new Set(p.escaped)).forEach((u) => {
