@@ -257,11 +257,19 @@ export interface LobbyText {
     rtl: boolean;
     /** Invite-first lobby: the invite is inline, START waits behind the link that starts the taste. */
     alone: boolean;
-    /** The words of the small link that starts the taste ("Try 5 quick questions alone"). */
-    startAlone: string;
+    /**
+     * The words of the small link that starts the taste ("Try 5 quick questions alone"), or null where
+     * there is none: inside Discord, where a call has one game and a solo run would use it up.
+     */
+    startAlone: string | null;
 }
 
-export function lobbyText(view: LobbyHostView, playerCount: number, locale: string, friendName: string = null): LobbyText {
+/**
+ * `noSolo`: no link that starts the taste (inside Discord: the call's one game is for the call, and
+ * the server turns the solo run off there too). The lone host's lobby is otherwise the same.
+ */
+export function lobbyText(view: LobbyHostView, playerCount: number, locale: string, friendName: string = null,
+    noSolo = false): LobbyText {
     const he = locale === 'he';
     const t = he ? strings.he : strings.en;
     let message: string;
@@ -295,7 +303,8 @@ export function lobbyText(view: LobbyHostView, playerCount: number, locale: stri
         message = t.hostToJoin();
     }
 
-    return { message, sub, count: showCount ? t.count(playerCount) : null, rtl: he, alone: !!view.alone, startAlone: t.startAlone() };
+    return { message, sub, count: showCount ? t.count(playerCount) : null, rtl: he, alone: !!view.alone,
+        startAlone: noSolo ? null : t.startAlone() };
 }
 
 /**

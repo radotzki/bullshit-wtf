@@ -263,6 +263,14 @@ async function partB(browser, base, problems, summary) {
         await act(player, {}).catch(() => { });
         return routeOf(frame)[0] === 'game-staging' && visible(frame.locator('.invite-call'));
     });
+    // Hal is alone in the call's lobby: the invite-first lobby, with no "Try 5 quick questions alone" (the
+    // call's one game is for the call; lobby-host.ts, lobbyText's noSolo).
+    summary.lone = {
+        aloneLobby: await visible(frame.locator('.lobby-message.alone')),
+        startAlone: await visible(frame.locator('.start-alone-link')),
+    };
+    if (!summary.lone.aloneLobby) problems.push('Hal, alone in the call, does not get the lone host\'s lobby');
+    if (summary.lone.startAlone) problems.push('the lobby offers "Try 5 quick questions alone" in Discord');
     const handshake = await hal.page.evaluate(() => window.__handshake);
     await frame.locator('.invite-call').click();
     await sleep(500);

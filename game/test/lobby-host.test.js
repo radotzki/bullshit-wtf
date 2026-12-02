@@ -135,6 +135,32 @@ test('a lone host in a Hebrew game reads it in Hebrew, right to left', () => {
     assert.strictEqual(t.rtl, true);
 });
 
+test('inside Discord the lone host gets no link that starts the taste: the call has one game', () => {
+    const v = view({ myUid: 'uid-alice', players: [alice] });
+    for (const locale of ['en', 'he']) {
+        const off = lobbyText(v, 1, locale);
+        const inDiscord = lobbyText(v, 1, locale, null, true);
+        assert.strictEqual(inDiscord.startAlone, null, locale);
+        assert.ok(off.startAlone, locale);
+        // The rest of the lone host's lobby is the same.
+        assert.deepStrictEqual(Object.assign({}, inDiscord, { startAlone: off.startAlone }), off, locale);
+    }
+    // Off Discord (the default), exactly as before.
+    assert.strictEqual(lobbyText(v, 1, 'en', null, false).startAlone, 'Try 5 quick questions alone');
+    assert.strictEqual(lobbyText(v, 1, 'he').startAlone, 'לנסות לבד 5 שאלות מהירות');
+});
+
+test('the lobby page asks lobbyText for no solo link inside Discord, and shows none when there is none', () => {
+    const dir = path.join(__dirname, '..', 'src', 'app', 'pages', 'game-staging');
+    const ts = fs.readFileSync(path.join(dir, 'game-staging.component.ts'), 'utf8');
+    const html = fs.readFileSync(path.join(dir, 'game-staging.component.html'), 'utf8');
+    assert.match(ts, /import \{ inDiscordActivity \} from '\.\/\.\.\/\.\.\/portal\/portal';/);
+    assert.match(ts, /this\.lobby = lobbyText\(view, [^;]*, friend, inDiscordActivity\(\)\);/);
+    const link = /<div \*ngIf="([^"]*)" class="start-alone"/.exec(html);
+    assert.ok(link, 'the start-alone block');
+    assert.strictEqual(link[1], 'lobby?.alone && lobby.startAlone');
+});
+
 test('only the known host on a phone gets it: not big screens, unknown hosts or full lobbies', () => {
     assert.strictEqual(view({ myUid: 'uid-alice', players: [alice, ben] }).alone, false);
     assert.strictEqual(view({ hasPresenter: true, isPresenter: true, players: [alice] }).alone, false);

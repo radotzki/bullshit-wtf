@@ -52,7 +52,7 @@
 
         <p *ngIf="bestLine" class="best-with" [attr.dir]="lobby?.rtl ? 'rtl' : null"> {{bestLine}} </p>
 
-        <div *ngIf="lobby?.alone" class="start-alone" [attr.dir]="lobby.rtl ? 'rtl' : null">
+        <div *ngIf="lobby?.alone && lobby.startAlone" class="start-alone" [attr.dir]="lobby.rtl ? 'rtl' : null">
             <a class="start-alone-link" [class.is-disabled]="loading" (click)="startAlone()"> {{lobby.startAlone}} </a>
         </div>
 

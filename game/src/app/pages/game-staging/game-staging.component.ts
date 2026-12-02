@@ -9,6 +9,7 @@ import { GameService } from './../../services/game.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { swapToast } from './../../name-flag';
+import { inDiscordActivity } from './../../portal/portal';
 import { packIcon } from './../../game-model';
 import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_MS, packBanner, firstFriend,
     hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle } from './lobby-host';
@@ -370,7 +371,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         }
         const friend = firstFriend(view, this.players || [], this.myUid, this.wasAlone, this.myPid);
         this.showStartButton = view.canStart;
-        this.lobby = lobbyText(view, (this.players || []).length, this.locale, friend);
+        // Inside Discord, no solo run: the call has one game (lobbyText's noSolo).
+        this.lobby = lobbyText(view, (this.players || []).length, this.locale, friend, inDiscordActivity());
         this.hostScreenHere = !!view.hostScreen;
         // The host's phone is not in yet: keep the line with the code up, also with guests in.
         if (this.hostScreenHere && hostStillToJoin(stored(() => sessionStorage, PRESSED_WITH_KEY + this.pinKey()), this.players || [])) {
