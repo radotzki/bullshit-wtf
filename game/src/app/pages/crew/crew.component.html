@@ -15,6 +15,10 @@
             </div>
 
             <div *ngIf="crew" class="box crew-box" [attr.dir]="t.dir" [class.is-rtl]="t.dir === 'rtl'">
+                <!-- Opened from the lone host's lobby (PLAN IT FOR LATER, "See who's in"): the lobby is still theirs. -->
+                <div class="back-lobby" *ngIf="backLobby">
+                    <button class="button is-fullwidth back-to-lobby" type="button" (click)="backToLobby()">{{ sb.button }}</button>
+                </div>
                 <!-- WHO'S IN? The crew's stored night: the date and who is in, then on the night the lobby button. -->
                 <p class="what-is-it" *ngIf="newcomer && nightState !== 'none'">{{ t.whatIsIt }}</p>
 

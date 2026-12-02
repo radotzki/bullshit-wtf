@@ -172,6 +172,17 @@
     }
 }
 
+// This browser already sits in this open lobby: one way back to it, above the nickname box.
+.join-game .seat-back {
+    margin-bottom: 1.25rem;
+    text-align: center;
+
+    .seat-back-line {
+        margin-bottom: 0.75rem;
+        font-size: 1rem;
+    }
+}
+
 // The Hebrew pages: Hebrew letters read better unspaced.
 .join-game.is-rtl {
     .button, .input, .sub-title {

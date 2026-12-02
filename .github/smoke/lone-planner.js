@@ -13,6 +13,14 @@
 //    guests get the line at once and no START; once the host has been away 90 s (the clock moved back
 //    on the server, as the unit tests do) the guests get the big START panel, a guest presses it, the
 //    game leaves the lobby and says it was started by 'host-away'.
+// 3. The lone host's loose ends (services/seat-back.ts, start.ts lobbySeatsChanged):
+//    - "See who's in" opens the table page with the host still in the lobby (still following it, the
+//      lobby still waiting), and the table page's BACK TO YOUR LOBBY takes the host back to it;
+//    - back-to-lobby-<locale>: a host (and a guest) who presses Back in the lobby lands on the game's join
+//      page, which offers BACK TO YOUR LOBBY with the seat's name; a friend on another phone with the link
+//      gets the plain page; the button goes back to the same seat; nothing moves by itself;
+//    - guest-leaves-<locale>: a lobby of 3 whose guest closes the page loses its fullSince 20 s later, and
+//      a friend who fills it starts a new clock.
 //
 // The browser's time zone sets the hour: Asia/Jerusalem for the morning run (the hour the run is made
 // in, so it may also be an evening), Pacific/Kiritimati (UTC+14) for the other side of the day.
@@ -20,7 +28,8 @@
 // Nothing reaches production: see emulator-game.js, whose emulators and phones this run uses.
 // From the repository root, with game/ and functions/ built and the root's npm ci done:
 //   node .github/smoke/lone-planner.js [path to dist]
-// ONLY=plan-en-phone,plan-he-computer,...,plan-en-test-phone,guest-start-en,guest-start-he runs only those.
+// ONLY=plan-en-phone,plan-he-computer,...,plan-en-test-phone,guest-start-en,guest-start-he,back-to-lobby-en,
+// guest-leaves-en,... runs only those.
 // SHOTS=<dir> saves screenshots. Prints a JSON summary; exits non-zero when a check fails.
 
 'use strict';
@@ -47,6 +56,10 @@ function loadTs(file) {
 }
 const plan = loadTs(path.join(ROOT, 'game', 'src', 'app', 'pages', 'game-staging', 'plan-later.ts'));
 const lobbyHost = loadTs(path.join(ROOT, 'game', 'src', 'app', 'pages', 'game-staging', 'lobby-host.ts'));
+const seatBackWords = (locale) => ({
+    en: { button: 'BACK TO YOUR LOBBY', line: (n) => `You're already in this game as ${n}.` },
+    he: { button: 'חזרה ללובי שלך', line: (n) => `כבר יש לך מקום במשחק הזה, בתור ${n}.` },
+})[locale];
 
 const NAMES = { en: ['Noa', 'Ben', 'Cleo'], he: ['נועה', 'יוסי', 'מיכל'] };
 const COMPUTER = { width: 1280, height: 720 };
@@ -207,11 +220,24 @@ async function planLobby(browser, base, { locale, device, zone, testGame }, prob
         // The lobby itself is as it was: still waiting, the invite there, START behind the link.
         check((await db('GET', `games/${pin}/state/id`)) === 0, 'the lobby left GameStaging');
         check(await visible(page.locator('app-invite')), 'the plain invite is gone');
-        // "See who's in" goes to the table's page.
+        // "See who's in" goes to the table's page, and the host stays in the lobby.
         await card.locator('.see-table').click();
         check(await until(async () => new URL(page.url()).pathname === `${he ? '/he' : ''}/c/${id}`), `"See who's in" went to ${page.url()}`);
         await sleep(1500);
         await shot(page, `${locale}-${device}-${String(hour).padStart(2, '0')}h-4-table${testGame ? '-test' : ''}`);
+        check((await db('GET', `games/${pin}/state/id`)) === 0, 'the lobby left GameStaging after "See who\'s in"');
+        const hostPid = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('BS_PLAYER')).pid; } catch (e) { return null; } });
+        const seats = (await db('GET', `games/${pin}/players`)) || {};
+        check(!!hostPid && !!seats[hostPid] && seats[hostPid].host === true, 'the host lost their seat');
+        check((await db('GET', `games/${pin}/seen/${hostPid}`)) === true, 'the host\'s phone stopped following the lobby');
+        const back = page.locator('.crew-page .back-to-lobby');
+        check(await until(() => visible(back)), 'the table page offers no BACK TO YOUR LOBBY');
+        check((await back.innerText()).trim() === seatBackWords(locale).button, `the button says "${await back.innerText().catch(() => '')}"`);
+        await back.click();
+        check(await until(async () => new URL(page.url()).pathname.toUpperCase() === `/GAME-STAGING/${pin}`), `BACK TO YOUR LOBBY went to ${page.url()}`);
+        check(await until(() => visible(page.locator('.plan-card .plan-set'))), 'back in the lobby: the night is no longer set');
+        check(Object.keys((await db('GET', `games/${pin}/players`)) || {}).length === 1, 'back in the lobby: a second seat');
+        await shot(page, `${locale}-${device}-${String(hour).padStart(2, '0')}h-5-back${testGame ? '-test' : ''}`);
         await sleep(1500);
         const rows = shares().filter((r) => r.content_type === 'lobby-plan' && (r.crew_id === pin || r.crew_id === id));
         result.rows = rows.map((r) => r.method);
@@ -278,6 +304,125 @@ async function guestStart(browser, base, { locale }, problems) {
     return result;
 }
 
+/** A host, and a guest, who press Back in the lobby: their own join page offers the way back. */
+async function backToLobby(browser, base, { locale }, problems) {
+    const he = locale === 'he';
+    const tag = `back-to-lobby-${locale}`;
+    const check = (ok, text) => { if (!ok) problems.push(`${tag}: ${text}`); return ok; };
+    const names = NAMES[locale];
+    const words = seatBackWords(locale);
+    const host = await newPhone(browser, base, names[0], 'host');
+    const guest = await newPhone(browser, base, names[1], 'player');
+    const friend = await newPhone(browser, base, names[2], 'player');
+    const result = { tag };
+    try {
+        for (const p of [host, guest, friend]) await p.page.setViewportSize(PHONE);
+        const pin = await createAndJoin(host, base, he, false);
+        result.pin = pin;
+        const seatsBefore = Object.keys((await db('GET', `games/${pin}/players`)) || {});
+        // Back from the lobby: the game's own join page (the iPhone Chrome host of 1 Dec).
+        await host.page.goBack();
+        check(await until(async () => /\/join-game\//.test(new URL(host.page.url()).pathname)), `Back went to ${host.page.url()}`);
+        const box = host.page.locator('.seat-back');
+        if (!check(await until(() => visible(box)), 'the host\'s join page offers no way back')) {
+            await shot(host.page, `back-to-lobby-${locale}-0-no-button`);
+            result.url = host.page.url();
+            result.player = await host.page.evaluate(() => localStorage.getItem('BS_PLAYER'));
+            result.seats = await db('GET', `games/${pin}/players`);
+        }
+        // The page speaks the language it was opened in (the create page's): the Hebrew one at /he.
+        if (he) {
+            await host.page.goto(`${base}/he/join-game/${pin}`);
+            check(await until(() => visible(box)), 'the Hebrew join page offers no way back');
+        }
+        const line = (await box.locator('.seat-back-line').innerText().catch(() => '')).trim();
+        check(line === words.line(names[0]), `the line is "${line}"`);
+        check((await box.locator('button').innerText()).trim() === words.button, 'the button\'s words');
+        check((await host.page.locator('.back-to-lobby').count()) === 1, 'more than one button');
+        check(await noSideScroll(host.page), 'the page scrolls sideways');
+        await shot(host.page, `back-to-lobby-${locale}-1-join-page`);
+        // Nothing moves by itself: still the join page a moment later.
+        await sleep(2500);
+        check(/\/join-game\//.test(new URL(host.page.url()).pathname), 'the join page moved on by itself');
+        // A friend with the link on another phone: the plain join page.
+        await friend.page.goto(`${base}${he ? '/he' : ''}/join-game/${pin}?via=link`);
+        await friend.page.locator('input[name="nickname"]').waitFor({ timeout: 30000 });
+        await sleep(2500);
+        check(!(await visible(friend.page.locator('.seat-back'))), 'a friend on another phone sees the way back');
+        await shot(friend.page, `back-to-lobby-${locale}-2-friend`);
+        // The button: back to the lobby, the same seat, still the host.
+        await box.locator('button').click();
+        check(await until(async () => new URL(host.page.url()).pathname.toUpperCase() === `/GAME-STAGING/${pin}`), `the button went to ${host.page.url()}`);
+        check(await until(() => visible(host.page.locator('.plan-card'))), 'back in the lobby: the host is not alone-host any more');
+        const seatsAfter = Object.keys((await db('GET', `games/${pin}/players`)) || {});
+        check(seatsAfter.join() === seatsBefore.join(), `the seats changed: ${seatsBefore} to ${seatsAfter}`);
+        await shot(host.page, `back-to-lobby-${locale}-3-lobby`);
+        // A guest who presses Back gets it too.
+        await join(guest, base, pin, he);
+        await guest.page.goBack();
+        check(await until(() => visible(guest.page.locator('.seat-back'))), 'the guest\'s join page offers no way back');
+        await guest.page.locator('.seat-back button').click();
+        check(await until(async () => new URL(guest.page.url()).pathname.toUpperCase() === `/GAME-STAGING/${pin}`), 'the guest did not get back');
+        // The friend joins: the plain page works as before.
+        await friend.page.locator('input[name="nickname"]').fill(friend.name);
+        await friend.page.locator('form button[type="submit"]').first().click();
+        check(await until(async () => /\/game-staging\//.test(friend.page.url())), 'the friend could not join');
+        check(Object.keys((await db('GET', `games/${pin}/players`)) || {}).length === 3, 'three seats in all');
+    } catch (e) {
+        problems.push(`${tag}: ${e.stack || e.message || e}`);
+    }
+    for (const p of [host, guest, friend]) {
+        p.problems.forEach((x) => problems.push(`${tag} ${p.name}: ${x}`));
+        await p.context.close().catch(() => { });
+    }
+    return result;
+}
+
+/** A lobby of 3 whose guest closes the page: 20 s on, no full-since clock; a refill starts a new one. */
+async function guestLeaves(browser, base, { locale }, problems) {
+    const he = locale === 'he';
+    const tag = `guest-leaves-${locale}`;
+    const check = (ok, text) => { if (!ok) problems.push(`${tag}: ${text}`); return ok; };
+    const names = NAMES[locale];
+    const host = await newPhone(browser, base, names[0], 'host');
+    const guests = [await newPhone(browser, base, names[1], 'player'), await newPhone(browser, base, names[2], 'player')];
+    const result = { tag };
+    let refill;
+    try {
+        const pin = await createAndJoin(host, base, he, false);
+        result.pin = pin;
+        await join(guests[0], base, pin, he);
+        await join(guests[1], base, pin, he);
+        check(await until(async () => typeof (await db('GET', `games/${pin}/fullSince`)) === 'number', 8000), 'no fullSince at 3 players');
+        const old = Date.now() - 10 * 60 * 1000;
+        await db('PATCH', `games/${pin}`, { fullSince: old });
+        const leaverPid = await guests[1].page.evaluate(() => JSON.parse(localStorage.getItem('BS_PLAYER')).pid);
+        await guests[1].context.close();
+        // The database marks the page gone by itself (onDisconnect). The emulator runs no function for a
+        // write made that way (seen in this run: the mark changes, onSeatGone never starts), so the run
+        // writes the same moment again, a millisecond earlier, as production's trigger would see it.
+        check(await until(async () => typeof (await db('GET', `games/${pin}/seen/${leaverPid}`)) === 'number', 15000), 'the closed page was never marked gone');
+        const mark = await db('GET', `games/${pin}/seen/${leaverPid}`);
+        await db('PUT', `games/${pin}/seen/${leaverPid}`, mark - 1);
+        check(typeof (await db('GET', `games/${pin}/fullSince`)) === 'number', 'the clock went before the guest had been gone 20 s');
+        const cleared = await until(async () => (await db('GET', `games/${pin}/fullSince`)) === null, 60000);
+        check(cleared, 'the guest left 60 s ago and the lobby still has its old clock');
+        result.seen = await db('GET', `games/${pin}/seen`);
+        result.clearedAfterLeave = cleared;
+        refill = await newPhone(browser, base, 'Zed', 'player');
+        const before = Date.now() - 2000;
+        await join(refill, base, pin, he);
+        check(await until(async () => ((await db('GET', `games/${pin}/fullSince`)) || 0) >= before, 8000), 'the refill did not start a new clock');
+    } catch (e) {
+        problems.push(`${tag}: ${e.stack || e.message || e}`);
+    }
+    for (const p of [host, guests[0]].concat(refill ? [refill] : [])) {
+        p.problems.forEach((x) => problems.push(`${tag} ${p.name}: ${x}`));
+        await p.context.close().catch(() => { });
+    }
+    return result;
+}
+
 async function main() {
     if (!fileIn(DIST, '/index.html')) throw new Error(`No built game at ${DIST}`);
     if (!fs.existsSync(path.join(ROOT, 'functions', 'dist', 'index.js'))) throw new Error('Build functions/ first: npm run build there');
@@ -307,6 +452,12 @@ async function main() {
         }
         for (const locale of ['en', 'he'].filter((l) => !only || only.includes(`guest-start-${l}`))) {
             results.push(await guestStart(browser, base, { locale }, problems));
+        }
+        for (const locale of ['en', 'he'].filter((l) => !only || only.includes(`back-to-lobby-${l}`))) {
+            results.push(await backToLobby(browser, base, { locale }, problems));
+        }
+        for (const locale of ['en', 'he'].filter((l) => !only || only.includes(`guest-leaves-${l}`))) {
+            results.push(await guestLeaves(browser, base, { locale }, problems));
         }
     } catch (e) {
         problems.push(e.stack || e.message || String(e));

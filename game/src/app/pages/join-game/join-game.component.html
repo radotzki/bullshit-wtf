@@ -128,6 +128,12 @@
                     <p class="pack-game-title">{{ packGame }}</p>
                     <p class="pack-game-how">{{ t.packHow }}</p>
                 </div>
+                <!-- This browser already sits in this open lobby (it pressed Back): one plain way back to it. -->
+                <div class="seat-back" *ngIf="nicknameState && seatBackName && !seatTaken">
+                    <p class="seat-back-line"><span dir="auto">{{ sb.line(seatBackName) }}</span></p>
+                    <button class="button is-primary is-medium is-fullwidth back-to-lobby" type="button"
+                        (click)="backToLobby()">{{ sb.button }}</button>
+                </div>
                 <div class="notification is-warning seat-taken" *ngIf="seatTaken && nicknameState">
                     <p><strong>{{ t.seatTakenTitle }}</strong></p>
                     <p>{{ t.seatTakenText }}</p>

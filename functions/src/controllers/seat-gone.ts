@@ -4,6 +4,7 @@ import { advance } from './tick';
 import { everyoneSent, leftOutGuardWait, revealEndWait, GONE_MS } from './seats';
 import { playerPicks } from './scoring';
 import { writingSent } from './about';
+import { lobbySeatsChanged } from './start';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -24,7 +25,15 @@ export const SEAT_GONE_MAX_WAIT_MS = 60 * 1000;
  * here) does nothing.
  */
 export async function onSeatGone(pin: string, pid: string, mark: any, now = Date.now()) {
-    if (typeof mark !== 'number' || !pin || !pid) {
+    if (!pin || !pid) {
+        return;
+    }
+    if (mark === true) {
+        // A page that is back. In the lobby it may make a lobby of 3 full again (lobbySeatsChanged).
+        await lobbyChanged(pin);
+        return;
+    }
+    if (typeof mark !== 'number') {
         return;
     }
     const wait = mark + GONE_MS + margin - now;
@@ -32,7 +41,14 @@ export async function onSeatGone(pin: string, pid: string, mark: any, now = Date
     if (wait > 0 && wait <= GONE_MS + margin) {
         await sleep(wait);
     }
+    // In the lobby, a guest gone for good may leave it under 3: its full-since clock is cleared.
+    await lobbyChanged(pin);
     return endIfEveryoneIn(pin.toUpperCase());
+}
+
+/** lobbySeatsChanged, whose failure must never stop the phase check that follows. */
+function lobbyChanged(pin: string): Promise<void> {
+    return lobbySeatsChanged(pin).catch(e => console.error(`[PIN: ${pin}] lobby seats not counted`, e && e.message));
 }
 
 /**
