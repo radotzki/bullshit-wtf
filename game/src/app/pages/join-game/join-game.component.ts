@@ -17,6 +17,8 @@ import {
     readRecap, recapAsk, seenMethod, shownHalf, whenWas,
 } from './night-after';
 import { HanukkahNightStrings, nightStrings, nightTag, tagNight } from '../../components/hanukkah-night/hanukkah-night';
+import { GameState } from '../../game-model';
+import { SeatBackWords, seatBack, seatBackWords } from '../../services/seat-back';
 
 @Component({
     standalone: false,
@@ -71,6 +73,12 @@ export class JoinGameComponent implements OnInit, OnDestroy {
     private tableWatched: string;
     // The game's holiday pack, for the line under the nickname heading ('' for none).
     pack = '';
+    /**
+     * This browser already sits in this open lobby (a host or a guest who pressed Back out of it): the
+     * seat's name, for one "Back to your lobby" button (services/seat-back.ts); else null. The page
+     * never moves by itself: that would trap the Back button.
+     */
+    seatBackName: string = null;
 
     constructor(
         private activatedRoute: ActivatedRoute,
@@ -99,7 +107,50 @@ export class JoinGameComponent implements OnInit, OnDestroy {
             this.loadCrew();
             this.loadPack();
             this.checkLinkedGame();
+            this.checkSeat();
         }
+    }
+
+    get sb(): SeatBackWords {
+        return seatBackWords(this.t.lang);
+    }
+
+    /** Does this browser already sit in this game's open lobby? (seatBack) Never throws: the plain page stays. */
+    private async checkSeat() {
+        const pin = this.pin;
+        this.seatBackName = null;
+        const me = this.sessionService.user;
+        if (!pin || !me || !me.pid || this.seatTaken || this.sessionService.presenter) {
+            return;
+        }
+        try {
+            const [{ state }, players, myUid] = await Promise.all([
+                this.apiService.getGameStateInfo(pin),
+                this.apiService.getPlayers(pin),
+                this.apiService.currentUid(),
+            ]);
+            if (this.pin !== pin) {
+                return;
+            }
+            this.seatBackName = seatBack({
+                inLobby: !!state && state.id === GameState.GameStaging,
+                players: players as any,
+                pid: me.pid,
+                myUid,
+                taken: this.seatTaken,
+            });
+        } catch (e) {
+            // The button is a help; the nickname box still gives the seat back.
+        }
+    }
+
+    /** BACK TO YOUR LOBBY: the lobby of the seat this browser already holds, in place of this page. */
+    backToLobby() {
+        const pin = this.pin;
+        if (!pin || !this.seatBackName) {
+            return;
+        }
+        this.router.navigate(['game-staging', pin], { replaceUrl: true });
     }
 
     ngOnDestroy() {
@@ -368,6 +419,7 @@ export class JoinGameComponent implements OnInit, OnDestroy {
     /** Back to an empty PIN box. */
     tryAnotherPin() {
         this.stopTableWatch();
+        this.seatBackName = null;
         this.pack = '';
         this.seatTaken = false;
         this.gameOver = null;
@@ -405,6 +457,7 @@ export class JoinGameComponent implements OnInit, OnDestroy {
         this.router.navigate([this.joinPath(), rematch], { replaceUrl: true, queryParams: this.keepLang() });
         this.loadCrew();
         this.loadPack();
+        this.checkSeat();
     }
 
     async loadCrew() {

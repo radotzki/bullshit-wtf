@@ -311,13 +311,20 @@ export class InviteGroupComponent implements OnInit {
 
     /** "See who's in": the table's page, where the friends' names arrive. */
     seeTable() {
+        const path = (this.rtl ? ['he'] : []).concat(['c', this.table.id]);
         if (this.plan) {
             this.count('see-table');
+            // The lone host's lobby stays as it is: the phone keeps its seat and keeps following the game
+            // (a friend who joins and starts it brings the host along), and the table's page offers
+            // BACK TO YOUR LOBBY (?lobby=<PIN>, services/seat-back.ts), as does the browser's Back button.
+            this.sheet.emit(false);
+            this.router.navigate(path, { queryParams: { lobby: this.pinKey() } });
+            return;
         }
         // The finished game must not move this phone any more (a rematch there starting, say).
         this.gameService.unregister();
         this.sheet.emit(false);
-        this.router.navigate((this.rtl ? ['he'] : []).concat(['c', this.table.id]));
+        this.router.navigate(path);
     }
 
     /** "or start a game right now": today's START MY OWN GAME, as a text link. */

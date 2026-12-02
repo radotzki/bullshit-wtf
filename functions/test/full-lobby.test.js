@@ -84,6 +84,9 @@ Module._load = function (request) {
 const dist = path.join(__dirname, '..', 'dist', 'controllers');
 const { startVerdict, HOST_AWAY_MS, HOST_AWAY_MIN_PLAYERS, HOST_GONE_MS, GUEST_START_MIN_PLAYERS, GUEST_START_SMALL_MS, hostAwayWaitMs }
     = require(path.join(dist, 'start'));
+const { seatsHere } = require(path.join(dist, 'start'));
+const { onSeatGone } = require(path.join(dist, 'seat-gone'));
+const { GONE_MS } = require(path.join(dist, 'seats'));
 const { advance, nobodyPlayed } = require(path.join(dist, 'tick'));
 const { answer } = require(path.join(dist, 'answer'));
 const { onStateChange } = require(path.join(dist, 'analytics'));
@@ -380,6 +383,101 @@ test('a lobby that drops below 3 carries no old clock: it fills again with a new
     game(big.pin).fullSince = 123;
     await call('hostToBigScreen', { pin: big.pin, hostKey: KEY });
     assert.strictEqual(game(big.pin).fullSince, 123);
+});
+
+// ---- a guest who leaves the lobby (their page gone, see seats.ts) ----
+
+/** The guest's page went away `ago` ms back, as the database marks it (seen/<pid> = the time). */
+function leave(pin, pid, ago = GONE_MS + 1000) {
+    const g = game(pin);
+    g.seen = g.seen || {};
+    g.seen[pid] = Date.now() - ago;
+    return g.seen[pid];
+}
+
+test('seatsHere: every seat but a guest gone 20 s; the host always counts', () => {
+    const now = 9000000;
+    const players = {
+        h: { nickname: 'aviv', uid: 0, score: 0, host: true },
+        a: { nickname: 'a', uid: 0, score: 0 }, b: { nickname: 'b', uid: 0, score: 0 },
+        c: { nickname: 'c', uid: 0, score: 0 }, d: { nickname: 'd', uid: 0, score: 0 },
+    };
+    assert.strictEqual(seatsHere({ players }, now), 5, 'no marks at all: everyone is here');
+    assert.strictEqual(seatsHere({ players, seen: { a: true, b: now - 1000, c: now - GONE_MS + 1 } }, now), 5,
+        'here, or away only a moment');
+    assert.strictEqual(seatsHere({ players, seen: { a: now - GONE_MS, d: now - GONE_MS * 50 } }, now), 3, 'two guests gone');
+    assert.strictEqual(seatsHere({ players, seen: { h: now - GONE_MS * 50 } }, now), 5, 'the host in WhatsApp still counts');
+    assert.strictEqual(seatsHere({ players: { h: players.h, a: null } }, now), 1, 'an empty row is no seat');
+    assert.strictEqual(seatsHere({}, now), 0);
+});
+
+test('a guest leaves a lobby of 3: its clock is cleared, START is the host\'s, a refill waits 90 s again', async () => {
+    const { pin, pids } = await lobby(2);
+    assert.strictEqual(typeof game(pin).fullSince, 'number', 'three players: full');
+    // The host went to WhatsApp long ago, and the lobby has been full long enough: a guest could start.
+    await call('hostHere', { pin, hostKey: KEY, away: true });
+    game(pin).hostAwaySince = Date.now() - GUEST_START_SMALL_MS * 10;
+    game(pin).fullSince = Date.now() - GUEST_START_SMALL_MS * 10;
+    // One guest closes the page: the database marks it, and the trigger looks once it has been gone 20 s.
+    await onSeatGone(pin, pids[1], leave(pin, pids[1]));
+    assert.strictEqual('fullSince' in game(pin), false, 'two left: not full any more');
+    assert.strictEqual((await call('startGame', { pin })).code, 403, 'the guest still here cannot start alone with the host');
+    // The host's page reports in again from WhatsApp: still two here, still no clock.
+    await call('hostHere', { pin, hostKey: KEY, away: true });
+    assert.strictEqual('fullSince' in game(pin), false, 'a seat of a guest who left is no third player');
+    assert.strictEqual((await call('startGame', { pin })).code, 403);
+    // A new friend fills it: the wait starts again, from now.
+    const before = Date.now();
+    await call('join', { pin, nickname: 'newfriend', uid: 0 });
+    assert.ok(game(pin).fullSince >= before, 'full again from the refill');
+    assert.strictEqual((await call('startGame', { pin })).code, 403, 'the refill finds no START at once');
+    game(pin).fullSince = Date.now() - GUEST_START_SMALL_MS + 2000;
+    assert.strictEqual((await call('startGame', { pin })).code, 403, 'at 88 s');
+    game(pin).fullSince = Date.now() - GUEST_START_SMALL_MS - 500;
+    assert.strictEqual((await call('startGame', { pin })).code, 200, 'at 90 s from the refill');
+    assert.strictEqual(game(pin).startBy, 'host-away');
+});
+
+test('a guest who comes back makes the lobby full again from that moment', async () => {
+    const { pin, pids } = await lobby(2);
+    await onSeatGone(pin, pids[0], leave(pin, pids[0]));
+    assert.strictEqual('fullSince' in game(pin), false);
+    const before = Date.now();
+    game(pin).seen[pids[0]] = true;
+    await onSeatGone(pin, pids[0], true);
+    assert.ok(game(pin).fullSince >= before, 'back: full from now');
+    // Back again while already full: the first moment stays.
+    game(pin).fullSince = 777;
+    await onSeatGone(pin, pids[0], true);
+    assert.strictEqual(game(pin).fullSince, 777);
+});
+
+test('the lobby clock stays while 3 are still here, and when only the host\'s page is gone', async () => {
+    const four = await lobby(3);
+    game(four.pin).fullSince = 4444;
+    await onSeatGone(four.pin, four.pids[2], leave(four.pin, four.pids[2]));
+    assert.strictEqual(game(four.pin).fullSince, 4444, 'a lobby of 4 that loses one is still 3');
+    const three = await lobby(2);
+    game(three.pin).fullSince = 3333;
+    const hostPid = Object.keys(game(three.pin).players).find(k => game(three.pin).players[k].host);
+    await onSeatGone(three.pin, hostPid, leave(three.pin, hostPid));
+    assert.strictEqual(game(three.pin).fullSince, 3333, 'the host away is what the clock is for');
+    // A page away only a moment, looked at now (a mark written again by an old page): not gone yet.
+    await onSeatGone(three.pin, three.pids[0], leave(three.pin, three.pids[0], 1000), Date.now() + GONE_MS * 100);
+    assert.strictEqual(game(three.pin).fullSince, 3333);
+});
+
+test('a guest who leaves a game under way leaves its fullSince alone; older games without serverStart too', async () => {
+    const { pin, pids } = await lobby(2);
+    game(pin).fullSince = 2222;
+    game(pin).state = { id: S.ShowQuestion, timestamp: Date.now() };
+    await onSeatGone(pin, pids[0], leave(pin, pids[0]));
+    assert.strictEqual(game(pin).fullSince, 2222);
+    const old = await lobby(2);
+    game(old.pin).fullSince = 1111;
+    delete game(old.pin).serverStart;
+    await onSeatGone(old.pin, old.pids[0], leave(old.pin, old.pids[0]));
+    assert.strictEqual(game(old.pin).fullSince, 1111);
 });
 
 test('a Replay of 5 or more is full from its first second, a smaller one is not', () => {

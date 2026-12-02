@@ -2,6 +2,7 @@ import { GameScheme, GameState } from '../game-model';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
 import { advance } from './tick';
+import { GONE_MS } from './seats';
 
 /**
  * How long other phones wait for a marked host who never joins the lobby before anyone may start.
@@ -231,15 +232,39 @@ export async function hostToBigScreen(pin: string, hostKey: string | undefined, 
 }
 
 /**
+ * The seats in the lobby whose phone is still here: every player row, less the guests whose page has
+ * been gone GONE_MS or more (their `seen` mark is the time it went away, see seats.ts). In the lobby a
+ * seat is never taken away when a guest leaves (only hostToBigScreen frees one), so the mark is how a
+ * lobby of 3 drops to 2. The host's own seat always counts: a host who went to WhatsApp to send the
+ * link has a page that may drop its connection, and that is what the host-away clock is for.
+ * A seat with no mark (just joined, an older page) is here.
+ */
+export function seatsHere(game: Pick<GameScheme, 'players' | 'seen'>, now: number): number {
+    const players = (game && game.players) || {};
+    const seen = (game && game.seen) || {};
+    return Object.keys(players).filter(k => {
+        const p = players[k];
+        if (!p) {
+            return false;
+        }
+        const mark = seen[k];
+        return !!p.host || typeof mark !== 'number' || now - mark < GONE_MS;
+    }).length;
+}
+
+/**
  * Keeps the server time the lobby first reached GUEST_START_MIN_PLAYERS (3) players (fullSince), for
  * the host-away clock (startVerdict). Called after a join has written its seat, so it counts the seats as
  * they are now: two friends joining at the same moment can't both count 2. Only the first moment is
- * kept; a lobby that drops below 3 has it cleared (hostToBigScreen), so it fills again with a new clock.
+ * kept; a lobby that drops below 3 has it cleared (hostToBigScreen, lobbySeatsChanged), so it fills
+ * again with a new clock. Seats whose guest has left count as empty (seatsHere).
  */
 export async function keepFullSince(pin: string, now = Date.now()): Promise<void> {
-    const players = await get<GameScheme['players']>(gamesRef.child(pin).child('players'));
-    const seated = Object.keys(players || {}).filter(k => !!players[k]).length;
-    if (seated < GUEST_START_MIN_PLAYERS) {
+    const [players, seen] = await Promise.all([
+        get<GameScheme['players']>(gamesRef.child(pin).child('players')),
+        get<GameScheme['seen']>(gamesRef.child(pin).child('seen')),
+    ]);
+    if (seatsHere({ players, seen }, now) < GUEST_START_MIN_PLAYERS) {
         return;
     }
     await new Promise<void>((resolve, reject) => {
@@ -249,4 +274,35 @@ export async function keepFullSince(pin: string, now = Date.now()): Promise<void
             false,
         );
     });
+}
+
+/**
+ * A seat's page in the lobby went away for good (GONE_MS), or came back: the lobby is full or not as
+ * it stands now. A lobby of 3 whose guest left is a lobby of 2 again: fullSince is cleared, so START
+ * stays the host's, and a friend who fills it later starts a new 90 s (3-4) or 45 s (5+) wait. A guest
+ * who comes back to a lobby of 3 makes it full again from now. Only for a lobby (GameStaging) of a
+ * client that reports (serverStart), the only games that read fullSince. Called by onSeatGone.
+ */
+export async function lobbySeatsChanged(pin: string, now = Date.now()): Promise<void> {
+    pin = typeof pin === 'string' ? pin.toUpperCase() : '';
+    if (!pin) {
+        return;
+    }
+    const stateId = await get<number>(gamesRef.child(pin).child('state').child('id'));
+    if (stateId !== GameState.GameStaging) {
+        return;
+    }
+    const [serverStart, players, seen] = await Promise.all([
+        get<boolean>(gamesRef.child(pin).child('serverStart')),
+        get<GameScheme['players']>(gamesRef.child(pin).child('players')),
+        get<GameScheme['seen']>(gamesRef.child(pin).child('seen')),
+    ]);
+    if (!serverStart) {
+        return;
+    }
+    if (seatsHere({ players, seen }, now) >= GUEST_START_MIN_PLAYERS) {
+        return keepFullSince(pin, now);
+    }
+    // A plain write: a transaction would first see this server's empty cache (null) and stop there.
+    await gamesRef.child(pin).child('fullSince').set(null);
 }

@@ -6,6 +6,8 @@ import { ApiService } from './../../services/api.service';
 import { CrewService } from './../../services/crew.service';
 import { ShareService } from './../../services/share.service';
 import { StorageService } from './../../services/storage.service';
+import { SessionService } from './../../services/session.service';
+import { SeatBackWords, seatBack, seatBackWords } from './../../services/seat-back';
 import {
     NightInfo, buildIcs, buildWeeklyCrewIcs, dateValue, defaultNight, googleCalendarUrl, googleWeeklyUrl, icsFileName,
     nightLabel, nightText, nightTitle, parseNight, timeValue, weekdayName, weeklyFileName, weeklyShareText,
@@ -63,6 +65,12 @@ export class CrewComponent implements OnInit, OnDestroy {
     private nightLocale: string;
     private pathLocale = 'en';
     private crewSub: Subscription;
+    /**
+     * The lone host's lobby, when PLAN IT FOR LATER's "See who's in" opened this page (?lobby=<PIN>), and
+     * this browser still sits in it while it is open: its PIN and the seat's name, for "Back to your
+     * lobby" (services/seat-back.ts). Else null: everyone else gets the page as before.
+     */
+    backLobby: { pin: string; nickname: string } = null;
     private lobbySub: Subscription;
     private lobbyPlayersSub: Subscription;
 
@@ -73,6 +81,7 @@ export class CrewComponent implements OnInit, OnDestroy {
         private crewService: CrewService,
         private shareService: ShareService,
         private storageService: StorageService,
+        private sessionService: SessionService,
     ) { }
 
     ngOnInit() {
@@ -91,6 +100,43 @@ export class CrewComponent implements OnInit, OnDestroy {
             crew => this.onCrew(crew),
             err => { this.notFound = true; reportError(err, 'crew', { crew: this.id }); },
         );
+        this.checkBackLobby((this.activatedRoute.snapshot.queryParams || {})['lobby']);
+    }
+
+    get sb(): SeatBackWords {
+        return seatBackWords(this.locale);
+    }
+
+    /** Does this browser still sit in the open lobby it came from? (seatBack) Never throws: the page stays as it is. */
+    private async checkBackLobby(lobby: any) {
+        const pin = typeof lobby === 'string' && /^[A-Za-z]{4}$/.test(lobby) ? lobby.toUpperCase() : '';
+        const me = this.sessionService.user;
+        if (!pin || !me || !me.pid) {
+            return;
+        }
+        try {
+            const [{ state }, players, myUid] = await Promise.all([
+                this.apiService.getGameStateInfo(pin),
+                this.apiService.getPlayers(pin),
+                this.apiService.currentUid(),
+            ]);
+            const nickname = seatBack({
+                inLobby: !!state && state.id === GameState.GameStaging,
+                players: players as any,
+                pid: me.pid,
+                myUid,
+            });
+            this.backLobby = nickname ? { pin, nickname } : null;
+        } catch (e) {
+            // The browser's Back button still goes back to the lobby.
+        }
+    }
+
+    /** BACK TO YOUR LOBBY: the lobby this page was opened from, where the seat still waits. */
+    backToLobby() {
+        if (this.backLobby) {
+            this.router.navigate(['game-staging', this.backLobby.pin]);
+        }
     }
 
     ngOnDestroy() {
