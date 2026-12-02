@@ -6,8 +6,9 @@ import { markHosted, markVisit, preferredLocale, setPreferredLocale } from '../s
 import { reportError } from '../sentry/sentry.module';
 import { chosenPack, seasonalPack } from '../game-model';
 import {
-    PORTAL_TAG, QuickStart, announcePortalLocale, autoJoinDue, blockedLink, gameplayFor, inPortal, invitePin, portalCampaign,
-    portalLocale, roomFor, portalUsername, setHappyTime, setInviteMaker, setPortalGameLink, setPortalUsername, soloStartDue,
+    PORTAL_TAG, QuickStart, announcePortalLocale, autoJoinDue, blockedLink, gameplayFor, inCrazyGames, invitePin,
+    portalCampaign, portalLocale, roomFor, portalUsername, setHappyTime, setInviteMaker, setPortalGameLink, setPortalUsername,
+    soloStartDue,
 } from './portal';
 import { PORTAL_CSS } from './portal-style';
 import { TERMS_READY } from '../terms-ready';
@@ -37,7 +38,7 @@ export class PortalService {
     constructor(private router: Router, private zone: NgZone, private api: ApiService) { }
 
     start() {
-        if (this.started || !inPortal()) {
+        if (this.started || !inCrazyGames()) {
             return;
         }
         this.started = true;

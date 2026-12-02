@@ -26,6 +26,8 @@ export interface NewGameOptions {
     stagedReveal?: boolean;
     // The creating phone can show the About questions, so this game is in their 50/50 test (see about.ts).
     aboutUs?: boolean;
+    // Players' lies go through the word filter (a Discord call's game, see portal.ts).
+    filterLies?: boolean;
     // A pin claimed already (a crew's lobby, see next-game.ts): the game is made under it.
     pin?: string;
     // CHALLENGE ANOTHER GROUP: the PIN of the finished game this one plays against (see challenge.ts).
@@ -72,6 +74,10 @@ export async function newGame(locale, count, creator?: string, options: NewGameO
 
         if (seed) {
             game.challenge = seed.card;
+        }
+
+        if (options.filterLies === true) {
+            game.filterLies = true;
         }
 
         // The round-1 lie helper, on for every game (crew rematches included). Logged as coach.
