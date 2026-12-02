@@ -664,6 +664,16 @@ is the nearest sign in BigQuery alone.
 
 ## Invite another group (a 50/50 test for guests)
 
+**Ended (pull request after #300, 14 Dec 2026 release).** The test ran 15-23 Nov: 90 guests saw
+INVITE ANOTHER GROUP, 1 opened the sheet, 0 sent, and guests who went on to host tied the other half.
+Every guest now gets the plain "start your own game" ask, and no phone sends `host-invite`
+`seen-new` or `seen-classic` rows any more. Gone with it: `inviteHalf`, `candleEvening`, the
+`BS_HOST_INVITE` switch, the final screen's split and `emulator-invite-group.js`. Kept, since PLAN IT
+FOR LATER in the lone host's lobby uses them: `invite-group.component` (its `plan` mode; the `ask`
+mode is no longer placed anywhere), `invite-group.ts`'s words and helpers, `ApiService.createTable`
+and the server's `createTable` and `host-invite` share methods. The rest of this section is the
+test as it ran.
+
 Every game seats about 4.4 people and makes one host; since 5 November 4 of 134 guests have hosted a
 game of their own. "START MY OWN GAME" asks a guest to open a lobby now, when the friends they could
 host are somewhere else. Half of guests now get another ask on the final screen, in its place:
