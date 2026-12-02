@@ -255,8 +255,10 @@ async function lateFifth(browser, base, { locale }, problems) {
         for (const g of guests.slice(0, 2)) check(!(await visible(startOf(g.page))), `${g.name} has START right after the third came in`);
         check((await lineOf(fifth.page)) === away, `the third friend's line: "${await lineOf(fifth.page)}"`);
         await shot(fifth.page, `${tag}-1-third-in-hang-on`);
-        // 90 s from the third on the server's clock: move the moment back rather than wait it out.
-        await db('PATCH', `games/${pin}`, { fullSince: Date.now() - lobbyHost.GUEST_START_SMALL_MS - 1000 });
+        // 90 s from the third on the server's clock (the host hid before that): move both moments back
+        // rather than wait it out.
+        const back = Date.now() - lobbyHost.GUEST_START_SMALL_MS - 1000;
+        await db('PATCH', `games/${pin}`, { fullSince: back, hostAwaySince: back - 50000 });
         const opened = await until(async () => visible(startOf(fifth.page)), 15000);
         result.startShownAfterThirdMs = Date.now() - fifthAt;
         check(opened, 'no START once the lobby of 3 has waited 90 s');
