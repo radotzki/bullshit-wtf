@@ -43,7 +43,7 @@ export interface UrlMapping {
 export const URL_MAPPINGS: UrlMapping[] = [
     { prefix: '/fb/{sub}', target: '{sub}.firebaseio.com' },
     { prefix: '/gapi/{sub}', target: '{sub}.googleapis.com' },
-    { prefix: '/cf', target: 'us-central1-bullshit-wtf-prod.cloudfunctions.net' },
+    { prefix: '/cf', target: 'us-central1-bullshit-wtf-dev.cloudfunctions.net' },
     { prefix: '/sentry', target: 'sentry.io' },
     { prefix: '/', target: 'bullshit.wtf' },
 ];
