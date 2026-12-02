@@ -8,11 +8,12 @@
 // with "8 friends are waiting for you", and the guests' line goes back to the usual wait. The host
 // steps away again: after 45 s every guest gets START and the "anyone can press START" line, a guest
 // starts the game, all 9 phones leave the lobby, and the game says it was started by 'host-away'.
-// A lobby of 3: the guests get the line and never START, however long the host is away, and the host
-// who comes back gets no big panel and starts as before.
-// A lobby of 5 that fills while the host is away (en-5-late, he-5-late): the host hides before anyone
-// joins (gone to WhatsApp to send the link), three friends join, 50 s pass, and the fifth joins. The
-// fifth must find no START: it shows only 45 s after the fifth joined, as the server counts (fullSince).
+// A lobby of 3: the guests get the line and no START for the first 53 s the host is away (they get it at
+// 90 s, see en-5-late), and the host who comes back gets no big panel and starts as before.
+// A lobby that fills while the host is away (en-5-late, he-5-late; since the lone planner's fix a lobby
+// of 3): the host hides before anyone joins (gone to WhatsApp to send the link), one friend joins, 50 s
+// pass, and the third joins. The third must find no START: it shows only 90 s after the third joined,
+// as the server counts (fullSince); the run moves that moment back on the server rather than wait.
 //
 // The page is "hidden" by overriding document.hidden and firing visibilitychange: the page's timers
 // keep running, as on an Android phone (an iPhone stops them; the away report is sent at once either way).
@@ -213,7 +214,7 @@ async function lateFifth(browser, base, { locale }, problems) {
     const tag = `${locale}-5-late`;
     const check = (ok, text) => { if (!ok) problems.push(`${tag}: ${text}`); return ok; };
     const strings = (view, n) => lobbyHost.lobbyText(view, n, locale).message;
-    const names = NAMES[locale].slice(0, 5);
+    const names = NAMES[locale].slice(0, 3);
     const hostName = names[0];
     const host = await newPhone(browser, base, hostName, 'host');
     const guests = [];
@@ -238,28 +239,31 @@ async function lateFifth(browser, base, { locale }, problems) {
         await setHidden(host.page, true);
         const hiddenAt = Date.now();
         check(await until(async () => (await db('GET', `games/${pin}/hostAwaySince`)) !== null, 5000), 'the server never heard the host was away');
-        for (const g of guests.slice(0, 3)) await join(g, base, pin, he);
-        check((await db('GET', `games/${pin}/fullSince`)) === null, 'four players, and the lobby is called full');
+        // One friend joins: two players, never full (a lobby of 2 waits for the host).
+        await join(guests[0], base, pin, he);
+        check((await db('GET', `games/${pin}/fullSince`)) === null, 'two players, and the lobby is called full');
         // Long past 45 s since the host hid.
         await sleep(Math.max(0, HOST_AWAY_MS + 5000 - (Date.now() - hiddenAt)));
-        check(!(await visible(startOf(guests[0].page))), 'START in a lobby of 4');
-        const fifth = guests[3];
+        check(!(await visible(startOf(guests[0].page))), 'START in a lobby of 2');
+        const fifth = guests[1];
         await join(fifth, base, pin, he);
         const fifthAt = Date.now();
-        result.hostAwayBeforeFifthMs = fifthAt - hiddenAt;
-        check(await until(async () => typeof (await db('GET', `games/${pin}/fullSince`)) === 'number', 5000), 'no fullSince after the fifth joined');
+        result.hostAwayBeforeThirdMs = fifthAt - hiddenAt;
+        check(await until(async () => typeof (await db('GET', `games/${pin}/fullSince`)) === 'number', 5000), 'no fullSince after the third joined');
         // Guests' lobbies look again every 5 s: give them two looks, then START must still be the host's.
         await sleep(11000);
-        for (const g of guests) check(!(await visible(startOf(g.page))), `${g.name} has START right after the fifth came in`);
-        check((await lineOf(fifth.page)) === away, `the fifth friend's line: "${await lineOf(fifth.page)}"`);
-        await shot(fifth.page, `${tag}-1-fifth-in-hang-on`);
-        const opened = await until(async () => visible(startOf(fifth.page)), HOST_AWAY_MS + 15000);
-        const after = Date.now() - fifthAt;
-        result.startShownAfterFifthMs = after;
-        check(opened, 'no START 60 s after the fifth came in');
-        check(after >= HOST_AWAY_MS - 1000, `START showed ${after} ms after the fifth came in`);
-        check((await lineOf(fifth.page)) === open, `the line once START is theirs: "${await lineOf(fifth.page)}"`);
-        await shot(fifth.page, `${tag}-2-fifth-anyone-can-start`);
+        for (const g of guests.slice(0, 2)) check(!(await visible(startOf(g.page))), `${g.name} has START right after the third came in`);
+        check((await lineOf(fifth.page)) === away, `the third friend's line: "${await lineOf(fifth.page)}"`);
+        await shot(fifth.page, `${tag}-1-third-in-hang-on`);
+        // 90 s from the third on the server's clock: move the moment back rather than wait it out.
+        await db('PATCH', `games/${pin}`, { fullSince: Date.now() - lobbyHost.GUEST_START_SMALL_MS - 1000 });
+        const opened = await until(async () => visible(startOf(fifth.page)), 15000);
+        result.startShownAfterThirdMs = Date.now() - fifthAt;
+        check(opened, 'no START once the lobby of 3 has waited 90 s');
+        check((await lineOf(fifth.page)) === lobbyHost.lobbyText({ canStart: true, wait: 'none', hostName: null, hostAwayOpen: hostName }, 3, locale).message,
+            `the line once START is theirs: "${await lineOf(fifth.page)}"`);
+        check(await visible(fifth.page.locator('.guest-start-panel')), 'no big START panel for the guests');
+        await shot(fifth.page, `${tag}-2-third-anyone-can-start`);
         await startOf(fifth.page).click();
         const left = await until(async () => (await Promise.all([host].concat(guests).map((p) => p.page.url()))).every((u) => !/game-staging/.test(u)), 20000);
         check(left, 'not every phone left the lobby after the fifth pressed START');

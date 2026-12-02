@@ -23,8 +23,29 @@ export const HOST_GONE_MS = 5 * 60 * 1000;
  * Must match HOST_AWAY_MS in game/src/app/pages/game-staging/lobby-host.ts.
  */
 export const HOST_AWAY_MS = 45 * 1000;
-/** The smallest lobby (players, the host included) that may start without a host who stepped away. */
+/**
+ * A big lobby: 5 or more players, the host included. It waits HOST_AWAY_MS for a host who stepped away;
+ * a Replay of this size is full from its first second (fork.ts), and the host's own START panel and
+ * line speak to it (lobby-host.ts).
+ */
 export const HOST_AWAY_MIN_PLAYERS = 5;
+/**
+ * The smallest lobby (players, the host included) that may start without a host who stepped away: 3.
+ * A lobby of 3 or 4 waits GUEST_START_SMALL_MS (a host of 3 may still be in WhatsApp fetching the 4th);
+ * 5 or more wait HOST_AWAY_MS. A lobby of 2 keeps waiting for the host: it is often the host's own
+ * second browser. Must match GUEST_START_MIN_PLAYERS in game/src/app/pages/game-staging/lobby-host.ts.
+ */
+export const GUEST_START_MIN_PLAYERS = 3;
+/** How long a lobby of 3 or 4 waits for a host who stepped away. Must match lobby-host.ts. */
+export const GUEST_START_SMALL_MS = 90 * 1000;
+
+/** How long a lobby of this many seated players waits for a host who stepped away, or null if it never stops waiting. */
+export function hostAwayWaitMs(seated: number): number | null {
+    if (seated >= HOST_AWAY_MIN_PLAYERS) {
+        return HOST_AWAY_MS;
+    }
+    return seated >= GUEST_START_MIN_PLAYERS ? GUEST_START_SMALL_MS : null;
+}
 
 export type StartVerdict = 'host' | 'open' | 'host-missing' | 'host-gone' | 'host-away' | 'not-host';
 
@@ -40,9 +61,9 @@ export type StartVerdict = 'host' | 'open' | 'host-missing' | 'host-gone' | 'hos
  *   hostSeen, and only for the phone that brings the host key: a guest cannot make the host look gone.
  *   Only games from clients that report (serverStart) have it; without it the host must start;
  * - if the seated host's lobby page has been hidden (hostAwaySince, see hostHere) and the lobby has had
- *   5 or more players (fullSince, see keepFullSince), both for 45 s, anyone may start: a big room gives
- *   up within a minute of a host who went to WhatsApp, counted from the later of the two. Smaller
- *   lobbies keep waiting for the host (or the 5 minutes above);
+ *   3 or more players (fullSince, see keepFullSince), anyone may start once both are 90 s old, or 45 s
+ *   with 5 or more players in: a room gives up within a minute or two of a host who went to WhatsApp,
+ *   counted from the later of the two. Lobbies of 2 keep waiting for the host (or the 5 minutes above);
  * - when the host made their computer the big screen (hasHost 'screen', see hostToBigScreen), no player
  *   row is the host and none is waited for: the big screen brings the host key and starts the game.
  *   It reports in like a host's phone, so only a big screen gone 5 minutes lets anyone start;
@@ -65,15 +86,17 @@ export function startVerdict(game: GameScheme, hostKey: string | undefined, now:
     if (hostIn && game.serverStart && typeof game.hostSeen === 'number' && now - game.hostSeen >= HOST_GONE_MS) {
         return 'host-gone';
     }
-    // A joined host whose lobby page has been hidden HOST_AWAY_MS, in a lobby of 5 or more. Only a seated
-    // host's phone reports away (a big screen never does), and only the server writes hostAwaySince.
-    // The 45 s count from the later of the host hiding and the lobby reaching 5 (fullSince): a host who
-    // went to WhatsApp to send the link is away from the first second, and the fifth friend in must not
-    // find START at once. A lobby without fullSince (filled before it was kept) is not full yet.
+    // A joined host whose lobby page has been hidden, in a lobby of 3 or more: 90 s for 3 or 4 players,
+    // HOST_AWAY_MS (45 s) for 5 or more (hostAwayWaitMs). Only a seated host's phone reports away (a big
+    // screen never does), and only the server writes hostAwaySince. The wait counts from the later of
+    // the host hiding and the lobby reaching 3 (fullSince): a host who went to WhatsApp to send the link
+    // is away from the first second, and the third friend in must not find START at once. A lobby
+    // without fullSince (filled before it was kept) is not full yet.
     const seated = Object.keys(players).filter(k => !!players[k]).length;
     const hostSeated = Object.keys(players).some(k => players[k] && players[k].host);
+    const wait = hostAwayWaitMs(seated);
     if (hostSeated && game.serverStart && typeof game.hostAwaySince === 'number' && typeof game.fullSince === 'number'
-        && seated >= HOST_AWAY_MIN_PLAYERS && now - Math.max(game.hostAwaySince, game.fullSince) >= HOST_AWAY_MS) {
+        && wait !== null && now - Math.max(game.hostAwaySince, game.fullSince) >= wait) {
         return 'host-away';
     }
     return 'not-host';
@@ -135,7 +158,7 @@ export async function startGame(pin: string, hostKey: string | undefined, now = 
  * `away`: the page is hidden (the host went to WhatsApp, or locked the phone). The phone is still
  * alive, so hostSeen moves on as before, and hostAwaySince keeps the moment it was first hidden. A
  * report from the screen (no `away`) clears it. Guests are told the host stepped away; in a lobby of
- * 5 or more anyone may start once it is HOST_AWAY_MS old (startVerdict).
+ * 3 or more anyone may start once it is 90 s old, 45 s with 5 or more (startVerdict).
  */
 export async function hostHere(pin: string, hostKey: string | undefined, now = Date.now(), away = false)
     : Promise<{ seen: boolean }> {
@@ -194,8 +217,8 @@ export async function hostToBigScreen(pin: string, hostKey: string | undefined, 
     const players = game.players || {};
     const freed = Object.keys(players).filter(k => players[k] && players[k].host);
     freed.forEach(k => update[`players/${k}`] = null);
-    // One seat fewer: a lobby that drops below 5 is not full any more, and fills again with a new clock.
-    if (Object.keys(players).filter(k => !!players[k]).length - freed.length < HOST_AWAY_MIN_PLAYERS) {
+    // One seat fewer: a lobby that drops below 3 is not full any more, and fills again with a new clock.
+    if (Object.keys(players).filter(k => !!players[k]).length - freed.length < GUEST_START_MIN_PLAYERS) {
         update.fullSince = null;
     }
     if (game.serverStart) {
@@ -208,15 +231,15 @@ export async function hostToBigScreen(pin: string, hostKey: string | undefined, 
 }
 
 /**
- * Keeps the server time the lobby first reached HOST_AWAY_MIN_PLAYERS players (fullSince), for the
- * host-away clock (startVerdict). Called after a join has written its seat, so it counts the seats as
- * they are now: two friends joining at the same moment can't both count 4. Only the first moment is
- * kept; a lobby that drops below 5 has it cleared (hostToBigScreen), so it fills again with a new clock.
+ * Keeps the server time the lobby first reached GUEST_START_MIN_PLAYERS (3) players (fullSince), for
+ * the host-away clock (startVerdict). Called after a join has written its seat, so it counts the seats as
+ * they are now: two friends joining at the same moment can't both count 2. Only the first moment is
+ * kept; a lobby that drops below 3 has it cleared (hostToBigScreen), so it fills again with a new clock.
  */
 export async function keepFullSince(pin: string, now = Date.now()): Promise<void> {
     const players = await get<GameScheme['players']>(gamesRef.child(pin).child('players'));
     const seated = Object.keys(players || {}).filter(k => !!players[k]).length;
-    if (seated < HOST_AWAY_MIN_PLAYERS) {
+    if (seated < GUEST_START_MIN_PLAYERS) {
         return;
     }
     await new Promise<void>((resolve, reject) => {

@@ -202,6 +202,51 @@ export async function createTable(pin: any, pid: any, time: any, uid?: string)
         return fail('Only a player of this game can invite a group', 'NOT_A_PLAYER');
     }
 
+    return makeTable(pin, game, pid, nickname, time, uid, TABLE_CAMPAIGN);
+}
+
+/**
+ * PLAN IT FOR LATER: the host of a lobby nobody has joined yet picks a night and sends a table link
+ * instead (see game/src/app/pages/game-staging/plan-later.ts). The same table INVITE ANOTHER GROUP
+ * makes (createTable), from a lobby rather than a finished game:
+ * - the game must still be in the lobby, and the caller must bring the game's host key;
+ * - the table is named after the host's seat (the player row marked `host: true`), and one lobby makes
+ *   one table, kept under games/<pin>/tables/<host pid> like a guest's seat;
+ * - its games carry the lobby's own campaign when it has one that is not a test (an ad, a search page,
+ *   a partner), so those counts keep the table; else `table`. A test lobby makes a test crew.
+ */
+export async function planTable(pin: any, hostKey: any, time: any, uid?: string)
+    : Promise<{ id: string; name: string; time: number; again?: boolean }> {
+    pin = String(pin || '').toUpperCase();
+    const game = await readGame(pin);
+
+    if (!game) {
+        return fail('Game does not exist', 'GAME_NOT_EXIST');
+    }
+    if (!game.state || game.state.id !== GameState.GameStaging) {
+        return fail('The game has already started', 'GAME_STARTED');
+    }
+    if (!game.hostKey || typeof hostKey !== 'string' || hostKey !== game.hostKey) {
+        return fail('Only the host can plan this game', 'NOT_HOST');
+    }
+    const players = game.players || {};
+    const pid = Object.keys(players).filter(k => players[k] && players[k].host)[0];
+    const nickname = pid ? String(players[pid].nickname || '').trim() : '';
+    if (!nickname) {
+        return fail('Join your own game first', 'NOT_A_PLAYER');
+    }
+    return makeTable(pin, game, pid, nickname, time, uid, planCampaign(game.campaign));
+}
+
+/** The campaign a planned table's games carry: the lobby's own, unless it has none or is a test (the crew's test mark wins). */
+export function planCampaign(campaign: any): string {
+    const tag = typeof campaign === 'string' ? campaign.trim() : '';
+    return tag && !isTestCampaign(tag) ? tag : TABLE_CAMPAIGN;
+}
+
+/** The body createTable and planTable share: one table per seat of the game, with its night. */
+async function makeTable(pin: string, game: GameScheme, pid: string, nickname: string, time: any, uid: string | undefined,
+    campaign: string): Promise<{ id: string; name: string; time: number; again?: boolean }> {
     // One table per seat: a reload of the final screen, or a second phone of the same seat, gets the
     // table this seat already made, with its night, not a second table and a second link.
     const made = await madeTable(pin, game, pid);
@@ -219,7 +264,7 @@ export async function createTable(pin: any, pid: any, time: any, uid?: string)
         createdAt: Date.now(),
         members: { [crewMemberKey(nickname)]: { nickname, games: 0, wins: 0, points: 0, best: 0 } },
         gameCount: 0,
-        campaign: TABLE_CAMPAIGN,
+        campaign,
         from: pin,
     };
     if (uid) {

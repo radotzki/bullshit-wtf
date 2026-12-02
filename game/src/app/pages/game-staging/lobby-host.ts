@@ -32,17 +32,34 @@ import { GamePlayer } from '../../game-model';
  *   may start, and the lobby says the host seems to be gone. The server checks the same.
  * - The host's lobby page also says when it is hidden (WhatsApp, a locked phone): the server keeps
  *   the time (`hostAwaySince`) until the page is back. Guests are told at once that the host stepped
- *   away and to hang on. In a lobby of HOST_AWAY_MIN_PLAYERS or more, everyone may start once the host
- *   has been away HOST_AWAY_MS and the lobby has had 5 players (`fullSince`) for HOST_AWAY_MS: a big
- *   room's patience is under a minute, counted from the fifth friend in. The server checks the same.
+ *   away and to hang on. In a lobby of GUEST_START_MIN_PLAYERS (3) or more, everyone may start once the
+ *   host has been away and the lobby has had 3 players (`fullSince`), both for 90 s, or HOST_AWAY_MS
+ *   (45 s) with 5 or more in (guestStartWaitMs): a room's patience is a minute or two, counted from the
+ *   third friend in. Guests then get a big START of their own (guestStartPanel). A lobby of 2 keeps
+ *   waiting for the host: it is often the host's own second browser. The server checks the same.
  */
 export const HOST_GRACE_MS = 90 * 1000;
 /** Must match HOST_GONE_MS in functions/src/controllers/start.ts. */
 export const HOST_GONE_MS = 5 * 60 * 1000;
 /** Must match HOST_AWAY_MS in functions/src/controllers/start.ts. */
 export const HOST_AWAY_MS = 45 * 1000;
-/** Must match HOST_AWAY_MIN_PLAYERS in functions/src/controllers/start.ts: players, the host included. */
+/**
+ * A big lobby, players, the host included: the host's own START panel and line speak to it, and it waits
+ * HOST_AWAY_MS for a host who stepped away. Must match HOST_AWAY_MIN_PLAYERS in functions/src/controllers/start.ts.
+ */
 export const HOST_AWAY_MIN_PLAYERS = 5;
+/** The smallest lobby guests may start without a host who stepped away. Must match start.ts. */
+export const GUEST_START_MIN_PLAYERS = 3;
+/** How long a lobby of 3 or 4 waits for a host who stepped away. Must match GUEST_START_SMALL_MS in start.ts. */
+export const GUEST_START_SMALL_MS = 90 * 1000;
+
+/** How long a lobby of this many players waits for a host who stepped away, or null if it waits for the host. */
+export function guestStartWaitMs(players: number): number | null {
+    if (players >= HOST_AWAY_MIN_PLAYERS) {
+        return HOST_AWAY_MS;
+    }
+    return players >= GUEST_START_MIN_PLAYERS ? GUEST_START_SMALL_MS : null;
+}
 /** How often the host's lobby page reports in. */
 export const HOST_PING_MS = 20 * 1000;
 /** While this phone's clock offset is unknown (the server could not be asked), how often the lobby asks again. */
@@ -96,8 +113,8 @@ export interface LobbyHostInput {
     /** How long ago (server time) it was hidden, or null if unknown (no clock offset yet). */
     hostSteppedMs?: number | null;
     /**
-     * How long ago (server time) the lobby reached HOST_AWAY_MIN_PLAYERS (`fullSince`), or null if unknown
-     * or not full. The 45 s count from the later of this and the host hiding, as the server counts.
+     * How long ago (server time) the lobby reached GUEST_START_MIN_PLAYERS (`fullSince`), or null if unknown
+     * or not full. The wait counts from the later of this and the host hiding, as the server counts.
      */
     fullMs?: number | null;
 }
@@ -124,7 +141,7 @@ export interface LobbyHostView {
     hostScreen?: boolean;
     /** The host's page is hidden: their name, for "stepped away, hang on". START stays the host's. */
     hostAway?: string | null;
-    /** The host's page has been hidden HOST_AWAY_MS in a lobby of 5 or more: their name; anyone may start. */
+    /** The host's page has been hidden 90 s in a lobby of 3 or more (45 s with 5): their name; anyone may start. */
     hostAwayOpen?: string | null;
 }
 
@@ -176,8 +193,9 @@ export function lobbyHost(input: LobbyHostInput): LobbyHostView {
     // Only a marked host's phone says it stepped away. While the time is unknown, START stays the host's.
     if (marked && input.hostStepped) {
         // From the later of the two: the smaller of the two ages. Either one unknown keeps START the host's.
-        if (players.length >= HOST_AWAY_MIN_PLAYERS && typeof input.hostSteppedMs === 'number' && typeof input.fullMs === 'number'
-            && Math.min(input.hostSteppedMs, input.fullMs) >= HOST_AWAY_MS) {
+        const wait = guestStartWaitMs(players.length);
+        if (wait !== null && typeof input.hostSteppedMs === 'number' && typeof input.fullMs === 'number'
+            && Math.min(input.hostSteppedMs, input.fullMs) >= wait) {
             return { canStart: true, wait: 'none', hostName: null, alone: false, hostAwayOpen: marked.nickname };
         }
         return { canStart: false, wait: 'host', hostName: marked.nickname, alone: false, hostAway: marked.nickname };
@@ -321,6 +339,21 @@ export function startPanel(playerCount: number, locale: string): StartPanel {
         return { line: n === 1 ? 'חבר אחד מחכה לך' : `${n} חברים מחכים לך`, button: 'מתחילים' };
     }
     return { line: n === 1 ? '1 friend is waiting for you' : `${n} friends are waiting for you`, button: 'START' };
+}
+
+/**
+ * The guests' big START, once the host stepped away long enough (view.hostAwayOpen): the same panel the
+ * host gets back on screen, with its own line. Null for anyone else.
+ */
+export function guestStartPanel(view: LobbyHostView, locale: string): StartPanel | null {
+    if (!view || !view.canStart || !view.hostAwayOpen || view.isHost) {
+        return null;
+    }
+    const name = view.hostAwayOpen;
+    if (locale === 'he') {
+        return { line: `${name} יצא לרגע. אפשר להתחיל בלי לחכות`, button: 'מתחילים' };
+    }
+    return { line: `${name} stepped away. Start without waiting?`, button: 'START' };
 }
 
 /** The tab's title while the host's lobby page is hidden and someone joined: the tab switcher shows it. */

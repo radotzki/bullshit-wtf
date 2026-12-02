@@ -10,6 +10,12 @@
         <button class="button is-primary is-large is-fullwidth solo-failed-start" [class.is-loading]="loading" (click)="startSolo()"> {{runWords.startButton}} </button>
     </div>
 
+    <!-- The host stepped away and the room may start: the guests' own big START (guestStartPanel in lobby-host.ts). -->
+    <div *ngIf="guestPanel && showStartButton && !panel" class="start-panel guest-start-panel" [attr.dir]="lobby?.rtl ? 'rtl' : null">
+        <p class="start-panel-line"> {{guestPanel.line}} </p>
+        <button class="button is-primary is-large is-fullwidth start-panel-button" [class.is-loading]="loading" (click)="startGame()"> {{guestPanel.button}} </button>
+    </div>
+
     <!-- The host is back on screen to a full lobby: one big START (startPanelDue in lobby-host.ts). -->
     <div *ngIf="panel && showStartButton && !lobby?.alone" class="start-panel" [attr.dir]="lobby?.rtl ? 'rtl' : null">
         <p class="start-panel-line"> {{panel.line}} </p>
@@ -46,9 +52,16 @@
             </button>
         </div>
 
+        <!-- PLAN IT FOR LATER (plan-later.ts): above the invite from midnight to 16:59, below it from 17:00. -->
+        <app-invite-group *ngIf="planShown && planFirst" mode="plan" [pin]="pin" [locale]="locale" [nickname]="myNickname"
+            (unavailable)="onPlanUnavailable()"></app-invite-group>
+
         <app-invite *ngIf="!presenter" [pin]="pin" [presenter]="false" [inline]="!!lobby?.alone || !!help?.show"
             [help]="help?.show ? 'computer' : null" [compact]="!!help?.show && !lobby?.alone" [counted]="!!help?.counted"
             [nudge]="nudge" (sent)="onInviteSent()"></app-invite>
+
+        <app-invite-group *ngIf="planShown && !planFirst" mode="plan" [pin]="pin" [locale]="locale" [nickname]="myNickname"
+            (unavailable)="onPlanUnavailable()"></app-invite-group>
 
         <p *ngIf="bestLine" class="best-with" [attr.dir]="lobby?.rtl ? 'rtl' : null"> {{bestLine}} </p>
 

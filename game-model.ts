@@ -88,12 +88,13 @@ export interface GameScheme {
     // Server time the host's lobby page said it was hidden (another app, a locked phone), or null
     // once it reports in from the screen again. Written only by the server, for the phone with the
     // host key (see hostHere in functions: start.ts). Readable: guests are told the host stepped away,
-    // and in a lobby of HOST_AWAY_MIN_PLAYERS or more anyone may start once it is HOST_AWAY_MS old.
+    // and in a lobby of GUEST_START_MIN_PLAYERS (3) or more anyone may start once it is 90 s old (45 s
+    // with 5 or more players).
     hostAwaySince?: number | null;
-    // Server time the lobby first had HOST_AWAY_MIN_PLAYERS (5) players, or null once it drops below
-    // (serverStart games only, written only by the server: join, Replay, hostToBigScreen). Readable: the
-    // host-away 45 s count from the later of this and hostAwaySince, so a room that fills while the host
-    // is away still waits 45 s from the fifth friend.
+    // Server time the lobby first had GUEST_START_MIN_PLAYERS (3) players, or null once it drops below
+    // (serverStart games only, written only by the server: join, Replay of 5 or more, hostToBigScreen).
+    // Readable: the host-away wait (90 s for 3-4 players, 45 s for 5 or more) counts from the later of
+    // this and hostAwaySince, so a room that fills while the host is away still waits from the third friend.
     fullSince?: number | null;
     // How the game left the lobby, from startVerdict: 'host', 'host-away', 'host-gone', 'host-missing'
     // or 'open'. Server only; copied to opened_games.start_by. Absent on a game started by an old tick.
