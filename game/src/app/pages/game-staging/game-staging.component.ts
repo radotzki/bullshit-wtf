@@ -13,6 +13,7 @@ import { packIcon } from './../../game-model';
 import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_MS, packBanner, firstFriend,
     hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle, guestStartPanel } from './lobby-host';
 import { planLaterShown, planCardFirst } from './plan-later';
+import { inPortal } from './../../portal/portal';
 import { gameStrings, GameStrings } from './../game-strings';
 import { runStrings, RunStrings } from './../run-strings';
 import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './../../services/solo-run';
@@ -381,7 +382,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         this.showStartButton = view.canStart;
         this.lobby = lobbyText(view, (this.players || []).length, this.locale, friend);
         this.guestPanel = guestStartPanel(view, this.locale);
-        this.planShown = !this.planOff && planLaterShown(view, this.presenter);
+        // Not inside CrazyGames: a table's link leads out to bullshit.wtf, and the portal's invite is its own.
+        this.planShown = !this.planOff && !inPortal() && planLaterShown(view, this.presenter);
         const me = (this.players || []).filter(p => !!p && ((!!this.myPid && p.pid === this.myPid) || p.host))[0];
         this.myNickname = me ? me.nickname : null;
         this.hostScreenHere = !!view.hostScreen;

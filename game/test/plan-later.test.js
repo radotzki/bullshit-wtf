@@ -125,6 +125,8 @@ test('the lobby places the card around the inline invite, in plan mode, and only
     const alone = html.indexOf('class="start-alone"');
     assert.ok(first > 0 && first < invite && invite < after && after < alone, 'above the invite, or under it and above "Try 5 quick questions alone"');
     assert.strictEqual((html.match(/mode="plan"/g) || []).length, 2);
+    const ts = fs.readFileSync(path.join(src, 'pages', 'game-staging', 'game-staging.component.ts'), 'utf8');
+    assert.match(ts, /this\.planShown = !this\.planOff && !inPortal\(\) && planLaterShown/, 'no card inside CrazyGames: its links lead out');
     const api = fs.readFileSync(path.join(src, 'services', 'api.service.ts'), 'utf8');
     assert.match(api, /async createTable\(pin: string, time: number\)/, 'createTable stays (#252, 713oH)');
     assert.match(api, /async planTable\(pin: string, time: number\)/);
