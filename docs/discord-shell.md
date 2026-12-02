@@ -5,21 +5,27 @@ Plan and reasons: the team's spec ("Bullshit as a Discord Activity", 21 Nov 2026
 in `functions/src/controllers/discord-table.ts`. This page is the shell around them: what the game does
 once it knows it runs in Discord.
 
-## Off until the build has the Discord app's id
+## On with the owner's Discord app id
 
 `discordClientId` in `game/src/environments/environment.prod.ts` (and `environment.ts`) is the Discord
-app's Application ID (Developer Portal > the app > General Information). It is public, not a secret.
-While it is `DISCORD_APP_ID_PLACEHOLDER`, the game inside Discord is the site behind Discord's proxy,
-exactly as step 1 left it, and nothing below runs. To turn the shell on, put the id there. In the same
-change, move the "Discord" pull request check (`.github/smoke/emulator-discord.js`) to the shell's way
-(everyone in a call lands in the call's game; no Create, no PIN), as
-`game/scripts/discord-shell-run.js` plays it, or that check fails.
+app's Application ID (Developer Portal > the app > General Information): the owner's app,
+`1574419275597353030`. It is public, not a secret. With it, the game opened at
+`https://1574419275597353030.discordsays.com` (Discord's Activity host for that app) is the shell
+below. Anywhere else the page is the site as before. Without an id (any value that is not 17 to 20
+digits), the game inside Discord is the site behind Discord's proxy, as step 1 left it.
+
+The "Discord" pull request check runs both ways: `.github/smoke/emulator-discord.js` plays the build as
+it is at the stand-in's host, which carries a test app id, so the shell stays off and the run checks
+the proxy start-up alone (Create, PIN). `game/scripts/discord-shell-run.js` swaps the test id into a copy
+of the build and plays the shell's way (everyone in a call lands in the call's game; no Create, no PIN).
 
 ## Where am I running
 
 `game/src/app/portal/portal.ts`, `runningIn()`: `site`, `crazygames` (the `/portal/crazygames` path) or
-`discord` (the page's host ends in `.discordsays.com`, or Discord's launch parameters `frame_id` and
-`instance_id` are on the address, and the build has the app's id). `inPortal()` is true for both
+`discord`: the build has the app's id and the page's host is that app's own `<app id>.discordsays.com`.
+Discord's launch parameters (`frame_id` and `instance_id`) without that host count only on this machine
+(`localhost`, `127.0.0.1`), for local runs with a fake Discord client; on bullshit.wtf a link that
+carries them is the site. `inPortal()` is true for both
 portals: hash routing and the portal route list (`portal-routes.ts`), with Discord's own home
 (`discord-home.component.ts`). `inCrazyGames()` starts the CrazyGames runtime, `inDiscordActivity()`
 Discord's (`discord.service.ts`).

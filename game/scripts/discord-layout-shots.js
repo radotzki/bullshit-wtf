@@ -36,7 +36,8 @@ const { chromium } = require(path.join(SMOKE, 'node_modules', 'playwright'));
 const { serve } = require(path.join(SMOKE, 'smoke'));
 const { HOST, DB, PROJECT, log, sleep, up, startEmulators, stopEmulators, db, seed, newPhone, act, visible } = require(path.join(SMOKE, 'emulator-game'));
 
-const PLACEHOLDER = 'DISCORD_APP_ID_PLACEHOLDER';
+// The owner's app id, as the build carries it: the copy takes the test app id in its place.
+const BUILT_APP_ID = '1574419275597353030';
 const APP_ID = '1300000000000000001';
 const SIZES = {
     computer: { width: 1280, height: 720 },
@@ -82,12 +83,12 @@ function copyWithAppId() {
         if (!/\.js$/.test(f)) continue;
         const p = path.join(COPY, f);
         const s = fs.readFileSync(p, 'utf8');
-        if (s.includes(PLACEHOLDER)) {
-            fs.writeFileSync(p, s.split(PLACEHOLDER).join(APP_ID));
+        if (s.includes(BUILT_APP_ID)) {
+            fs.writeFileSync(p, s.split(BUILT_APP_ID).join(APP_ID));
             swapped++;
         }
     }
-    if (!swapped) throw new Error(`no ${PLACEHOLDER} in ${SOURCE}: is it a build of this branch?`);
+    if (!swapped) throw new Error(`no ${BUILT_APP_ID} in ${SOURCE}: is it a build of this branch?`);
     fs.writeFileSync(path.join(COPY, 'fake-discord.html'), FAKE_CLIENT);
 }
 

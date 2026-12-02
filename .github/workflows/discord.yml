@@ -27,7 +27,7 @@ jobs:
   discord:
     name: Discord Activity (proxy stand-in, emulators)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,6 +82,14 @@ jobs:
         env:
           SHOTS: ${{ runner.temp }}/discord-shots
         run: node .github/smoke/emulator-discord.js game/dist
+
+      # The Activity's shell (the build carries the owner's app id): everyone in a call lands in the
+      # call's one game with no PIN, the waiting-for-rematch and "this game is full" screens, and, with a
+      # fake Discord client, the SDK's invite dialog and links out. A copy of the build takes the
+      # stand-in's test app id in place of the owner's.
+      - name: Play the Activity's shell through the Discord stand-in
+        timeout-minutes: 15
+        run: node game/scripts/discord-shell-run.js game/dist
 
       # On a failure: the screenshots of the run and the emulators' log, to see what the page showed.
       - name: Keep the screenshots and the emulators' log

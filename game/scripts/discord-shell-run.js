@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// A local run of the Discord Activity's shell (src/app/portal/discord.ts), with Discord's launch
-// parameters faked: no Discord account, no Discord app. It is not a pull request check (those live in
-// .github/smoke and run the build as it is, with the app id's placeholder, where the shell is off);
-// it is the proof, before the owner's Discord app exists, that the shell's flow works, and the start
-// of the Discord check once the build carries the real app id.
+// A run of the Discord Activity's shell (src/app/portal/discord.ts), with Discord's launch parameters
+// faked: no Discord account, no Discord app. The build carries the owner's app id, so this is the
+// shell's pull request check (.github/workflows/discord.yml), beside .github/smoke/emulator-discord.js,
+// which checks the proxy start-up alone (the shell off).
 //
-// It builds nothing: it copies a built game (game/dist), puts a test app id in place of the
-// placeholder in the copy (so the shell is on), and plays against the Firebase emulators with the
+// It builds nothing: it copies a built game (game/dist), puts the stand-in's test app id in place of
+// the owner's in the copy (the stand-in serves the Activity at <test id>.discordsays.com), and plays against the Firebase emulators with the
 // smoke test's helpers (.github/smoke: emulator-game.js, discord-proxy.js).
 //
 // A. Inside the stand-in for Discord's proxy (discord-proxy.js: the Activity in a frame at
@@ -45,11 +44,12 @@ const { serve } = require(path.join(SMOKE, 'smoke'));
 const { HOST, DB, PROJECT, log, sleep, up, startEmulators, stopEmulators, db, seed, newPhone, act, visible } = require(path.join(SMOKE, 'emulator-game'));
 const { startDiscordProxy, BROWSER_ARGS, BROWSER_ENV, ACTIVITY_HOST, APP_ID } = require(path.join(SMOKE, 'discord-proxy'));
 
-const PLACEHOLDER = 'DISCORD_APP_ID_PLACEHOLDER';
+// The owner's app id, as the build carries it: the copy takes the test app id in its place.
+const BUILT_APP_ID = '1574419275597353030';
 const GAME_TIMEOUT_MS = 8 * 60 * 1000;
 const PHONE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
-/** The built game with the test app id in place of the placeholder: the shell is on in this copy. */
+/** The built game with the test app id in place of the owner's: the shell is on in this copy, at the stand-in's host. */
 function copyWithAppId() {
     fs.cpSync(SOURCE, COPY, { recursive: true });
     let swapped = 0;
@@ -57,12 +57,12 @@ function copyWithAppId() {
         if (!/\.js$/.test(f)) continue;
         const p = path.join(COPY, f);
         const s = fs.readFileSync(p, 'utf8');
-        if (s.includes(PLACEHOLDER)) {
-            fs.writeFileSync(p, s.split(PLACEHOLDER).join(APP_ID));
+        if (s.includes(BUILT_APP_ID)) {
+            fs.writeFileSync(p, s.split(BUILT_APP_ID).join(APP_ID));
             swapped++;
         }
     }
-    if (!swapped) throw new Error(`no ${PLACEHOLDER} in ${SOURCE}: is it a build of this branch?`);
+    if (!swapped) throw new Error(`no ${BUILT_APP_ID} in ${SOURCE}: is it a build of this branch?`);
     // B's fake Discord client, on the game's own origin (the SDK takes messages from its own origin).
     fs.writeFileSync(path.join(COPY, 'fake-discord.html'), FAKE_CLIENT);
 }

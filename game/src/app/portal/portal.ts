@@ -15,9 +15,10 @@
  *
  * Discord: the game as a Discord Activity (discord.ts), served at https://<app id>.discordsays.com.
  * It shares the portal way (hash routing, its own route list, links out handled), with its own home
- * that sends everyone in a call to the call's one game. It is on only once the build carries the
- * Discord app's id (environment.discordClientId, see where.ts): until then the page in Discord is the
- * site, behind Discord's proxy (src/discord/boot.ts), as before.
+ * that sends everyone in a call to the call's one game. It is on only where the build carries the
+ * Discord app's id (environment.discordClientId, see where.ts) and the page is at that app's own
+ * <app id>.discordsays.com host. Without the id, the page in Discord is the site behind Discord's
+ * proxy (src/discord/boot.ts).
  *
  * On the site nothing here changes anything.
  */
@@ -33,9 +34,6 @@ export function isPortalPath(pathname: string | null | undefined): boolean {
 
 export type RunningIn = 'site' | 'crazygames' | 'discord';
 
-/** The host Discord serves every Activity from (the same rule as inDiscord in src/discord/proxy.ts). */
-const DISCORD_HOST = /^[a-z0-9-]+\.discordsays\.com$/i;
-
 /**
  * Discord's launch parameters, as Discord adds them to the Activity's address (and the Embedded App
  * SDK reads them): frame_id and instance_id always, platform desktop or mobile.
@@ -50,14 +48,21 @@ export function discordIdReady(id: string | null | undefined): boolean {
     return /^\d{17,20}$/.test(String(id || ''));
 }
 
+/** This machine (a local run, a test): never a page anyone else opens. */
+const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/i;
+
 /**
- * Where the page runs, from the address it loaded at. Discord: the host is the Activity's
- * (*.discordsays.com) or Discord's launch parameters are there, and the build has the app's id.
+ * Where the page runs, from the address it loaded at. Discord: the build has the app's id and the host
+ * is that app's Activity host, <app id>.discordsays.com, which only Discord serves (src/discord/proxy.ts
+ * patches the page for any *.discordsays.com host; the shell needs this app's own). Discord's launch
+ * parameters alone count only on this machine (a local run with a fake Discord client): on bullshit.wtf, a link that
+ * carries frame_id and instance_id is the site.
  */
 export function runningInFrom(loc: { hostname?: string; pathname?: string; search?: string } | null | undefined,
     appId?: string | null): RunningIn {
     const l = loc || {};
-    if ((DISCORD_HOST.test(l.hostname || '') || hasDiscordLaunch(l.search)) && discordIdReady(appId)) {
+    const host = String(l.hostname || '').toLowerCase();
+    if (discordIdReady(appId) && (host === `${appId}.discordsays.com` || (LOOPBACK_HOST.test(host) && hasDiscordLaunch(l.search)))) {
         return 'discord';
     }
     if (isPortalPath(l.pathname)) {

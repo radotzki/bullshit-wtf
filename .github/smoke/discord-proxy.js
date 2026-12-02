@@ -45,6 +45,10 @@ const net = require('net');
 const { execFileSync } = require('child_process');
 
 const APP_ID = '1234567890123456789';
+// The owner's Discord app id, as the build carries it (game/src/environments). The stand-in serves the
+// Activity at the test id's host, so the build as it is keeps its shell off here (emulator-discord.js:
+// the proxy start-up alone); game/scripts/discord-shell-run.js swaps the test id into a copy (shell on).
+const BUILD_APP_ID = '1574419275597353030';
 const ACTIVITY_HOST = `${APP_ID}.discordsays.com`;
 const CLIENT_HOST = 'discord.test';
 
@@ -228,7 +232,7 @@ const BROWSER_ARGS = [
  */
 const BROWSER_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(https?|all|no)_proxy$/i.test(k)));
 
-module.exports = { startDiscordProxy, route, contentPolicy, BROWSER_ARGS, BROWSER_ENV, APP_ID, ACTIVITY_HOST, CLIENT_HOST };
+module.exports = { startDiscordProxy, route, contentPolicy, BROWSER_ARGS, BROWSER_ENV, APP_ID, BUILD_APP_ID, ACTIVITY_HOST, CLIENT_HOST };
 
 if (require.main === module) {
     const { serve } = require('./smoke');
