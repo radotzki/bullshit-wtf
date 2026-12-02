@@ -16,8 +16,21 @@
  * opened from it is still credited to home-tonight-he. After the last day the link is the Hebrew
  * home again, with no release: the code freezes over the holiday. The English line never changes.
  *
+ * On the eight candle evenings (HANUKKAH_CANDLES, 4 to 11 December 2026) the Hebrew line and its
+ * message also name tonight's candle ("הערב נר שלישי של חנוכה"), so a group that played on the second
+ * night gets a new, timely ask on the third. Which candle is tonight's goes by the clock in Israel
+ * (tonightCandle): a candle's day runs from EVENING_TURNS_AT (05:00) to 05:00 the next morning, the
+ * same turn as the final screen's night (hanukkah-night.ts). So from 05:00 on Friday 4 December the
+ * line says the first candle is tonight, a game at 00:40 is still that night's, and the morning after
+ * a candle already asks for the next one: an invite sent in the daytime is for the coming evening.
+ * Not sundown: the ask is for tonight, and it is sent before the candle as often as after it. Outside
+ * those days the line and message are #297's: the Hanukkah message on 3 December and 12 December
+ * (from 05:00), the plain ones before and after.
+ *
  * Kept free of Angular so it can be tested in Node (test/tonight-line.test.js).
  */
+
+import { EVENING_TURNS_AT, HANUKKAH_CANDLES } from '../../components/host-ask/host-ask';
 
 const SITE = 'https://bullshit.wtf';
 
@@ -54,6 +67,42 @@ export function israelDay(now: Date): string {
     return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
+/** Hebrew ordinals of a candle (נר is masculine), first to eighth. */
+export const CANDLE_ORDINALS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
+
+/**
+ * Tonight's candle at `now`, 1 to 8, by the clock in Israel: the candle of the Israel date of
+ * `now` less EVENING_TURNS_AT hours, so its day runs from 05:00 to 05:00 the next morning. Null on
+ * any other day, and for any language but Hebrew.
+ */
+export function tonightCandle(lang: string, now: Date = new Date()): number | null {
+    if (lang !== 'he') {
+        return null;
+    }
+    const day = israelDay(new Date(now.getTime() - EVENING_TURNS_AT * 3600 * 1000));
+    const ms = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+    const n = Math.round((ms(day) - ms(HANUKKAH_CANDLES.first)) / (24 * 3600 * 1000)) + 1;
+    const last = Math.round((ms(HANUKKAH_CANDLES.last) - ms(HANUKKAH_CANDLES.first)) / (24 * 3600 * 1000)) + 1;
+    return n >= 1 && n <= last ? n : null;
+}
+
+/**
+ * The candle's words: "נר שלישי של חנוכה". With `last`, the eighth is "נר שמיני ואחרון של חנוכה" (in the
+ * message; the line under Start keeps it short enough for one row on a 360px phone).
+ */
+export function candleName(n: number, last = false): string {
+    return `נר ${CANDLE_ORDINALS[n - 1]}${last && n === CANDLE_ORDINALS.length ? ' ואחרון' : ''} של חנוכה`;
+}
+
+/** The Hebrew line and message on a candle evening, naming tonight's candle. */
+export function candleStrings(n: number): TonightStrings {
+    return {
+        line: `הערב ${candleName(n)}: שלחו לקבוצה`,
+        message: `הערב ${candleName(n, true)} 🕎 אחרי ההדלקה משחקים בולשיט: ממציאים תשובות ומנסים לעבוד `
+            + 'אחד על השני, בטלפונים. חינם, בלי אפליקציה. באים?',
+    };
+}
+
 /** Whether the Hebrew line shares the Hanukkah page at `now`. */
 export function hanukkahShare(lang: string, now: Date = new Date()): boolean {
     if (lang !== 'he') {
@@ -81,6 +130,10 @@ const hanukkahMessage = 'בולשיט: משחק חברה לחנוכה, בטלפ�
     + 'חינם, בלי אפליקציה. משחקים הערב?';
 
 export function tonightStrings(lang: string, now: Date = new Date()): TonightStrings {
+    const candle = tonightCandle(lang, now);
+    if (candle) {
+        return candleStrings(candle);
+    }
     if (hanukkahShare(lang, now)) {
         return { line: words.he.line, message: hanukkahMessage };
     }
