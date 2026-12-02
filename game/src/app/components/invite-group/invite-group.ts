@@ -1,14 +1,16 @@
 /**
- * INVITE ANOTHER GROUP: the ask half of guests see when a game ends, in place of "start your own
- * game" (host-ask.ts). START MY OWN GAME opens a lobby now, when the friends the guest could host
- * are somewhere else. This ask has the guest pick a night and send a link to those friends; the link
- * is a crew page ("Noa's table"), so they say "I'm in" there and on the night the guest opens the
- * lobby and hosts (see pages/crew/crew-night.ts).
+ * INVITE ANOTHER GROUP: the words, message, link and calendar entry of the invite sheet
+ * (invite-group.component). A guest picks a night and sends a link to friends somewhere else; the
+ * link is a crew page ("Noa's table"), so they say "I'm in" there and on the night the guest opens
+ * the lobby and hosts (see pages/crew/crew-night.ts).
  *
- * A 50/50 test by browser. Kept free of Angular so it can be tested in Node.
+ * It was a 50/50 test on guests' final screens (15-23 Nov 2026): 90 guests saw it, 1 opened the
+ * sheet, 0 sent. The test is over and every guest gets "start your own game" (host-ask.ts). The
+ * sheet lives on as PLAN IT FOR LATER in the lone host's lobby (mode="plan"); its "ask" mode is no
+ * longer placed on any screen. Kept free of Angular so it can be tested in Node.
  */
 import { CalendarEvent, nightLabel } from '../../pages/crew/next-night';
-import { HANUKKAH_CANDLES, hanukkahEvening } from '../host-ask/host-ask';
+import { HANUKKAH_CANDLES } from '../host-ask/host-ask';
 
 const SITE = 'https://bullshit.wtf';
 
@@ -26,48 +28,6 @@ export const TABLE_VIA = 'table';
  * like every game today's ask brings, so `campaign LIKE 'after-game%'` still counts them all.
  */
 export const INVITE_NOW_TAG = 'after-game-invite';
-
-/** A tester's switch: localStorage BS_HOST_INVITE = 'new' or 'classic' puts this browser in that half. */
-export const INVITE_HALF_KEY = 'BS_HOST_INVITE';
-
-export type InviteHalf = 'new' | 'classic';
-
-/**
- * Which half of the test a browser is in, from its anonymous id: one bit of a small hash of
- * 'host-invite:' + id, so a browser keeps its half from game to game and the halves are even. Null
- * for a browser with no id (sign-in failed): it keeps today's ask and is not in the test. Every
- * phone that shows an ask sends a `seen-new` or `seen-classic` row, so the split is measured.
- */
-export function inviteHalf(uid: string | null | undefined, forced?: string | null): InviteHalf | null {
-    if (forced === 'new' || forced === 'classic') {
-        return forced;
-    }
-    if (!uid || typeof uid !== 'string') {
-        return null;
-    }
-    const text = 'host-invite:' + uid;
-    // h = h * 131 + code, kept under a prime just below 2^32 (every step stays an exact integer).
-    let h = 7;
-    for (let i = 0; i < text.length; i++) {
-        h = (h * 131 + text.charCodeAt(i)) % 4294967291;
-    }
-    // Two more rounds, so ids that differ in one late character still part ways.
-    h = (h * 1000003 + 12345) % 4294967291;
-    h = (h * 1000003 + 12345) % 4294967291;
-    return Math.floor(h / 65536) % 2 === 1 ? 'new' : 'classic';
-}
-
-// Hanukkah. The pack's own guest ask ("Lighting with the other side of the family?", "another
-// candle tomorrow") wins on its evenings: every guest of a Hanukkah game keeps today's ask then, and
-// none of them is in this test.
-
-/**
- * Is the Hanukkah ask on for this game, now? The evenings that ask speaks of Hanukkah, from the eve
- * of the first candle to the eighth, an evening running on past midnight (hanukkahEvening).
- */
-export function candleEvening(now: Date, pack?: string | null): boolean {
-    return hanukkahEvening(now, pack) !== null;
-}
 
 /**
  * Does the message for this night speak of Hanukkah? Only after a Hanukkah game, and only for a night
