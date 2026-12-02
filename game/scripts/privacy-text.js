@@ -5,6 +5,20 @@
 //   games:    the Realtime Database, games/<PIN>; old-games.ts moves players' parts out of reach, erases nothing
 //   crews:    functions/src/controllers/crew.ts, crew-night.ts (the night's date and who said "I'm in"); daily group rounds: daily-store.ts eraseOldRounds (nine days)
 //   errors:   game/src/app/sentry (setSentryUser: the uid; reportError: the PIN; Sentry keeps the IP); fonts and icons: game/src/index.html
+//   ads:      the Google tag in game/src/index.html (BS:GTAG); what it sends is set in Tag Manager. As read on 30 Nov 2026
+//             (19:11 UTC): one Google Ads destination, "Outbound clicks" off and the other five automatic events on,
+//             "Allow user-provided data capabilities" off, no consent setting. Google's help lists what each event
+//             carries (support.google.com/analytics/answer/9216061): no field's value. With Outbound clicks off, a
+//             click on a WhatsApp or Google Calendar link (share.service.ts whatsappUrl, next-night.ts googleEventUrl),
+//             whose address holds the message's words, is not sent; if that switch goes back on, the page must say so
+//             again. "File downloads" is on: no link on the site ends in one of Google's file extensions (the calendar
+//             and picture files are blob: links made in the browser). The hold by time zone is the script in the
+//             BS:GTAG block.
+//             With every event a page also sends, by Google's list (support.google.com/analytics/answer/9234069):
+//             its address, its title, the address of the page before it, the browser's language and the screen's
+//             size. A player's words sit in three of those: the daily puzzle's link for a lie (seo/daily-core.js
+//             foolUrl, in the address, and so in the next page's "page before"), and a join link's title
+//             (functions/src/controllers/join-preview.ts personalize: the host's nickname; the app never resets it).
 //   portal:   game/src/app/portal (CrazyGames username and language)
 // No contact address: the site shows none, so questions go to the public repository's issues.
 
@@ -17,7 +31,7 @@ const en = {
     title: 'Privacy',
     pageTitle: 'Privacy · Bullshit',
     other: { href: '/he/privacy', label: 'בעברית' },
-    updated: 'Last updated 21 November 2026',
+    updated: 'Last updated 30 November 2026',
     intro: 'Bullshit is a party trivia game you play on your phone or computer. This page says what the game keeps, and why.',
     sections: [
         {
@@ -42,7 +56,7 @@ const en = {
         {
             h: 'What a visit keeps',
             p: ['For each page you open: the page, its language, the kind of device and browser, the site that sent you, the tag on '
-                + 'the link, and how long the page took to load. No IP address and no name.'],
+                + 'the link, and how long the page took to load. Our own count keeps no IP address and no name.'],
         },
         {
             h: 'Errors',
@@ -50,9 +64,26 @@ const en = {
                 + 'which browser, with your browser\'s random id, the game\'s code and your IP address.'],
         },
         {
+            h: 'Advertising',
+            p: ['We sometimes advertise the game on Google. So that Google Ads can tell which ads brought visitors, the game\'s '
+                + 'pages load a Google tag (Google Tag Manager). Through it, Google receives the address and the title of the '
+                + 'page you open, the address of the page you came from, your IP address, your browser\'s description, its '
+                + 'language and your screen\'s size, and that you moved to another page, scrolled to the end of '
+                + 'one or used a form. It may set cookies on your '
+                + 'device, and keep there the id of an ad you clicked. By Google\'s own description, none of this includes '
+                + 'what you type in a game. Two things to know: in the daily puzzle, when you '
+                + 'send a friend a fake answer of your own, the link they open carries that answer, and your name if you gave '
+                + 'one, in its own address; if they go on from it to another page of the site, that address is sent once '
+                + 'more, as the page they came from. And when you open a game\'s invitation link, the page\'s title carries '
+                + 'the host\'s nickname, and can keep it for as long as you play. The tag is not loaded when your device is set to a '
+                + 'time zone in the European Economic Area, the United Kingdom or Switzerland. Google\'s own privacy policy '
+                + 'covers what it keeps. The game shows no ads of its own.'],
+        },
+        {
             h: 'On your device',
             p: ['Your browser keeps a few things so the game remembers you: your nickname, your language, your recent games and '
-                + 'crews, your best solo score. They stay on your device. Clearing your browser\'s data for this site removes them.'],
+                + 'crews, your best solo score. They stay on your device. What Google\'s advertising keeps on your device, if '
+                + 'anything, is described under Advertising. Clearing your browser\'s data for this site removes them.'],
         },
         {
             h: 'Other services',
@@ -62,8 +93,8 @@ const en = {
         },
         {
             h: 'Why',
-            p: ['To run the game, to keep rude names and lies out of it, to count how many people play and what they enjoy, and to '
-                + 'fix what breaks.'],
+            p: ['To run the game, to keep rude names and lies out of it, to count how many people play and what they enjoy, to see '
+                + 'which of our ads bring players, and to fix what breaks.'],
         },
         {
             h: 'How long',
@@ -89,7 +120,7 @@ const he = {
     title: 'פרטיות',
     pageTitle: 'פרטיות · בולשיט',
     other: { href: '/privacy', label: 'In English' },
-    updated: 'עודכן ב-21 בנובמבר 2026',
+    updated: 'עודכן ב-30 בנובמבר 2026',
     intro: 'בולשיט הוא משחק טריוויה למסיבות שמשחקים מהטלפון או מהמחשב. בעמוד הזה כתוב מה המשחק שומר, ולמה.',
     sections: [
         {
@@ -113,7 +144,7 @@ const he = {
         {
             h: 'מה ביקור שומר',
             p: ['על כל עמוד שפותחים: העמוד, השפה שלו, סוג המכשיר והדפדפן, האתר ששלח אתכם, התג שעל הקישור, וכמה זמן העמוד נטען. '
-                + 'בלי כתובת IP ובלי שם.'],
+                + 'בספירה שלנו אין כתובת IP ואין שם.'],
         },
         {
             h: 'תקלות',
@@ -121,9 +152,22 @@ const he = {
                 + 'יחד עם המזהה האקראי של הדפדפן, קוד המשחק וכתובת ה-IP שלכם.'],
         },
         {
+            h: 'פרסום',
+            p: ['לפעמים אנחנו מפרסמים את המשחק בגוגל. כדי ש-Google Ads תדע אילו מודעות הביאו מבקרים, עמודי המשחק טוענים תג של '
+                + 'Google (Google Tag Manager). דרכו Google מקבלת את הכתובת ואת הכותרת של העמוד שפתחתם, את כתובת העמוד '
+                + 'שממנו הגעתם, את כתובת ה-IP, את תיאור הדפדפן, את השפה שלו ואת גודל המסך, '
+                + 'וגם שעברתם לעמוד אחר, שגללתם עד סוף העמוד או שהשתמשתם בטופס. היא עשויה '
+                + 'לשמור קובצי Cookie במכשיר, ולשמור בו את המזהה של מודעה שלחצתם עליה. לפי התיאור של Google עצמה, כל זה לא '
+                + 'כולל את מה שאתם כותבים במשחק. שני דברים שכדאי לדעת: בחידה היומית, כששולחים לחבר תשובה מומצאת משלכם, הקישור שהוא פותח מכיל בכתובת שלו את התשובה, ואת '
+                + 'השם שלכם אם כתבתם אותו; ואם הוא ממשיך ממנו לעמוד אחר באתר, הכתובת הזאת נשלחת שוב, בתור העמוד שממנו '
+                + 'הגיע. וכשפותחים קישור הזמנה למשחק, כותרת העמוד כוללת את הכינוי של מי שפתח את המשחק, ויכולה להישאר כך '
+                + 'כל זמן שמשחקים. התג לא נטען כשהמכשיר שלכם מוגדר לאזור זמן של האזור הכלכלי האירופי, של בריטניה או של שווייץ. '
+                + 'מדיניות הפרטיות של Google חלה על מה שהיא שומרת. במשחק עצמו אין פרסומות.'],
+        },
+        {
             h: 'במכשיר שלכם',
             p: ['הדפדפן שומר כמה דברים כדי שהמשחק יזכור אתכם: הכינוי, השפה, המשחקים והחבורות האחרונים שלכם, השיא שלכם במשחק לבד. הם נשארים '
-                + 'במכשיר. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
+                + 'במכשיר. על מה שהפרסום של Google שומר במכשיר, אם בכלל, כתוב תחת פרסום. מחיקת נתוני האתר בדפדפן מוחקת אותם.'],
         },
         {
             h: 'שירותים אחרים',
@@ -132,8 +176,8 @@ const he = {
         },
         {
             h: 'למה',
-            p: ['כדי להפעיל את המשחק, כדי להרחיק ממנו שמות ושקרים גסים, כדי לספור כמה אנשים משחקים ומה הם אוהבים, וכדי לתקן '
-                + 'את מה שנשבר.'],
+            p: ['כדי להפעיל את המשחק, כדי להרחיק ממנו שמות ושקרים גסים, כדי לספור כמה אנשים משחקים ומה הם אוהבים, כדי לראות '
+                + 'אילו מודעות שלנו מביאות שחקנים, וכדי לתקן את מה שנשבר.'],
         },
         {
             h: 'לכמה זמן',

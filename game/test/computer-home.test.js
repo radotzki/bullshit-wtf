@@ -26,9 +26,17 @@ const ts_ = read('desktop-landing', 'desktop-landing.component.ts');
 const phone = read('mobile-landing', 'mobile-landing.component.html');
 
 test('the computer home shows the phone home\'s pitch and picture, word for word', () => {
-    assert.ok(html.includes('<p class="pitch">{{ t.pitch }}</p>'));
+    // The pitch is t.pitch, cut only so a hyphenated word stays whole on a line: the parts join back word for word.
+    assert.ok(html.includes('<p class="pitch"><ng-container *ngFor="let part of pitch; let odd = odd">'));
+    assert.match(ts_, /this\.pitch = this\.t\.pitch\.split\(\/\(\\S\+-\\S\+\)\/\)/);
+    for (const lang of ['en', 'he']) {
+        const pitch = homeStrings(lang).pitch;
+        const parts = pitch.split(/(\S+-\S+)/);
+        assert.strictEqual(parts.join(''), pitch);
+        if (lang === 'en') assert.ok(parts.filter((p, i) => i % 2).includes('made-up'), '"made-up" is kept whole');
+    }
     // The picture is the phone's own markup: same words, same frames.
-    const picture = s => s.slice(s.indexOf('<div class="picture"'), s.indexOf('<div class="dots"'))
+    const picture = s => s.slice(s.indexOf('<div class="picture"'), s.indexOf('<!-- end of the picture -->'))
         .replace(/ \*ngIf="picture"/, '').replace(/\s+/g, ' ');
     assert.strictEqual(picture(html), picture(phone));
     assert.match(ts_, /this\.p = pictureStrings\(locale\)/, 'the picture follows the language switch');

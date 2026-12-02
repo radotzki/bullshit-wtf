@@ -93,6 +93,7 @@ const about = `
       <a href="/?lang=en" hreflang="en" lang="en">Bullshit in English</a></p>
     <p>מחפשים את משחק הקלפים? כאן מוסבר <a href="/he/bullshit-card-game">איך משחקים בולשיט בקלפים</a>.</p>
     <noscript><p>המשחק עצמו צריך JavaScript פעיל בדפדפן.</p></noscript>
+    <p class="bs-legal"><a href="/he/privacy">פרטיות</a> · <a href="/he/terms">תנאי שימוש</a></p>
   </main>
   `;
 
@@ -108,7 +109,14 @@ function swap(page, name, inner) {
 // The loading card inside <app-root>, shown until the app draws: in Hebrew, right to left.
 const loading = '<div id="bs-load" role="status" lang="he" dir="rtl"><b>בולשיט</b><i></i><span>המשחק נטען…</span></div>';
 
+// The fonts the page fetches early: the Hebrew files of the two faces (src/assets/fonts).
+const fonts = `
+  <link rel="preload" href="/assets/fonts/karantina-hebrew-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/rubik-hebrew-var.woff2" as="font" type="font/woff2" crossorigin>
+  `;
+
 let out = swap(html, 'META', hebrewMeta);
+out = swap(out, 'FONTS', fonts);
 out = swap(out, 'LOAD', loading);
 out = swap(out, 'LD', `\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  `);
 out = swap(out, 'ABOUT', about);
@@ -120,5 +128,20 @@ out = out
     .replace(/<html lang="en"([ >])/, '<html lang="he" dir="rtl"$1')
     .replace(/<title>[^<]*<\/title>/, () => `<title>${pageTitle}</title>`);
 
+// The same text in the other language, kept inert in a <template> right after the block, so a home
+// that runs in the other language shows its own (services/home-about.ts, matchAboutLanguage): the
+// English "/" in Hebrew (a browser that chose Hebrew once, or the menu's switch), and /he in English.
+// A <template> draws nothing, and a search engine reads each page's own text only.
+function keepOther(page, lang, inner) {
+    const id = `bs-about-${lang}`;
+    if (page.includes(`<template id="${id}">`)) {
+        return page;
+    }
+    return page.replace('<!-- BS:ABOUT:END -->', () => `<!-- BS:ABOUT:END -->\n  <template id="${id}">${inner}</template>`);
+}
+const english = /<!-- BS:ABOUT:START -->([\s\S]*?)<!-- BS:ABOUT:END -->/.exec(html)[1];
+out = keepOther(out, 'en', english);
+
 fs.writeFileSync(path.join(dist, 'he.html'), out);
-console.log('build-he: wrote dist/he.html');
+fs.writeFileSync(path.join(dist, 'index.html'), keepOther(html, 'he', about));
+console.log('build-he: wrote dist/he.html, and the Hebrew text into dist/index.html');

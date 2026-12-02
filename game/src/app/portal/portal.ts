@@ -7,7 +7,7 @@
  * - every game it creates carries the campaign tag `portal-crazygames` (a play-test tag wins);
  * - invites use CrazyGames' invite links, never a bullshit.wtf address;
  * - no link leaves for the playable site (CrazyGames' rules: no links to a playable web version), bar the
- *   privacy page, which has no way into the game;
+ *   privacy page (and the terms page, once the build writes it), which have no way into the game;
  * - nothing on the home or the create page offers the kids' questions (CrazyGames takes no games for children).
  * Off the portal path nothing here changes anything.
  */
@@ -96,12 +96,16 @@ const ALLOWED_HOSTS = /(^|\.)crazygames\.com$|^wa\.me$|^api\.whatsapp\.com$/;
 /** The site's privacy pages (scripts/build-privacy.js): no way into the game, so the portal may link to them. */
 const PRIVACY_PATH = /^\/(he\/)?privacy$/;
 
+/** The site's terms pages, written by the same script only once the terms text has no blank left. */
+const TERMS_PATH = /^\/(he\/)?terms$/;
+
 /**
  * Whether a link must not open in the portal: any web address but CrazyGames' (and WhatsApp's, for
  * an invite), this site's own pages included (the search pages, the daily puzzle, a crew page:
  * all playable). In-app routes (#/...), blob: downloads and the like stay.
+ * termsReady: whether the build wrote the terms page (TERMS_READY); until then /terms stays blocked.
  */
-export function blockedLink(href: string | null | undefined, base: string): boolean {
+export function blockedLink(href: string | null | undefined, base: string, termsReady = false): boolean {
     const raw = String(href || '').trim();
     if (!raw || raw.charAt(0) === '#') {
         return false;
@@ -125,6 +129,10 @@ export function blockedLink(href: string | null | undefined, base: string): bool
     }
     // The privacy page, on this site: CrazyGames allows a privacy-policy link in the game.
     if (here && url.origin === here.origin && PRIVACY_PATH.test(url.pathname) && !url.search) {
+        return false;
+    }
+    // The terms page, on this site, once it exists.
+    if (termsReady && here && url.origin === here.origin && TERMS_PATH.test(url.pathname) && !url.search) {
         return false;
     }
     return !ALLOWED_HOSTS.test(url.hostname);
@@ -329,6 +337,9 @@ export interface PortalHomeStrings {
     /** The foot's link to the privacy page (CrazyGames allows a privacy link; it opens in a new tab). */
     privacy: string;
     privacyHref: string;
+    /** The link to the terms page, beside it. Shown only when the build wrote that page (TERMS_READY). */
+    terms: string;
+    termsHref: string;
 }
 
 export const PORTAL_HOME_STRINGS: { en: PortalHomeStrings; he: PortalHomeStrings } = {
@@ -347,6 +358,8 @@ export const PORTAL_HOME_STRINGS: { en: PortalHomeStrings; he: PortalHomeStrings
         options: 'More options: language, length',
         privacy: 'Privacy',
         privacyHref: '/privacy',
+        terms: 'Terms',
+        termsHref: '/terms',
     },
     he: {
         pitch: 'עובדים על החברים עם תשובות מומצאות לשאלות טריוויה מוזרות אבל נכונות.',
@@ -363,6 +376,8 @@ export const PORTAL_HOME_STRINGS: { en: PortalHomeStrings; he: PortalHomeStrings
         options: 'עוד אפשרויות: שפה, אורך',
         privacy: 'פרטיות',
         privacyHref: '/he/privacy',
+        terms: 'תנאי שימוש',
+        termsHref: '/he/terms',
     },
 };
 

@@ -82,6 +82,11 @@ export interface PictureStrings {
     fooled: string;
     yourLie: string;
     theTruth: string;
+    /** The stamp that lands on each lie in the picture (the game's own name), and on the truth. */
+    stampLie: string;
+    stampTrue: string;
+    /** The card's small label: which question of the game this is. */
+    label: string;
 }
 
 const picture: { en: PictureStrings; he: PictureStrings } = {
@@ -100,6 +105,9 @@ const picture: { en: PictureStrings; he: PictureStrings } = {
         fooled: 'Ben picked it',
         yourLie: 'your lie',
         theTruth: 'THE TRUTH',
+        stampLie: 'BULLSHIT',
+        stampTrue: 'TRUE',
+        label: 'Question 1 of 7',
     },
     he: {
         alt: 'כך נראה סיבוב. מופיעה עובדה מוזרה עם חלק חסר: החיה הלאומית של סקוטלנד היא. '
@@ -116,6 +124,9 @@ const picture: { en: PictureStrings; he: PictureStrings } = {
         fooled: 'בן נפל בזה',
         yourLie: 'השקר שלכם',
         theTruth: 'האמת',
+        stampLie: 'בולשיט',
+        stampTrue: 'אמת',
+        label: 'שאלה 1 מתוך 7',
     },
 };
 

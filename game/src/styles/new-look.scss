@@ -1,0 +1,943 @@
+// =============================================================================================
+// Bullshit, the new look: the game (the Angular client).
+//
+// One style layer over the site as it is. It changes no markup, no class name and no word.
+// Import it as the LAST line of game/src/styles.scss.
+//
+// Why every rule sits under `:root:not(#nl)`: a component's own style sheet is added to the page
+// after the global one, so at equal weight the component wins. The prefix gives every rule here
+// the weight of an id, so the layer wins whatever order the styles arrive in, without touching
+// the 30 component style files that open pull requests also touch. When a screen's own .scss is
+// next rewritten, its rules here can move into it and lose the prefix.
+// =============================================================================================
+@use 'tokens' as t;
+
+// Where the font files are, as seen from the compiled style sheet.
+$font-dir: 'fonts/' !default;
+// true: the whole site. false: Build 1, the pages before a game only. With false the layer is on
+// only while <html> carries the class bs-new-look, which the app sets from the address on every page
+// change (src/app/services/new-look.ts): the phone home, the computer home, create, join, how to
+// play, present. Every other page looks exactly as it does today: the game's own screens, the crew
+// and challenge pages, the portal home, and any page a later change adds. Parts 7 to 14 are left out
+// of the file. A class, and not a `:has()` test of what is on screen: with that test the browser
+// restyled the whole page on every change to it, on game screens too.
+$whole-game: true !default;
+$root: ':root:not(#nl)';
+@if not $whole-game {
+  $root: ':root.bs-new-look:not(#nl)';
+}
+
+@include t.fonts($font-dir);
+
+:root { @include t.tokens; }
+
+// Icons: seventeen small drawings as masks, in place of the 100 KB icon font from another site.
+$icons: (
+  home: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  plus-square: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 4v4H7v2h4v4h2v-4h4v-2h-4V7z",
+  gamepad: "M7 7h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7.500 2h-5A4 4 0 0 1 2 14v-2a5 5 0 0 1 5-5zm0 3v2H5v2h2v2h2v-2h2v-2H9v-2zm9.500 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z",
+  share-square-o: "M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z",
+  television: "M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6z",
+  graduation-cap: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.500c2.200 0 3.800 1.400 3.800 3.300 0 1.500-.800 2.300-1.800 3-.800.600-1 .900-1 1.700h-2c0-1.600.600-2.300 1.600-3 .800-.600 1.200-.900 1.200-1.600 0-.800-.700-1.400-1.800-1.400s-1.900.600-2.100 1.700l-2-.400c.400-2 2-3.300 4.100-3.300zM11 16h2v2h-2z",
+  whatsapp: "M12 3a9 9 0 0 0-7.800 13.500L3 21l4.600-1.200A9 9 0 1 0 12 3zm-3.300 4.600c.300 0 .500 0 .700.500l.800 1.900c.100.200 0 .500-.100.700l-.600.700c.700 1.300 1.700 2.300 3.100 3l.800-.900c.200-.200.400-.300.700-.200l1.900.900c.300.100.400.300.400.600 0 1.100-1 1.900-2.100 1.900-3.500-.200-7-3.600-7.200-7.100 0-1 .700-2 1.600-2z",
+  link: "M10 7H7a5 5 0 0 0 0 10h3v-2H7a3 3 0 0 1 0-6h3zm4 0v2h3a3 3 0 0 1 0 6h-3v2h3a5 5 0 0 0 0-10zM8 11h8v2H8z",
+  check: "M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z",
+  download: "M11 3h2v9l3.500-3.500 1.400 1.400L12 15.800 6.100 9.900l1.400-1.400L11 12zM4 18h16v3H4z",
+  share-alt: "M18 2a3 3 0 1 1-2.800 4.100L8.900 9.800a3 3 0 0 1 0 4.400l6.300 3.700A3 3 0 1 1 14 19.600l-6.300-3.700a3 3 0 1 1 0-7.800L14 4.400A3 3 0 0 1 18 2z",
+  trophy: "M7 3h10v2h4v3a4 4 0 0 1-4.200 4A5 5 0 0 1 13 15.900V18h3v3H8v-3h3v-2.100A5 5 0 0 1 7.200 12 4 4 0 0 1 3 8V5h4zm0 4H5v1a2 2 0 0 0 2 2zm10 0v3a2 2 0 0 0 2-2V7z",
+  calendar: "M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm-2 8v9h14v-9z",
+  calendar-check-o: "M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3zm-2 8v9h14v-9zm5.700 7.300L8 14.600l1.400-1.400 1.300 1.300 3.900-3.900L16 12z",
+  user-plus: "M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 10c4 0 7 2 7 5v1H3v-1c0-3 3-5 7-5zm9-7h2v2h2v2h-2v2h-2v-2h-2V9h2z",
+  play-circle: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 5.500 7 4.500-7 4.500z",
+  repeat: "M12 4a8 8 0 0 1 7.700 6H22l-3.500 4-3.500-4h2.600A6 6 0 1 0 18 14.600l1.800.900A8 8 0 1 1 12 4z",
+);
+@function icon($d) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='#{$d}'/%3E%3C/svg%3E");
+}
+
+// Under the same root as the rest: in Build 1 the game's own screens keep the icon font's drawings,
+// so they stay exactly as they are (src/index.html still loads that font).
+#{$root} {
+  .fa {
+    display: inline-block;
+    width: 1em; height: 1em;
+    vertical-align: -.14em;
+    background: currentColor;
+    font-size: inherit;
+    -webkit-mask: icon("M12 5 19 12 12 19 5 12z") center / contain no-repeat;
+    mask: icon("M12 5 19 12 12 19 5 12z") center / contain no-repeat;
+    &::before { content: none; }
+  }
+  @each $name, $d in $icons {
+    .fa-#{$name} { -webkit-mask-image: icon($d); mask-image: icon($d); }
+  }
+}
+
+#{$root} {
+  // ===========================================================================================
+  // 1. Base: one text family everywhere, the table behind everything
+  // ===========================================================================================
+  & { background: var(--nl-night-deep); }
+  body {
+    @include t.table-background;
+    min-height: 100vh;
+    color: var(--nl-paper);
+    font-family: var(--nl-text);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  // The old display faces were set element by element. One family now, inherited.
+  :where(body *), .rtl { font-family: inherit; letter-spacing: normal; }
+  // Inside a game, text takes its colour from where it sits (night or paper), not from the old grey.
+  // Kept at the lowest weight in this file, so every rule below can still colour its own text.
+  :where(.game-container *:not(svg):not(svg *)) { color: inherit; }
+  ::selection { background: var(--nl-gold); color: var(--nl-ink); }
+
+  // ===========================================================================================
+  // 2. Buttons: stickers. Coral is the next step, gold the helper, paper the quiet one.
+  // ===========================================================================================
+  .button {
+    @include t.sticker(var(--nl-paper));
+    @include t.pressable;
+    height: auto;
+    min-height: var(--nl-tap);
+    padding: .5em 1.1em;
+    font-weight: 800;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    white-space: normal;
+    text-decoration: none;
+    margin-bottom: var(--nl-drop);     // room for the shadow, so stacked buttons never touch
+  }
+  .button.is-primary { background: var(--nl-coral); color: var(--nl-ink); }
+  .button.is-primary:hover, .button.is-primary:focus { background: var(--nl-coral); color: var(--nl-ink); border-color: var(--nl-ink); }
+  .button.is-info { background: var(--nl-gold); color: var(--nl-ink); }
+  .button.is-success { background: var(--nl-whatsapp); color: var(--nl-ink); }
+  .button.is-primary.is-outlined { background: var(--nl-paper); color: var(--nl-ink); border-color: var(--nl-ink); }
+  .button.is-medium { font-size: 1.35rem; min-height: 56px; }
+  .button.is-large { font-size: 1.6rem; min-height: 64px; }
+  .button.is-text {
+    background: none; border-color: transparent; box-shadow: none; color: var(--nl-gold);
+    text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 700;
+    &:active { transform: none; box-shadow: none; }
+  }
+  .button[disabled], .button.is-disabled {
+    // Not ready yet: flat, greyed, already down. Reads the same on night and on paper.
+    opacity: 1;
+    background: #b3a4c4;
+    color: rgba(21, 10, 34, .62);
+    border-color: rgba(21, 10, 34, .62);
+    box-shadow: none;
+    transform: translateY(2px);
+  }
+  .button.is-loading { color: transparent; }
+  .button.is-loading::after { border-color: transparent transparent var(--nl-ink) var(--nl-ink); }
+
+  // ===========================================================================================
+  // 3. Fields
+  // ===========================================================================================
+  .input, .textarea {
+    height: auto;
+    min-height: 54px;
+    padding: 10px 16px;
+    background: #fff;
+    color: var(--nl-ink);
+    border: var(--nl-line) solid var(--nl-ink);
+    border-radius: var(--nl-r);
+    box-shadow: inset 0 3px 0 rgba(21, 10, 34, .10);
+    font-size: 1.3rem;
+    font-weight: 700;
+    &::placeholder { color: #8c7a9c; font-weight: 500; opacity: 1; }
+    &:focus, &.is-focused { border-color: var(--nl-ink); box-shadow: inset 0 3px 0 rgba(21, 10, 34, .10), 0 0 0 4px var(--nl-gold); outline: none; }
+  }
+  .input.is-large { font-size: 1.9rem; min-height: 64px; text-align: center; letter-spacing: .12em; }
+  input[type="radio"], input[type="checkbox"] { accent-color: var(--nl-coral); width: 22px; height: 22px; margin: 0; flex: none; }
+  .notification.is-danger {
+    @include t.sticker(#ffe1dc, var(--nl-red-ink));
+    box-shadow: none;
+    font-weight: 700;
+  }
+  .progress {
+    height: 10px;
+    border-radius: 0;
+    background: var(--nl-night-deep);
+    &::-webkit-progress-bar { background: var(--nl-night-deep); }
+    &::-webkit-progress-value { background: linear-gradient(90deg, var(--nl-gold), var(--nl-coral)); border-radius: 0 6px 6px 0; }
+    &::-moz-progress-bar { background: linear-gradient(90deg, var(--nl-gold), var(--nl-coral)); }
+  }
+  [dir="rtl"] .progress::-webkit-progress-value { border-radius: 6px 0 0 6px; }
+  .box {
+    @include t.sticker(var(--nl-paper));
+    padding: 14px 16px;
+    &:not(:last-child) { margin-bottom: 14px; }
+  }
+  .modal-background { background: rgba(24, 10, 41, .82); }
+  .modal-content {
+    @include t.sticker(var(--nl-paper));
+    border-radius: var(--nl-r-l);
+    overflow: hidden;
+    max-width: min(92vw, 480px);
+    .modal-card-body { background: none; color: var(--nl-ink); padding: 24px 20px 12px; }
+    .modal-card-foot { background: none; border: 0; padding: 12px 20px 20px; gap: 10px; flex-wrap: wrap; }
+    .title { color: var(--nl-ink); font: 700 2.6rem/1 var(--nl-display); }
+    .modal-card-foot .button { flex: 1 1 auto; }
+  }
+
+  // ===========================================================================================
+  // 4. The pages before a game: create, join, how to play, present, crew
+  // ===========================================================================================
+  .arcade-form {
+    position: relative;
+    min-height: 100vh;
+    height: auto;
+    width: 100%;
+    background: none;
+    padding-bottom: 40px;
+    .title-area { padding: 22px 16px 0; color: var(--nl-paper); text-shadow: none; }
+    .title {
+      display: inline-block;
+      margin: 0 0 6px;
+      color: var(--nl-gold);
+      font: 700 clamp(64px, 20vw, 104px)/.9 var(--nl-display);
+      letter-spacing: .02em;
+      text-shadow: 0 5px 0 var(--nl-ink);
+      transform: rotate(-3deg);
+      cursor: pointer;
+    }
+    .sub-title { margin: 6px 0 14px; color: var(--nl-paper); font-size: 20px; font-weight: 700; }
+    .separator { display: none; }
+    .controls {
+      @include t.sticker(var(--nl-paper));
+      border-radius: var(--nl-r-l);
+      margin: 12px 16px 0;
+      padding: 20px 18px;
+      opacity: 1;
+      font-size: 17px;
+      text-align: start;
+      > label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--nl-soft-ink); }
+      > label:first-child { margin-top: 0; }
+    }
+    .radio.vertical, .checkbox.vertical {
+      display: flex; align-items: center; gap: 12px;
+      min-height: var(--nl-tap);
+      margin: 0 0 8px;
+      padding: 8px 14px;
+      background: #fff;
+      border: 2px solid var(--nl-ink);
+      border-radius: var(--nl-r-s);
+      color: var(--nl-ink);
+      font-weight: 600;
+      font-size: 17px;
+      &:has(input:checked) { background: var(--nl-gold); box-shadow: 0 3px 0 var(--nl-ink); }
+      &:hover { color: var(--nl-ink); }
+    }
+    .control.action { margin: 22px 16px 0; }
+    .lang-switch { color: var(--nl-paper); font-size: 14px; font-weight: 600; text-decoration: none; border: 2px solid var(--nl-plum-line); border-radius: 999px; padding: 8px 14px; }
+  }
+  .arcade-form[dir="rtl"] .title, [dir="rtl"] .arcade-form .title, .arcade-form:lang(he) .title { letter-spacing: 0; transform: rotate(3deg); }
+  .arcade-form.join-game .controls, .arcade-form .controls-wrapper .controls { width: auto; flex: 1; max-width: 460px; }
+  .arcade-form .create-game-controls-wrapper, .arcade-form .learn-wrapper { max-width: 520px; margin: 0 auto; }
+  // Create on a phone: keep the button that opens the game on the first screen. The stacked rows
+  // put it 124 px under an iPhone 13's first screen (390 by 664) once a holiday's box was added.
+  // The two pick-one groups go side by side as tiles, so language takes one row and length one
+  // row in place of five. The dot goes: the gold tile is the mark. Tick boxes keep their boxes.
+  @media (max-width: 599px) {
+    .arcade-form.create-game {
+      .control:has(> .radio.vertical) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .radio.vertical {
+        position: relative;
+        justify-content: center;
+        margin: 0;
+        padding: 6px;
+        line-height: 1.15;
+        text-align: center;
+        // Still the real radio button, for the keyboard and for screen readers: only out of sight.
+        input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+        &:has(input:checked) { font-weight: 800; }
+        &:has(input:focus-visible) { outline: 3px solid var(--nl-coral); outline-offset: 2px; }
+      }
+      // Three tiles in a row: "7 questions" breaks after the number, and the word has to fit a
+      // third of a 320 px phone in bold.
+      .control:has(> .radio.vertical:nth-child(3)) .radio.vertical { padding: 6px 2px; font-size: clamp(13px, 4.1vw, 17px); }
+      // Whatever is left over on a very short screen (or with the kids' lines open): the button
+      // stays in reach at the bottom of the screen, and the form scrolls under it.
+      .control.action { position: sticky; bottom: 12px; z-index: 1; }
+    }
+  }
+  // A short phone screen, or a browser's bars taking their share: less air, same parts.
+  @media (max-width: 599px) and (max-height: 700px) {
+    .arcade-form.create-game {
+      .title-area { padding-top: 12px; }
+      .title { font-size: clamp(52px, 16vw, 68px); margin-bottom: 2px; }
+      .sub-title { margin: 4px 0 8px; font-size: 18px; }
+      .controls { margin-top: 8px; padding: 14px 16px; }
+      .controls > label { margin-top: 12px; margin-bottom: 4px; }
+      .controls > label:first-child { margin-top: 0; }
+      .control.action { margin-top: 14px; }
+    }
+  }
+  // How to play, inside the game
+  .arcade-form.learn .controls {
+    font-size: 16.5px; line-height: 1.6; font-weight: 400;
+    h4 { margin: 22px 0 8px; font-size: 20px; font-weight: 800; text-decoration: underline; text-decoration-color: var(--nl-gold); text-decoration-thickness: .34em; text-underline-offset: -.14em; text-decoration-skip-ink: none; color: var(--nl-ink); }
+    ol, ul { margin: 8px 0; padding-inline-start: 24px; }
+    li { margin: 8px 0; }
+    ol > li::marker { font-weight: 800; color: var(--nl-coral-press); }
+    .intro { font-weight: 600; font-size: 18px; }
+    ul.points { padding: 0; list-style: none; }
+    ul.points li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; margin: 6px 0; background: #fff; border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); font-weight: 600; }
+    .value { font-weight: 800; color: var(--nl-mint-ink); }
+    .value.negative { color: var(--nl-red-ink); }
+  }
+  .arcade-form.learn .join-line { margin: 18px 16px 0; text-align: center; color: var(--nl-soft); a { color: var(--nl-gold); font-weight: 700; } }
+
+  // ===========================================================================================
+  // 5. The homes: the fact sheet
+  //
+  // Both homes (/ and /he, phone and computer) are a printed sheet, not the night table the game
+  // is played on: warm newsprint, ink type, a masthead with a double rule, and one loud colour.
+  // The game is about strange true facts and the lies around them, so the page is a fact card
+  // whose wrong answers get the game's own name stamped across them (_round-picture.scss), and
+  // the logo is that same red stamp. Create, join and the game keep the night table: pressing
+  // Start is walking from the sheet to the table.
+  //
+  // The class bs-home on <html> (services/new-look.ts) says the page is a home, so the sheet
+  // reaches the page's own background and the text under the app (6b).
+  // ===========================================================================================
+  &.bs-home {
+    --nl-sheet: #f6eedd;        // newsprint
+    --nl-sheet-dim: #eadfc8;    // a ruled band on it
+    --nl-stamp: #d2321a;        // the stamp's red (5.0:1 on the sheet)
+    --nl-ink-soft: #4a3d55;     // quiet text on the sheet (9.4:1)
+    --nl-rule: rgba(21, 10, 34, .18);
+    background: var(--nl-sheet);
+  }
+  &.bs-home body {
+    background: var(--nl-sheet);
+    color: var(--nl-ink);
+  }
+  &.bs-home ::selection { background: var(--nl-gold); color: var(--nl-ink); }
+
+  // The masthead's logo: the red stamp. Phone (span .title) and computer (h1 .title) alike.
+  @mixin stamp-logo($size) {
+    display: inline-block;
+    margin: 0;
+    padding: .06em .22em 0;
+    border: max(3px, .055em) solid var(--nl-stamp);
+    border-radius: .12em;
+    color: var(--nl-stamp);
+    font: 700 #{$size}/.92 var(--nl-display);
+    letter-spacing: .04em;
+    text-shadow: none;
+    transform: rotate(-4deg);
+  }
+
+  // ---- 5a. The phone ------------------------------------------------------------------------
+  .top-frame {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 16px;
+    padding: 18px 2px 12px;
+    background: none;
+    color: var(--nl-ink);
+    text-align: start;
+    // The masthead's double rule: a heavy line and a thin one.
+    border-bottom: 3px solid var(--nl-ink);
+    box-shadow: 0 4px 0 -1px var(--nl-sheet, var(--nl-paper)), 0 5px 0 -1px var(--nl-ink);
+    .title { @include stamp-logo(42px); }
+    &[dir="rtl"] .title { letter-spacing: 0; transform: rotate(4deg); }
+    // In the flow of the bar, not laid over it: it can never sit on the logo, in either language.
+    .lang-switch {
+      position: static; transform: none; flex: none; border: 0; border-radius: 0;
+      display: inline-flex; align-items: center; min-height: 40px; padding: 4px 2px;
+      color: var(--nl-ink); font-size: 15px; font-weight: 700;
+      text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+    }
+    @media (max-width: 359px) { .title { font-size: 36px; } }
+  }
+  .home {
+    gap: 14px;
+    padding: 16px 16px 8px;
+    min-height: 0;
+    color: var(--nl-ink);
+    .code-box {
+      order: 0;
+      background: none;
+      border: 2px dashed var(--nl-ink);
+      border-radius: var(--nl-r);
+      padding: 7px 8px 7px 12px;
+      color: var(--nl-ink);
+      .code-ask { font-size: 15px; font-weight: 700; }
+      // The hint ("GAME PIN", "קוד המשחק") is smaller than a typed code and unspaced, and the box and
+      // the button give up a little padding, so the hint shows whole from 360 px wide in both languages.
+      .code-input { height: 44px; padding: 0 6px; background: #fff; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 18px; font-weight: 800; color: var(--nl-ink); }
+      .code-input::placeholder { color: #85778f; font-size: 15px; font-weight: 500; letter-spacing: 0; }
+      .code-input:focus { outline: none; box-shadow: 0 0 0 3px var(--nl-gold); }
+      .code-join { @include t.pressable; height: 44px; padding: 0 16px; background: var(--nl-ink); color: var(--nl-sheet); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-size: 15px; font-weight: 800; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-stamp); }
+      .code-error { color: var(--nl-stamp); font-weight: 600; }
+    }
+    &[dir="rtl"] .code-box { padding: 7px 12px 7px 8px; }
+    // Narrower than 360 px: the question takes its own line, and the box and the button share the next.
+    @media (max-width: 359px) {
+      .code-box .code-ask { flex-basis: 100%; }
+    }
+    .front-door { background: none; padding: 4px 0 0; color: var(--nl-ink); }
+    // The headline: the pitch, set big in the display face.
+    .front-door .pitch { color: var(--nl-ink); font: 700 44px/.94 var(--nl-display); letter-spacing: .005em; text-align: start; text-wrap: balance; }
+    &[dir="rtl"] .front-door .pitch { font-size: 42px; line-height: 1; letter-spacing: 0; }
+    .front-door .facts {
+      margin-top: 10px; color: var(--nl-ink-soft); text-align: start;
+      font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    &[dir="rtl"] .front-door .facts { font-size: 14px; letter-spacing: 0; }
+    // A phone narrower than 390 px: the facts keep one line.
+    @media (max-width: 389px) {
+      .front-door .facts { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    }
+    &[dir="rtl"] .front-door .facts { @media (max-width: 389px) { font-size: 13px; } }
+    .front-door .daily-link { color: var(--nl-ink); font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .front-door.round { padding: 0; }
+
+    // Every other way in: ruled rows of a contents list, not a stack of cards.
+    .menu-button {
+      flex: none;
+      display: flex; align-items: center;
+      min-height: 64px;
+      padding: 10px 2px;
+      background: none;
+      color: var(--nl-ink);
+      border: 0;
+      border-top: 2px solid var(--nl-ink);
+      border-radius: 0;
+      box-shadow: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      &::after { content: "→"; flex: none; margin-inline-start: 12px; font: 700 30px/1 var(--nl-display); }
+      &:active { background: var(--nl-sheet-dim); }
+      &:focus-visible { outline: 3px solid var(--nl-gold); outline-offset: 2px; }
+    }
+    &[dir="rtl"] .menu-button::after { content: "←"; }
+    .menu-button-icon { display: none; }
+    .menu-button-text-main { font: 700 28px/1 var(--nl-display); letter-spacing: .01em; }
+    &[dir="rtl"] .menu-button-text-main { letter-spacing: 0; }
+    .menu-button-text-second { margin-top: 3px; color: var(--nl-ink-soft); font-size: 14px; font-weight: 500; line-height: 1.35; opacity: 1; }
+    .menu-button.how-to-play { border-bottom: 2px solid var(--nl-ink); }
+    // Start a game: the one loud thing on the page.
+    .menu-button.create-game {
+      @include t.sticker(var(--nl-coral));
+      @include t.pressable;
+      --nl-drop: 6px;
+      min-height: 86px;
+      margin-bottom: 6px;
+      padding: 12px 18px;
+      border-radius: 18px;
+      &::after { font-size: 44px; }
+      &:active { background: var(--nl-coral); }
+    }
+    .menu-button.create-game .menu-button-text-main { font-size: 44px; line-height: .95; }
+    .menu-button.create-game .menu-button-text-second { color: var(--nl-ink); font-weight: 600; }
+    .menu-button.join-game.is-first { min-height: 72px; }
+    .alone-line, .tonight-line, .season {
+      display: block; background: none; padding: 2px; min-height: 0; text-align: start;
+      color: var(--nl-ink); font-size: 15px; font-weight: 600;
+      text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+    }
+    .tonight-line { .fa { color: #128c4a; margin-inline-end: 4px; } }
+    // The copy under Join shows only on a short phone, where it takes the place of the one under Start.
+    .tonight-line.is-low { display: none; background: none; padding: 2px; }
+    @media (max-height: 600px) {
+      .tonight-line { display: none; }
+      .tonight-line.is-low { display: block; }
+    }
+    .season { color: var(--nl-stamp); font-weight: 700; }
+    .alone-line + .tonight-line, .create-game + .tonight-line { margin-top: -4px; }
+    // A phone narrower than 390 px: the line under Start keeps one line ("phones" never alone), and
+    // so does the line to send it to the group ("tonight" never alone). After the rules above, so it
+    // wins over them: before them, Start's own padding and arrow, and the lines' 15 px, undid it.
+    @media (max-width: 389px) {
+      .menu-button.create-game { padding-inline-end: 14px; &::after { font-size: 36px; } }
+      .menu-button.create-game .menu-button-text-second { font-size: 13px; }
+      .alone-line, .tonight-line { font-size: 14px; }
+    }
+    app-demo-clip { background: none; padding: 0; color: var(--nl-ink); }
+    // The search pages are listed, every one, in the text under the home (6b): one list, not two.
+    .search-links { display: none; }
+  }
+  .crews {
+    background: none; margin: 14px 16px 0; padding: 0;
+    .crew { margin: 0 0 8px; padding: 10px 12px; color: var(--nl-ink); background: #fff; border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); box-shadow: 0 3px 0 var(--nl-ink); }
+    .crew i, .crew-action { color: var(--nl-stamp); }
+    .crew.tonight { background: var(--nl-gold); color: var(--nl-ink); i { color: var(--nl-ink); } }
+  }
+
+  // The picture of a round: drawn by _round-picture.scss, the same on both homes. The phone gives
+  // it the whole width.
+  .home .front-door.round .picture { max-width: none; margin: 2px 0 0; }
+  .demo-clip {
+    background: none;
+    // Smaller than the clip's own 360 px: it is a glimpse of a round, not the page's main act.
+    max-width: 296px;
+    margin: var(--nl-5) auto var(--nl-2);
+    .frame { border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-l); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); overflow: hidden; background: var(--nl-paper); }
+    video { display: block; }
+    figcaption { color: var(--nl-ink-soft); font-size: 14px; font-weight: 500; }
+  }
+
+  // ---- 5b. The computer ---------------------------------------------------------------------
+  .computer-home {
+    font-size: 18px;
+    background: none;
+    color: var(--nl-ink);
+    .title-area {
+      display: flex; align-items: center; gap: 24px;
+      width: calc(100% - 64px); max-width: 1120px; margin: 0 auto; padding: 28px 0 18px !important;
+      text-align: start;
+      border-bottom: 3px solid var(--nl-ink);
+      box-shadow: 0 5px 0 -2px var(--nl-sheet, var(--nl-paper)), 0 6px 0 -2px var(--nl-ink);
+    }
+    .title { @include stamp-logo(64px); }
+    &[dir="rtl"] .title { letter-spacing: 0; transform: rotate(4deg); }
+    .sub-title { margin: 0; color: var(--nl-ink-soft); font-size: 17px; font-weight: 600; }
+    .lang-switch {
+      position: static; margin-inline-start: auto; border: 0; border-radius: 0; padding: 4px 2px;
+      display: inline-flex; align-items: center; min-height: 40px;
+      color: var(--nl-ink); font-size: 16px; font-weight: 700;
+      text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+    }
+    .front-door {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 464px;
+      align-items: center;
+      gap: 64px;
+      width: calc(100% - 64px); max-width: 1120px;
+      margin: 0 auto; padding: 44px 0 36px;
+      background: none; border: 0; border-radius: 0; box-shadow: none;
+      color: var(--nl-ink);
+    }
+    .pitch-side { max-width: 560px; }
+    .picture { width: auto; max-width: 464px; }
+    .pitch { margin: 0 0 18px; color: var(--nl-ink); font: 700 76px/.9 var(--nl-display); letter-spacing: .005em; text-wrap: balance; }
+    .facts { margin: 0 0 26px; color: var(--nl-ink-soft); font-size: 13.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: 1; }
+    .fact { color: var(--nl-ink-soft); }
+    .code-box {
+      display: flex; max-width: 440px; margin: 0 0 26px; padding: 7px 8px 7px 14px;
+      background: none; border: 2px dashed var(--nl-ink); border-radius: var(--nl-r); color: var(--nl-ink);
+      .code-ask { font-weight: 700; font-size: 16px; }
+      .code-input { flex: 1 1 0; height: 44px; background: #fff; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-weight: 800; color: var(--nl-ink); }
+      .code-join { @include t.pressable; height: 44px; padding: 0 18px; background: var(--nl-ink); color: var(--nl-sheet); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r-s); font-weight: 800; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-stamp); }
+      .code-error { color: var(--nl-stamp); }
+    }
+    &[dir="rtl"] .code-box { padding: 7px 14px 7px 8px; }
+    .host-button {
+      @include t.sticker(var(--nl-coral));
+      @include t.pressable;
+      --nl-drop: 7px;
+      display: inline-flex;
+      border-radius: 18px;
+      font: 700 48px/1 var(--nl-display);
+      letter-spacing: .01em;
+      padding: 16px 34px 14px;
+      text-shadow: none;
+      &:hover, &:focus-visible { color: var(--nl-ink); background: var(--nl-coral); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); }
+      .fa { font-size: .72em; }
+    }
+    .host-hint { color: var(--nl-ink-soft); font-weight: 500; font-size: 16px; margin-top: 16px; }
+    .alone-line, .tonight-line, .alone, .alone .daily-link { color: var(--nl-ink); font-size: 16px; font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .alone { opacity: 1; }
+    .tonight-line .fa { color: #128c4a; }
+    .other-ways {
+      gap: 0; margin-top: 26px; border-top: 2px solid var(--nl-ink);
+      a {
+        display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 0; margin-inline-end: 28px;
+        color: var(--nl-ink); font-size: 16px; font-weight: 700; text-decoration: none;
+        &:hover { color: var(--nl-stamp); }
+        .fa { display: none; }
+        &::after { content: "→"; font: 700 22px/1 var(--nl-display); }
+      }
+    }
+    &[dir="rtl"] .other-ways a::after { content: "←"; }
+    .below { width: calc(100% - 64px); max-width: 1120px; margin: 0 auto; }
+    .season { color: var(--nl-stamp); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .your-crews-title { color: var(--nl-ink); }
+    // Listed, every one, in the text under the home (6b).
+    .search-links { display: none; }
+    // The demo clip: a ruled band of the sheet, the clip on one side and its caption set as a
+    // headline on the other, so it no longer floats alone in an empty band.
+    app-demo-clip { width: calc(100% - 64px); max-width: 1120px; margin: 12px auto 0; color: var(--nl-ink); }
+    .demo-clip {
+      display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 72px;
+      max-width: none; margin: 0; padding: 40px 0 8px;
+      border-top: 2px solid var(--nl-ink);
+      text-align: start;
+      figcaption { max-width: 640px; margin: 0; color: var(--nl-ink); font: 700 64px/.92 var(--nl-display); letter-spacing: .005em; text-wrap: balance; }
+      &[dir="rtl"] figcaption { letter-spacing: 0; }
+    }
+    // A narrower window: the card goes under the words.
+    @media (max-width: 999px) {
+      .front-door { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 32px; }
+      .pitch { font-size: 60px; }
+    }
+    // A window as narrow as a phone (a phone the home didn't recognise as one, a split screen).
+    @media (max-width: 520px) {
+      .title-area, .front-door, .below { width: calc(100% - 32px); }
+      .title-area { gap: 12px; padding-top: 16px !important; }
+      .title { font-size: 40px; }
+      .sub-title { display: none; }
+      .pitch { font-size: 44px; }
+      .host-button { font-size: 38px; padding: 14px 24px 12px; }
+      app-demo-clip { width: calc(100% - 32px); }
+      .demo-clip { grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; text-align: center; figcaption { font-size: 32px; } }
+      .demo-clip .frame { width: 260px; }
+    }
+    @media (max-width: 480px) { .facts { font-size: 12px; } }
+  }
+  .computer-home[dir="rtl"] .pitch { font-size: 72px; line-height: .98; letter-spacing: 0; }
+  .computer-home[dir="rtl"] .host-button, .computer-home[dir="rtl"] .facts { letter-spacing: 0; }
+  .computer-home[dir="rtl"] .facts { font-size: 15px; }
+
+  // ===========================================================================================
+  // 6b. The text under both homes (index.html BS:ABOUT, Hebrew from scripts/build-he.js)
+  // The back of the sheet: the same words and links, set as a short article. index.html's own
+  // <style> keeps the old look for browsers without the layer.
+  // ===========================================================================================
+  .bs-about {
+    max-width: 1120px;
+    // index.html starts the text one screen down under the computer menu (data-at="d"), from when
+    // that menu was laid over the first screen. In the new look the menu is in the page's flow.
+    margin: 0 auto;
+    padding: var(--nl-7) 16px var(--nl-6);
+    background: none;
+    color: var(--nl-ink-soft);
+    font: 400 16px/1.6 var(--nl-text);
+    h2 { margin: var(--nl-6) 0 var(--nl-3); color: var(--nl-ink); font: 700 34px/1 var(--nl-display); letter-spacing: .01em; text-wrap: balance; }
+    h2:first-of-type { margin-top: 0; padding-top: var(--nl-4); border-top: 3px solid var(--nl-ink); font-size: 40px; }
+    &[dir="rtl"] h2 { letter-spacing: 0; line-height: 1.05; }
+    p { margin: 0 0 var(--nl-3); max-width: 64ch; }
+    strong { color: var(--nl-ink); font-weight: 700; }
+    a { color: var(--nl-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; &:hover { color: var(--nl-stamp); } }
+    a:focus-visible { outline: 3px solid var(--nl-gold); outline-offset: 3px; border-radius: 4px; }
+    // How it works: three numbered columns, the numbers set big in the stamp's red.
+    ol { list-style: none; counter-reset: bs-step; padding: 0; margin: 0 0 var(--nl-4); display: grid; gap: 18px; }
+    li {
+      counter-increment: bs-step;
+      position: relative;
+      min-height: 64px;
+      padding: 12px 0 0;
+      padding-inline-start: 56px;
+      border-top: 2px solid var(--nl-ink);
+      color: var(--nl-ink-soft); font-size: 15.5px; line-height: 1.45;
+      &::before { content: counter(bs-step); position: absolute; top: 12px; inset-inline-start: 0; color: var(--nl-stamp); font: 700 58px/.8 var(--nl-display); }
+      strong { display: block; color: var(--nl-ink); }
+    }
+    // More about the game: a plain index in columns. The " · " between the links stays in the
+    // page's text; at font-size 0 it takes no room, and each link brings back its own size.
+    .bs-links {
+      max-width: none;
+      columns: 2 160px; column-gap: 24px;
+      font-size: 0; line-height: 0; margin: 0 0 var(--nl-4);
+      a {
+        display: block; break-inside: avoid;
+        padding: 9px 0; min-height: 40px;
+        border-bottom: 1px solid var(--nl-rule);
+        color: var(--nl-ink); font-size: 15px; font-weight: 600; line-height: 1.35; text-decoration: none;
+        &:hover { color: var(--nl-stamp); }
+      }
+      // The other language leads off the page's language: in the stamp's red.
+      a[hreflang] { color: var(--nl-stamp); font-weight: 700; }
+    }
+    // Privacy and Terms: the page's last line, a quiet footer under the masthead's double rule.
+    .bs-legal {
+      max-width: none;
+      margin: var(--nl-6) 0 0; padding-top: var(--nl-3);
+      border-top: 3px double var(--nl-ink);
+      text-align: center; font-size: 13px; color: var(--nl-ink-soft);
+      a { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 8px; color: var(--nl-ink-soft); font-weight: 500; text-decoration-thickness: 1.5px; &:hover { color: var(--nl-stamp); } }
+    }
+    @media (min-width: 761px) {
+      padding-inline: 32px;
+      h2 { font-size: 38px; }
+      h2:first-of-type { font-size: 52px; }
+      ol { grid-template-columns: repeat(3, 1fr); gap: 28px; }
+      .bs-links { columns: 3 200px; column-gap: 32px; }
+    }
+  }
+
+  @if $whole-game {
+  // ===========================================================================================
+  // 7. Inside a game: the frame every screen shares
+  // ===========================================================================================
+  .game-container {
+    color: var(--nl-paper);
+  }
+  .game-header {
+    min-height: 60px;
+    padding: 8px 14px;
+    border-bottom: 0;
+    background: rgba(24, 10, 41, .55);
+    gap: 10px;
+    .button { min-height: 44px; min-width: 44px; padding: 6px 12px; margin-bottom: 0; --nl-drop: 3px; box-shadow: 0 3px 0 var(--nl-ink); font-size: 1.15rem; }
+    .button.is-primary.is-outlined { background: var(--nl-plum); color: var(--nl-paper); border-color: var(--nl-plum-line); box-shadow: none; }
+    .button.is-primary:not(.is-outlined) { color: var(--nl-ink); font-size: 1.3rem; padding-inline: 1.3em; }
+    .pin {
+      margin-inline: 10px 0;
+      padding: 5px 12px;
+      background: var(--nl-paper);
+      color: var(--nl-ink);
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: .06em;
+      transform: rotate(-2deg);
+    }
+    .text { font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; color: var(--nl-gold); }
+    .registration { color: var(--nl-paper); .url, .game-pin { color: var(--nl-gold); font-family: var(--nl-display); font-weight: 700; letter-spacing: .04em; } }
+  }
+  .game-footer {
+    min-height: 54px;
+    padding: 8px 16px;
+    border-top: 0;
+    background: rgba(24, 10, 41, .55);
+    .name { font-weight: 700; font-size: 1.1rem; letter-spacing: .02em; }
+    .score { font: 700 2rem/1 var(--nl-display); letter-spacing: .03em; color: var(--nl-gold); }
+  }
+  .game-main { padding: 18px 16px; }
+  .game-container .screen-center { font-weight: 800; }
+  .game-container .icon { color: inherit; }
+
+  // ---- Waiting for the others: seats ----
+  .waiting-row {
+    .waiting-line { font: 700 3.4rem/1 var(--nl-display); letter-spacing: .01em; color: var(--nl-paper); text-wrap: balance; }
+    .seat .picture-box { background: var(--nl-paper); border: var(--nl-line) solid var(--nl-ink); border-radius: 50%; box-shadow: 0 3px 0 var(--nl-ink); }
+    .seat .name { color: var(--nl-paper); font-weight: 600; font-size: .95rem; }
+    .seat.is-done .mark { background: var(--nl-mint); color: var(--nl-ink); border: 2px solid var(--nl-ink); }
+    .seat.is-waiting .mark { background: var(--nl-gold); border: 2px solid var(--nl-ink); i { background: var(--nl-ink); } }
+    .seat.is-waiting .picture { opacity: .55; }
+  }
+  [dir="rtl"] .waiting-row .waiting-line, .waiting-row[dir="rtl"] .waiting-line { letter-spacing: 0; }
+
+  // ===========================================================================================
+  // 8. Lobby
+  // ===========================================================================================
+  .game-staging {
+    .lobby-status, .lobby-message { font-weight: 800; font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+    .lobby-sub, .best-with, .hint { color: var(--nl-soft); font-weight: 500; }
+    .lobby-count { font-weight: 700; color: var(--nl-gold); }
+    .pack-banner, .pack-chip { background: var(--nl-gold); color: var(--nl-ink); border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); font-weight: 700; transform: rotate(-.8deg); box-shadow: 0 3px 0 var(--nl-ink); }
+    .lobby .player {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      .picture { width: 96px; height: 96px; max-width: 60%; object-fit: contain; padding: 10px; background: var(--nl-paper); border: var(--nl-line) solid var(--nl-ink); border-radius: 50%; box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); }
+      span { font-weight: 700; font-size: 1.2rem; }
+      &:nth-child(3n + 1) .picture { transform: rotate(-4deg); }
+      &:nth-child(3n + 2) .picture { transform: rotate(3deg); }
+    }
+    .start-alone-link, .start-alone a { color: var(--nl-gold); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+    .start-panel { background: none; }
+    .big-screen-offer { color: var(--nl-soft); }
+  }
+  // The invite (lobby, sheets): WhatsApp first, the code on paper
+  .invite-phone, .invite-inline, .invite-presenter, .invite-computer {
+    .headline { font-weight: 800; font-size: 1.55rem; line-height: 1.2; text-wrap: balance; }
+    .hint, .tip, .scan-hint, .how { color: var(--nl-soft); font-weight: 500; }
+    .button.whatsapp { background: var(--nl-whatsapp); color: var(--nl-ink); }
+    .qr { background: #fff; padding: 12px; border: var(--nl-line) solid var(--nl-ink); border-radius: var(--nl-r); box-shadow: 0 var(--nl-drop) 0 var(--nl-ink); display: inline-block; img, canvas { display: block; } }
+    .pin { font: 700 3rem/1 var(--nl-display); letter-spacing: .08em; color: var(--nl-gold); }
+    .url { color: var(--nl-paper); font-weight: 700; }
+  }
+  .invite-presenter.box, .invite-computer.box { color: var(--nl-ink); .hint, .tip, .scan-hint, .how { color: var(--nl-soft-ink); } .pin { color: var(--nl-ink); } .url { color: var(--nl-ink); } }
+  .invite-sheet { color: var(--nl-ink); }
+
+  // ===========================================================================================
+  // 9. A question: write your lie
+  // ===========================================================================================
+  .game-container .question, .show-answers .phone-question {
+    color: var(--nl-paper);
+    font-size: 1.85rem;
+    line-height: 1.22;
+    font-weight: 800;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .show-question {
+    .question { margin: 6px 0 14px; }
+    .lie-hint, .hint { color: var(--nl-soft); font-size: 1.1rem; font-weight: 500; line-height: 1.4; margin: 10px 0 14px; }
+    .field:not(:last-child) { margin-bottom: 12px; }
+    .give-me-a-lie { font-size: 1.05rem; }
+    .screen-center { font: 700 3.4rem/1 var(--nl-display); padding: 0 16px; text-wrap: balance; }
+    .screen-center .question { font-family: var(--nl-text); font-weight: 800; line-height: 1.2; }
+  }
+
+  // ===========================================================================================
+  // 10. The answers: slips of paper on the table, dealt a little crooked
+  // ===========================================================================================
+  .show-answers {
+    .control:not(:last-child) { margin-bottom: 4px; }
+    .button.answer {
+      background: var(--nl-paper);
+      color: var(--nl-ink);
+      min-height: 58px;
+      margin: 6px 0;
+      padding: 12px 18px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+      text-transform: none;
+      &:hover, &:focus { background: #fff; color: var(--nl-ink); }
+      &:active { background: var(--nl-gold); }
+    }
+    .control:nth-child(odd) .button.answer { transform: rotate(-.7deg); }
+    .control:nth-child(even) .button.answer { transform: rotate(.6deg); }
+    .control .button.answer:active { transform: translateY(4px) rotate(0); }
+    .button.is-info { background: none; color: var(--nl-gold); border-color: transparent; box-shadow: none; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 4px; margin-top: 10px; }
+    &.many .button.answer { min-height: 50px; font-size: 1.2rem; padding: 8px 14px; }
+    .about-watch-title { color: var(--nl-paper); }
+  }
+
+  // ===========================================================================================
+  // 11. The reveal
+  // ===========================================================================================
+  .revael-the-truth {
+    .question { font-size: 1.35rem; margin-bottom: 14px; color: var(--nl-soft); font-weight: 700; }
+    .row.box, .srow.box, .urow {
+      background: var(--nl-paper);
+      color: var(--nl-ink);
+      border: var(--nl-line) solid var(--nl-ink);
+      border-radius: var(--nl-r);
+      box-shadow: 0 var(--nl-drop) 0 var(--nl-ink);
+    }
+    .row .text, .srow .text { font-weight: 800; color: var(--nl-ink); text-transform: none; }
+    .label { color: var(--nl-soft-ink); font-weight: 600; }
+    .player .name, .player { font-weight: 700; }
+    .points, .change { color: var(--nl-mint-ink); font-weight: 800; }
+    .points.negative, .change.negative, .negative { color: var(--nl-red-ink); }
+    .srow.past { box-shadow: 0 3px 0 var(--nl-ink); }
+    // The truth lands in mint, with a gold ring
+    .row.truth, .srow.truth {
+      background: var(--nl-mint);
+      border-color: var(--nl-ink);
+      box-shadow: 0 var(--nl-drop) 0 var(--nl-ink), 0 0 0 4px var(--nl-gold);
+      .label, .truth-label, .tag-truth { color: var(--nl-ink); }
+      .points { color: var(--nl-ink); }
+    }
+    .tag-truth, .truth-label { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--nl-mint-ink); background: none; }
+    .tag-house { background: var(--nl-ink); color: var(--nl-paper); border-radius: 6px; font-weight: 700; }
+    .truth-intro { font: 700 3.6rem/1 var(--nl-display); letter-spacing: .02em; color: var(--nl-gold); }
+    .flash { @include t.sticker(var(--nl-gold)); }
+    .flash-text { font: 700 2.6rem/1 var(--nl-display); }
+    .flash-points { font: 700 3.4rem/1 var(--nl-display); color: var(--nl-ink); }
+    .laugh { background: #fff; border: 2px solid var(--nl-ink); border-radius: 999px; min-width: 44px; min-height: 44px; }
+    .laugh.laughed { background: var(--nl-gold); }
+    .laugh-count { color: var(--nl-ink); font-weight: 800; }
+    .unpicked-title { color: var(--nl-soft); font-weight: 600; }
+    .my-result { color: var(--nl-paper); font-weight: 700; }
+    .scores { color: var(--nl-ink); }
+    .score-row { background: var(--nl-paper); color: var(--nl-ink); border: 2px solid var(--nl-ink); border-radius: var(--nl-r-s); font-weight: 700; }
+    .score-row.me { background: var(--nl-gold); }
+    .score-row .total { font-weight: 800; }
+    .button.next { margin-top: 12px; }
+    .waiting { color: var(--nl-soft); }
+  }
+  [dir="rtl"] .truth-intro, [dir="rtl"] .flash-text { letter-spacing: 0; }
+
+  // ===========================================================================================
+  // 12. Round card and scores
+  // ===========================================================================================
+  .round-intro {
+    .screen-center { flex-direction: column; gap: 22px; padding: 0 20px; text-align: center; }
+    .bullshit, .truth {
+      @include t.sticker(var(--nl-paper));
+      width: 100%; max-width: 30rem;
+      padding: 18px 16px;
+      font: 700 3rem/1 var(--nl-display);
+      letter-spacing: .02em;
+      margin: 0;
+    }
+    .bullshit { background: var(--nl-coral); transform: rotate(-2deg); }
+    .truth { background: var(--nl-mint); transform: rotate(1.5deg); }
+    .final-question, .final-card { color: var(--nl-paper); }
+  }
+  [dir="rtl"] .round-intro .bullshit, [dir="rtl"] .round-intro .truth { letter-spacing: 0; }
+  .score-board {
+    .box.player {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      .picture { background: #fff; border: 2px solid var(--nl-ink); border-radius: 50%; }
+      .name { font-weight: 800; font-size: 1.35rem; }
+      .score { font: 700 2.4rem/1 var(--nl-display); letter-spacing: .03em; }
+      &:first-child { background: var(--nl-gold); transform: rotate(-.8deg); }
+    }
+  }
+
+  // ===========================================================================================
+  // 13. The final screen
+  // ===========================================================================================
+  .score-board-final {
+    .hero {
+      @include t.sticker(var(--nl-gold));
+      border-radius: var(--nl-r-l);
+      background-image: radial-gradient(circle at 1px 1px, rgba(21, 10, 34, .10) 1.2px, transparent 1.6px);
+      background-size: 16px 16px;
+      .trophy, .trophy * { color: var(--nl-ink); opacity: 1; }
+      .headline { font: 700 4.4rem/.95 var(--nl-display); letter-spacing: .02em; color: var(--nl-ink); text-shadow: none; }
+      .winner-score { color: var(--nl-ink); font-weight: 800; }
+      .you, .my-line, .tied { background: var(--nl-ink); color: var(--nl-paper); border-radius: 999px; font-weight: 700; }
+    }
+    .hint, .idle-line, .run-streak-line, .run-best { color: var(--nl-soft); font-weight: 500; }
+    .button.rematch { font: 700 2.6rem/1 var(--nl-display); letter-spacing: .03em; min-height: 68px; --nl-drop: 7px; box-shadow: 0 7px 0 var(--nl-ink); }
+    .box.player {
+      padding: 10px 14px;
+      .place { font: 700 2.2rem/1 var(--nl-display); color: var(--nl-red-ink); }
+      .name { font-weight: 800; }
+      .score { font: 700 2.2rem/1 var(--nl-display); letter-spacing: .03em; }
+      .lie, .lie-label { color: var(--nl-soft-ink); font-weight: 500; }
+      .lie-text { color: var(--nl-ink); font-weight: 700; text-transform: none; }
+      .lie-fooled, .lie-laughs { color: var(--nl-red-ink); font-weight: 700; }
+      &.winner { background: var(--nl-gold); border-color: var(--nl-ink); }
+      &.me { box-shadow: 0 var(--nl-drop) 0 var(--nl-ink), 0 0 0 4px var(--nl-coral); }
+    }
+    .badge { background: var(--nl-ink); color: var(--nl-gold); border-radius: 999px; font-weight: 800; letter-spacing: .04em; }
+    .badge.funny { background: var(--nl-coral); color: var(--nl-ink); }
+    .crew-panel, .taste-ask, .crew-offer { @include t.sticker(var(--nl-plum), var(--nl-paper)); border-color: var(--nl-plum-line); box-shadow: none; }
+    .crew-link-text, .crew-form-hint { color: var(--nl-soft); }
+  }
+  [dir="rtl"] .score-board-final .hero .headline, [dir="rtl"] .score-board-final .button.rematch { letter-spacing: 0; }
+  // Cards that sit on the final screen with their own light ground: paper stickers, ink text.
+  .host-ask, .challenge-ask {
+    @include t.sticker(var(--nl-paper));
+    padding: 14px;
+    .ask-title { font-weight: 800; font-size: 1.3rem; }
+    .ask-text, .ask-saved { color: var(--nl-soft-ink); font-weight: 500; }
+  }
+
+  } // whole game
+
+  // ===========================================================================================
+  // 14. Motion: things land, press and pop. Nothing loops, nothing moves if the phone asks for calm.
+  // ===========================================================================================
+  @if $whole-game {
+  @media (prefers-reduced-motion: no-preference) {
+    .show-answers .control { animation: nl-deal var(--nl-slow) var(--nl-ease) backwards; }
+    @for $i from 1 through 13 { .show-answers .control:nth-child(#{$i}) { animation-delay: #{($i - 1) * 55}ms; } }
+    .lobby .player { animation: nl-pop var(--nl-slow) var(--nl-ease) backwards; }
+    .score-board .box.player { animation: nl-deal var(--nl-slow) var(--nl-ease) backwards; }
+    @for $i from 1 through 12 { .score-board .box.player:nth-child(#{$i}) { animation-delay: #{($i - 1) * 70}ms; } }
+    .round-intro .bullshit { animation: nl-slap var(--nl-slow) var(--nl-ease) backwards; }
+    .round-intro .truth { animation: nl-slap var(--nl-slow) var(--nl-ease) 350ms backwards; }
+    .score-board-final .hero { animation: nl-pop 600ms var(--nl-ease) backwards; }
+    .game-footer .score { transition: transform var(--nl-med) var(--nl-ease); }
+  }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 1ms !important; }
+  }
+}
+@keyframes nl-deal { from { opacity: 0; transform: translateY(18px) rotate(-3deg); } }
+@keyframes nl-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes nl-slap { from { opacity: 0; transform: scale(1.5) rotate(-8deg); } }

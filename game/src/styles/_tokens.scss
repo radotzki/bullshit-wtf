@@ -1,0 +1,88 @@
+// ---------------------------------------------------------------------------------------------
+// The new look's tokens. One block, used by the game (new-look.scss) and by the plain search
+// pages (new-look-pages.scss). Change a value here and both follow.
+// ---------------------------------------------------------------------------------------------
+@mixin fonts($dir) {
+  // Karantina: the display face (logo, headlines, numbers). Drawn Hebrew-first. Two files, 20 KB.
+  @font-face { font-family: "Karantina"; font-weight: 700; font-style: normal; font-display: swap;
+    src: url("#{$dir}karantina-hebrew-700.woff2") format("woff2");
+    unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: "Karantina"; font-weight: 700; font-style: normal; font-display: swap;
+    src: url("#{$dir}karantina-latin-700.woff2") format("woff2");
+    // No digits (U+0030-0039) on purpose: Karantina's 7 reads badly in a score, so numbers inside a
+    // display line fall through to Rubik, the next family in --nl-display.
+    unicode-range: U+0000-002F, U+003A-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  // Rubik: everything else. One variable file per script (weights 300 to 900), 45 KB together.
+  @font-face { font-family: "Rubik"; font-weight: 300 900; font-style: normal; font-display: swap;
+    src: url("#{$dir}rubik-hebrew-var.woff2") format("woff2");
+    unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+  @font-face { font-family: "Rubik"; font-weight: 300 900; font-style: normal; font-display: swap;
+    src: url("#{$dir}rubik-latin-var.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+}
+
+@mixin tokens {
+  // Colour. Night is the table, paper is what you write on, coral is what you press,
+  // gold is what you win, mint is the truth.
+  --nl-night: #24123a;
+  --nl-night-deep: #180a29;
+  --nl-plum: #33194f;
+  --nl-plum-line: #4d2a70;
+  --nl-ink: #150a22;
+  --nl-paper: #fff6e3;
+  --nl-paper-dim: #f3e4c8;
+  --nl-coral: #ff5d3b;
+  --nl-coral-press: #e8482a;
+  --nl-gold: #ffd23f;
+  --nl-mint: #3fe0a0;
+  --nl-mint-ink: #0b7a4f;      // mint for text on paper
+  --nl-red-ink: #a8200f;       // minus points on paper
+  --nl-whatsapp: #25d366;
+  --nl-soft: #cdbbe0;          // quiet text on night (9.6:1)
+  --nl-soft-ink: #5d4a70;      // quiet text on paper (7.3:1)
+  // Type
+  --nl-display: "Karantina", "Rubik", "Arial Hebrew", Arial, sans-serif;
+  --nl-text: "Rubik", system-ui, -apple-system, "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+  // Shape
+  --nl-r-s: 10px;
+  --nl-r: 14px;
+  --nl-r-l: 22px;
+  --nl-line: 2.5px;
+  --nl-drop: 5px;              // the hard shadow under a sticker
+  --nl-shadow: var(--nl-ink);
+  // Space (4 px steps)
+  --nl-1: 4px; --nl-2: 8px; --nl-3: 12px; --nl-4: 16px; --nl-5: 24px; --nl-6: 32px; --nl-7: 48px;
+  // Motion
+  --nl-fast: 90ms;
+  --nl-med: 220ms;
+  --nl-slow: 480ms;
+  --nl-ease: cubic-bezier(.2, .9, .3, 1.2);   // a small overshoot: things land, they don't glide
+  --nl-tap: 48px;              // the smallest thing a thumb is asked to hit
+}
+
+// A sticker: flat colour, ink outline, hard shadow straight down (so it reads the same in Hebrew).
+@mixin sticker($bg, $fg: var(--nl-ink)) {
+  background: $bg;
+  color: $fg;
+  border: var(--nl-line) solid var(--nl-ink);
+  border-radius: var(--nl-r);
+  box-shadow: 0 var(--nl-drop) 0 var(--nl-shadow);
+}
+// What a sticker does under a thumb: it goes down into its own shadow.
+@mixin pressable {
+  transition: transform var(--nl-fast) ease-out, box-shadow var(--nl-fast) ease-out, filter var(--nl-fast) ease-out;
+  -webkit-tap-highlight-color: transparent;
+  &:hover { filter: brightness(1.05); }
+  &:active { transform: translateY(calc(var(--nl-drop) - 1px)); box-shadow: 0 1px 0 var(--nl-shadow); filter: none; }
+  &:focus-visible { outline: 3px solid var(--nl-gold); outline-offset: 3px; }
+}
+// The table: night violet with a warm lamp in one corner and a faint dot grid. No picture to load.
+@mixin table-background {
+  background-color: var(--nl-night);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 246, 227, .07) 1.2px, transparent 1.6px),
+    radial-gradient(120% 55% at 85% -10%, rgba(255, 93, 59, .34), transparent 62%),
+    radial-gradient(90% 45% at 0% 105%, rgba(255, 210, 63, .12), transparent 60%);
+  background-size: 22px 22px, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
+}

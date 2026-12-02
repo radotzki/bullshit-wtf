@@ -12,6 +12,7 @@ const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const index = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
+const { GOOGLE_TAG } = require('../seo/google-tag');
 const match = /<!-- BS:VISIT:START -->\s*(<script>([\s\S]*?)<\/script>)\s*<!-- BS:VISIT:END -->/.exec(index);
 
 function htmlFiles(dir) {
@@ -35,7 +36,7 @@ function run(script, { plain, search = '', stored = {}, kept = null, blocked = f
         },
         location: { pathname: '/how-to-play', search, hostname: 'bullshit.wtf', origin: 'https://bullshit.wtf' },
         navigator: { language: 'en-GB', sendBeacon: (to, body) => { posts.push({ to, body: JSON.parse(body) }); return true; } },
-        localStorage: { get length() { return Object.keys(stored).length; } },
+        localStorage: { get length() { return Object.keys(stored).length; }, key: (i) => (i < Object.keys(stored).length ? Object.keys(stored)[i] : null) },
         addEventListener: () => {},
         setTimeout: (fn, ms) => timers.push(ms),
     };
@@ -54,7 +55,10 @@ function run(script, { plain, search = '', stored = {}, kept = null, blocked = f
 test('the game page carries the beacon first, and no Google Analytics', () => {
     assert.ok(match, 'BS:VISIT markers in src/index.html');
     assert.ok(index.indexOf('<!-- BS:VISIT:START -->') < index.indexOf('<meta name="description"'), 'before everything else in <head>');
-    assert.ok(!/googletagmanager|google-analytics|gtag\(|dataLayer|UA-\d+/.test(index), 'the retired tag is gone');
+    // The retired Google Analytics tag (UA-) stays gone. The Google tag of the owner's Ads account is
+    // the one Google script on the page, between its own markers (test/google-tag.test.js).
+    const rest = index.replace(/<!-- BS:GTAG:START -->[\s\S]*?<!-- BS:GTAG:END -->/, '');
+    assert.ok(!/googletagmanager|google-analytics|gtag\(|dataLayer|UA-\d+/.test(rest), 'the retired tag is gone');
     // The app no longer calls the tag where a missing one would throw.
     const session = fs.readFileSync(path.join(root, 'src', 'app', 'services', 'session.service.ts'), 'utf8');
     assert.ok(!/gtag/.test(session));
@@ -77,6 +81,24 @@ test('the beacon posts a view as the page opens, with no cookie and nothing stor
     assert.strictEqual(posts[1].body.v, posts[0].body.v);
     // A browser that already holds something of the game is not a first visit.
     assert.strictEqual(run(match[2], { stored: { BS_PLAYER: '{}' } }).posts[0].body.fv, false);
+});
+
+test('a first visit is a browser that holds none of the game\'s own entries, whatever another script stored', () => {
+    const fv = (stored) => run(match[2], { stored }).posts[0].body.fv;
+    assert.strictEqual(fv({}), true);
+    // Another script's entries are not the game's: the Google tag keeps an ad click's id in _gcl_ls.
+    assert.strictEqual(fv({ _gcl_ls: '{"schema":"gcl","version":1}' }), true);
+    assert.strictEqual(fv({ _gcl_ls: '{}', _gcl_aw: 'x', 'google_experiment_mod1': '1', bsx: '1', BS: '1', firebase: '1' }), true);
+    // Every kind of entry the game writes makes a returning visitor, alone or behind another script's.
+    ['BS_PLAYER', 'BS_SITE_LOCALE', 'BS_CREWS', 'BS_HOST_KEYS', 'BS_FINISHED_GAMES', 'BS_MUTED', 'BS_NIGHT_k3j9', 'BS_TOKEN',
+        'bs-daily-id', 'bs-daily-he', 'firebase:host:bullshit-wtf-prod.firebaseio.com', 'firebase:authUser:key:[DEFAULT]'].forEach(key => {
+        assert.strictEqual(fv({ [key]: '1' }), false, key);
+        assert.strictEqual(fv({ _gcl_ls: '{}', [key]: '1' }), false, '_gcl_ls, then ' + key);
+    });
+    // Storage that cannot be read gives no answer, not a guess.
+    const script = match[2].replace('var ls = w.localStorage', 'var ls = w.noStorage.x');
+    assert.notStrictEqual(script, match[2]);
+    assert.strictEqual(run(script, {}).posts[0].body.fv, null);
 });
 
 test('a tab that arrived as a play-test keeps its test tag on an invite link or a lobby code', () => {
@@ -167,7 +189,8 @@ test('every plain page gets the same beacon and is marked plain; none has Google
             assert.ok(html.indexOf(match[1]) > 0, path.relative(out, f) + ' carries the beacon');
             assert.ok(html.indexOf(match[1]) < html.indexOf('<title>'), path.relative(out, f) + ' runs it first');
             assert.ok(/<html [^>]*data-page="plain"/.test(html), path.relative(out, f) + ' is marked plain');
-            assert.ok(!/googletagmanager|google-analytics|gtag\(/.test(html), path.relative(out, f));
+            // Google Analytics stays gone; the one Google script is the Google tag (test/google-tag.test.js).
+            assert.ok(!/googletagmanager|google-analytics|gtag\(/.test(html.replace(GOOGLE_TAG, '')), path.relative(out, f));
         });
         // On a plain page there is no app to wait for: no 12 s timer, and the row says plain.
         const { posts, timers } = run(match[2], { plain: true });

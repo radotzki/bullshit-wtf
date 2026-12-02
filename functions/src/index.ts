@@ -223,7 +223,7 @@ function eraseOldRounds(now: number) {
 // /sitemap-daily.xml (named in robots.txt). Plain HTML from the question file: no database, no write.
 // A day shows once it has ended in Israel and in every US time zone; today and later answer 404.
 import * as dailyPast from './controllers/daily-past';
-import { ARRIVAL_NOTE, VISIT_BEACON } from './plain-scripts';
+import { ARRIVAL_NOTE, GOOGLE_TAG, VISIT_BEACON } from './plain-scripts';
 
 exports.dailyPast = functions.https.onRequest(http('dailyPast', (req, res) => {
     const url = String(req.originalUrl || req.url || '/');
@@ -231,7 +231,7 @@ exports.dailyPast = functions.https.onRequest(http('dailyPast', (req, res) => {
     // to show that tomorrow's question stays hidden.
     const set = process.env.FUNCTIONS_EMULATOR === 'true' && Date.parse(process.env.DAILY_PAST_NOW || '');
     const now = set && isFinite(set) ? set : Date.now();
-    const found = dailyPast.answer(dailyQuestions(), url.split('?')[0], now, { arrival: ARRIVAL_NOTE, beacon: VISIT_BEACON });
+    const found = dailyPast.answer(dailyQuestions(), url.split('?')[0], now, { arrival: ARRIVAL_NOTE, beacon: VISIT_BEACON, tag: GOOGLE_TAG });
     res.set('Content-Type', found.type);
     res.set('Cache-Control', `public, max-age=${found.status === 200 ? 300 : 0}, s-maxage=${found.cache}`);
     if (found.noindex) {

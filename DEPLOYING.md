@@ -1228,6 +1228,60 @@ Three numbers the fun plan ranks on, measured from the release that carries this
   refused and prints its rows, then plays it again against tables as they are before the SQL is run.
   `node test/full-table.js` plays the same game in real time against the database emulator.
 
+## The new look, Build 1 (homes, create, join, how to play, the search pages)
+
+A style change only. No word, title, heading, meta tag, structured data, address, `?via=` tag,
+analytics call or 50/50 split changes; no function, no database rule and no setting. It goes out
+with the site step of a normal release, and nothing has to be deployed before or after it.
+
+What it is:
+
+- **Fonts** in `game/src/assets/fonts`: Karantina (headlines) and Rubik (text), four `woff2` files,
+  65 KB together, each with its licence (SIL Open Font License) beside it. The site serves them
+  itself, from `/assets/fonts/`.
+- **The search pages** (`game/seo/build-pages.js`, all 45): their one `<style>` block is now
+  compiled at build time from `game/src/styles/new-look-pages.scss` by `game/seo/pages-style.js`,
+  and the link to Google Fonts became two font preloads. These pages now load nothing from any
+  other site. The daily puzzle, the 404 page and the privacy pages are not part of it.
+- **The game client**: `game/src/styles/new-look.scss`, imported through `new-look-build-1.scss` as
+  the last line of `styles.scss`. It is a layer over today's styles, and it is on only while one of
+  these pages is on screen: the phone home, the computer home, create, join (with the nickname
+  step), how to play and present. Every other page is drawn exactly as before: all the game's own
+  screens, the crew and challenge pages, the CrazyGames home. So `index.html` still loads the icon
+  font and the two Google faces, which those pages use. Colours, sizes and timings are in
+  `_tokens.scss`, shared with the search pages.
+- **The layer's on-switch** is the class `bs-new-look` on `<html>`. The app sets it from the address
+  on every page change (`game/src/app/services/new-look.ts`, called in `app.component.ts`), and every
+  rule of the layer sits under it. It replaced a `:has()` test of the whole page, which made the
+  browser restyle everything on every change, on game screens too. One address differs from that
+  test: a big-screen link that carries its code (`/present-game/<PIN>`) keeps today's look, since it
+  shows a spinner and then the lobby; if its code is wrong, the form it shows is today's too.
+
+What it rests on:
+
+- The class is set only in a browser that knows the CSS `:has()` selector (Safari 15.4 and later,
+  Chrome 105, Firefox 121), the same browsers that got the layer while `:has()` was its switch. An
+  older one gets no class and shows the pages before a game as they were; the search pages don't
+  depend on it and get the new look everywhere.
+- `text-wrap: balance` (headlines) is skipped by a browser that lacks it: the lines break as usual.
+  The diamond list marks on the search pages fall back to round ones in Safari.
+- It was pictured in Chromium only. Not seen on a real iPhone, in Safari or on a TV.
+- The home's code box: the hint ("GAME PIN", "קוד המשחק") shows whole from 320 px wide in both
+  languages. Under 360 px the question "Got a code?" takes its own line above the box.
+
+To undo it, revert in a pull request and merge it, like any rollback here. The two halves come
+off separately, and each was built and tested alone:
+
+- the search pages: `git revert` the commit "New look: the search pages";
+- the game client: `git revert` the commit "New look: a root class as the on-switch, and the code
+  hint whole" first, then the commit "New look: homes, create, join and how to play" (in that
+  order: the second one alone no longer reverts cleanly);
+- both: revert all three, or `git revert -m 1` the merge commit. The font files can stay; nothing
+  loads them once both are off.
+
+Build 2 (the game's own screens) changes the import in `styles/new-look-build-1.scss` to the
+whole layer and then drops the two outside font links from `index.html`.
+
 ## Known leftovers
 
 - npm audit reports moderate issues in transitive Google libraries (functions) and many
@@ -2516,3 +2570,85 @@ GROUP BY method ORDER BY rows DESC
   Firebase emulators, `node .github/smoke/emulator-challenge.js`: in English and in Hebrew, table A plays a
   whole test game, a guest sends the challenge, table B opens the link, starts it, plays it to the end on
   the same questions, and every phone of table B shows both tables with table A's scores as stored.
+
+## Google tag (the Google Ads container)
+
+Every page a visitor can land on now carries the Google tag the owner's Google Ads setup gave, container
+`GTM-K5W8MS9C`, so Google Ads can see the visits its ads send (the Hebrew ads test: links tagged
+`ads-he-hanukkah` to `/he/hanukkah`, `ads-he-family` and `ads-he-party` to `/he`). Only the install: no
+conversion event, and the game's code never calls the tag.
+
+- **Where.** The snippet is written once, between the `BS:GTAG` markers of `game/src/index.html`, right
+  after the visit beacon. `game/seo/google-tag.js` reads it from there for the plain pages (the search
+  pages, `/daily` and `/he/daily`, the 404 page), and `copy-shared.js` hands it to the functions for the
+  past daily puzzle pages (`dailyPast`). `he.html` is a copy of the built `index.html`, and the join
+  preview (`joinPreview`) answers with the site's own page, so both carry it with no code of their own.
+  To change or remove the tag, change that one script in `index.html` and nothing else.
+- **Held back for Europe.** Google's EU user consent policy asks for consent from visitors in the European
+  Economic Area, the United Kingdom and Switzerland before its tags fire, and the site has no consent
+  choice. So the block is one script that first reads the browser's time zone
+  (`Intl.DateTimeFormat().resolvedOptions().timeZone`) and, for a visitor who seems to be there, stops
+  before anything of Google's exists on the page: no request to Google's loader, no `dataLayer`, no
+  `gtag`. Everyone else gets what the owner's snippet gave: the loader (async, now added by the script),
+  `window.dataLayer` and `gtag('js', new Date())`. Held: every `Europe/` zone (which also covers Turkey,
+  Russia, Ukraine and other countries outside the policy); `Atlantic/Reykjavik`, `Atlantic/Canary`,
+  `Atlantic/Madeira`, `Atlantic/Azores`, `Atlantic/Jan_Mayen`, `Atlantic/Faroe`, `Arctic/Longyearbyen`,
+  `Africa/Ceuta`, `Asia/Nicosia`, `Asia/Famagusta`, and the French overseas regions inside the EU
+  (`America/Cayenne`, `America/Guadeloupe`, `America/Martinique`, `America/Marigot`, `Indian/Reunion`,
+  `Indian/Mayotte`); and any zone that names no place (none, `UTC`, `GMT`, `Etc/…`, and every name
+  without a `/`, such as `CET` or `GB`). The list is from the tz database's `zone.tab` (2026e); the
+  test reads the machine's copy and fails if one of those countries has a zone the hold lets through.
+  **What it misses:** a visitor in Europe whose device is set to another place's time zone gets the
+  tag; so would a browser that reports a merged zone name for Iceland or a French overseas region
+  (`Africa/Abidjan`, `Asia/Dubai`, `Africa/Nairobi`, `America/Puerto_Rico`), which today's browsers
+  don't. A VPN changes nothing either way: the sign is the device's clock setting, not its address.
+  The hold is in the block itself, so every page that carries the tag carries the hold, and
+  `game/seo/google-tag.js` refuses a block whose hold is missing. This is not a consent choice.
+- **Not on:** `/privacy` and `/he/privacy` (they carry no script at all, by `game/test/privacy.test.js`),
+  and the join preview's last-resort page (a blank page that reloads itself after two seconds).
+- **Not in the CrazyGames version.** No ads visitor lands inside CrazyGames' frame, so nothing of Google's
+  advertising loads there. `game/scripts/build-portal.js` writes that version's two pages,
+  `portal/crazygames.html` and `he/portal/crazygames.html`: the built `index.html` and `he.html` without
+  the `BS:GTAG` block, and nothing else changed. `firebase.json` now sends `/portal/crazygames` and
+  `/he/portal/crazygames` to them (before: to `index.html` and `he.html`); the headers on those
+  addresses are as they were. This is the one place the pages differ from the snippet as the owner sent
+  it: there it is left out whole, and wherever it loads it is unchanged. The address with a slash on
+  the end (`/portal/crazygames/`) now answers with a redirect to the one without, as every page file does.
+- **What it does** is set in Tag Manager and Google Ads, not in this repository. The page only loads
+  `https://www.googletagmanager.com/gtm.js?id=GTM-K5W8MS9C` (async) and starts `window.dataLayer`, and
+  neither for a visitor the hold stops. With the
+  container's tags it may set Google's cookies and send the visit to Google: the privacy page's words
+  (`game/scripts/privacy-text.js`) are not changed here and need the owner's say.
+- **No header stands in its way:** the site sends no Content-Security-Policy but `frame-ancestors` on the
+  CrazyGames address, and has no service worker.
+- **Deploy** as any merge: functions and hosting together. Until the functions are live, only the past
+  daily puzzle pages lack the tag.
+- **Test visits reach Google too:** a play-test from `?via=test` loads the tag like any visit. Our own
+  counts still leave tests out; Google's do not know the tag.
+
+**How to read it.** Google's side is in Google Ads and Tag Manager (the owner's sign-in). Ours: what the
+ads sent, from the visits table, which the tag does not touch:
+
+```sql
+WITH v AS (
+  SELECT view, ANY_VALUE(tag) AS tag, ANY_VALUE(page) AS page,
+    LOGICAL_OR(IFNULL(created, FALSE)) AS created
+  FROM `bullshit-wtf-prod.analytics.visits`
+  WHERE time >= TIMESTAMP('2026-12-01') AND view IS NOT NULL
+    AND tag LIKE 'ads-%' AND NOT IFNULL(bot, FALSE)
+  GROUP BY view)
+SELECT tag, page, COUNT(*) AS views, COUNTIF(created) AS created_games
+FROM v GROUP BY tag, page ORDER BY tag, views DESC
+```
+
+A view that opens on `/he/hanukkah` and taps Start becomes a new view on `/create-game` with the same tag,
+so read a tag's views and created games together.
+
+- **Checked** with `game/test/google-tag.test.js` (the snippet as the owner sent it, once in `<head>` of
+  every built page, after the beacon, the id in one file, none on the privacy page, none on the CrazyGames
+  version's pages, which differ from the site's by that block alone, no `gtag` in the app),
+  `functions/test/daily-past.test.js`, the browser smoke test (all 70 pages draw with the tag's host
+  refused, as an ad blocker would), and by opening `/`, `/he`, `/how-to-play`, `/he/hanukkah`, `/daily` and
+  a missing page of the built site in Chromium: each asks for `gtm.js?id=GTM-K5W8MS9C` once, and the visit
+  beacon's rows and the `?via=` tag are the same with the tag allowed and refused. `/portal/crazygames` and
+  `/he/portal/crazygames` draw the CrazyGames home and ask for nothing of Google's tag.

@@ -20,11 +20,15 @@ function visitBeacon() {
     return m[1];
 }
 
+// The Google tag, after the beacon (see seo/google-tag.js).
+const { GOOGLE_TAG } = require('../seo/google-tag');
+
 const page = `<!doctype html>
 <html lang="en" data-page="plain">
 <head>
   <meta charset="utf-8">
   ${visitBeacon()}
+  ${GOOGLE_TAG}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Page not found · Bullshit</title>

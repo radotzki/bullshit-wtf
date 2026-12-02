@@ -50,37 +50,19 @@
         <div class="front-door round">
             <div class="picture" role="img" [attr.aria-label]="p.alt">
                 <div class="screen" aria-hidden="true">
+                    <p class="label">{{ p.label }}</p>
                     <p class="question">{{ p.before }} <span class="blank"></span> {{ p.after }}</p>
-
-                    <div class="frame frame-write">
-                        <p class="step">{{ p.steps[0] }}</p>
-                        <p class="typed">{{ p.lie }}</p>
-                        <p class="send">{{ p.send }}</p>
-                    </div>
-
-                    <div class="frame frame-pick">
-                        <p class="step">{{ p.steps[1] }}</p>
-                        <p class="answer">{{ p.otherLie }}</p>
-                        <p class="answer">{{ p.truth }}</p>
-                        <p class="answer">{{ p.lie }}</p>
-                    </div>
-
-                    <div class="frame frame-reveal">
-                        <p class="step">{{ p.steps[2] }}</p>
-                        <div class="row">
-                            <p class="text">{{ p.lie }}</p>
-                            <p class="who"><span>{{ p.fooled }}</span> <span class="points">{{ p.yourLie }} <span dir="ltr">+500</span></span></p>
-                        </div>
-                        <div class="row truth">
-                            <p class="text">{{ p.truth }}</p>
-                            <p class="who"><span></span> <span class="points">{{ p.theTruth }} <span dir="ltr">+1000</span></span></p>
-                        </div>
-                    </div>
+                    <ol class="slips">
+                        <li class="slip lie"><span class="text">{{ p.otherLie }}</span><b class="stamp">{{ p.stampLie }}</b></li>
+                        <li class="slip truth"><span class="text">{{ p.truth }}</span><b class="stamp">{{ p.stampTrue }}</b></li>
+                        <li class="slip lie mine"><span class="text">{{ p.lie }}</span><b class="stamp">{{ p.stampLie }}</b><span class="note">{{ p.yourLie }}: {{ p.fooled }} <span dir="ltr">+500</span></span></li>
+                    </ol>
                 </div>
-                <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                <!-- end of the picture -->
             </div>
         </div>
         <ng-container *ngTemplateOutlet="join"></ng-container>
+        <ng-container *ngIf="tonightShown"><ng-container *ngTemplateOutlet="tonight_line; context: { low: true }"></ng-container></ng-container>
         <ng-container *ngTemplateOutlet="season_line"></ng-container>
         <!-- The demo clip: 20 silent seconds of one real round (components/demo-clip). Under Join, so
              it moves nothing of the first screen, and it loads only once it is near the screen. -->
@@ -129,6 +111,16 @@
         <!-- For a visitor on their own: today's question, right under Create, once the puzzle is
              live (daily-line.ts). -->
         <a class="alone-line" *ngIf="dailyLive" [href]="dailyHref">{{ t.aloneTry }}</a>
+        <!-- For someone who never played and has nobody around right now: a WhatsApp message with the
+             home's link, tagged home-tonight-he or -en (tonight-line.ts). -->
+        <ng-container *ngIf="picture && tonightShown"><ng-container *ngTemplateOutlet="tonight_line; context: { low: false }"></ng-container></ng-container>
+    </ng-template>
+
+    <!-- A short phone (600 px high or less) has no room for it under Start: there it shows under Join
+         Game instead, so Start and Join both keep their place on the first screen (the scss swaps them). -->
+    <ng-template #tonight_line let-low="low">
+        <a class="tonight-line" [class.is-low]="low" [href]="tonightHref" target="_blank" rel="noopener"
+            (click)="tonightSent()"><i class="fa fa-whatsapp" aria-hidden="true"></i> {{ tonightWords.line }}</a>
     </ng-template>
 
     <div class="menu-button present-game" routerLink="/present-game">
