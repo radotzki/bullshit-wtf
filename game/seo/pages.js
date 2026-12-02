@@ -259,7 +259,6 @@ module.exports = [
 <!--start-->
 <h2>How it works</h2>
 <p>A strange true fact appears with a blank. Everyone writes a lie to fill it, then everyone tries to spot the truth among all the answers. You score for finding the truth and for every relative who falls for your lie. A game of 7 questions takes about a quarter of an hour, and you can pick 5 for a shorter one.</p>
-<p>Hosting Thanksgiving first? The <a href="/thanksgiving-party-game">Thanksgiving party game</a> mixes Thanksgiving questions into the game, from Thursday's table to the long weekend.</p>
 <h2>Why it fits Hanukkah</h2>
 <ul>
   <li><strong>Ages 8 and up</strong> can play together: you need to write a short answer, not know facts. Playing with kids of 8 to 12? Tick "Kids are playing" for questions they get; from 1 December those include two easy Hanukkah questions.</li>
