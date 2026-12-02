@@ -1663,6 +1663,15 @@ the browsers that created a game of two or more within 7 days of their taste, ag
 
 ## Lone-host help (a 50/50 test in the lobby)
 
+**Ended.** The split is over: every computer host gets the card below, every phone host the plain
+lobby (the "other half" below), whatever the PIN. The phone half with the help reached 3 players in
+26 of 60 lobbies, the half without it in 29 of 55: no gain (the 23 November readout). Computers had
+already left the split with the lone host's nudge (#200), since the plain lobby hides the QR code
+below a laptop's screen. `loneHostHalf`, its SHA-256, the tester's switch `BS_LONE_HOST` and the
+`seen-<half>-<device>` rows are gone; the lobby's sends (`whatsapp`, `native`, `copy`, `share-tap`)
+and the nudge's `nudge-phone` and `nudge-computer` rows are still counted as `lobby-help`. What
+follows is the test as it ran, from 14 November 2026.
+
 Why: from 6 to 13 November 2026, 21 of 69 browsers that opened a lobby stayed alone and left, 13 of
 them on a computer. A computer host got a table 36% of the time, a phone host 74%, and none of the
 lone computer hosts pressed an invite button. Each lobby that fills is a new group.
