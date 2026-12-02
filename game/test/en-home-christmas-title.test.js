@@ -95,5 +95,6 @@ test('only the title and the description change', () => {
         .replace(/<title>[^<]*<\/title>/, '')
         .replace(/<meta name="description" content="[^"]*">/, '')
         .replace(/\n?[ \t]*<meta name="bs-release"[^>]*>/g, '');
-    assert.strictEqual(strip(homesOn(season.from).enHtml), strip(SRC));
+    // The same build without this step: build-he.js also writes into index.html (the Hebrew about block, #296).
+    assert.strictEqual(strip(homesOn(season.from).enHtml), strip(homesOn(season.from, false).enHtml));
 });
