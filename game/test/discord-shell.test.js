@@ -42,12 +42,27 @@ test('the switch: the Activity\'s host or Discord\'s launch parameters, with the
     assert.strictEqual(portal.runningInFrom(at('bullshit.wtf', '/', '?frame_id=x'), APP_ID), 'site');
     assert.strictEqual(portal.runningInFrom(at('discordsays.com.evil.example', '/', ''), APP_ID), 'site');
     assert.strictEqual(portal.runningInFrom(null, APP_ID), 'site');
+    // Discord's launch parameters count only on this machine: on the site, a link that carries them is
+    // the site, so no one can turn bullshit.wtf into the Activity's shell with a crafted link.
+    assert.strictEqual(portal.runningInFrom(at('bullshit.wtf', '/', LAUNCH), APP_ID), 'site');
+    assert.strictEqual(portal.runningInFrom(at('www.bullshit.wtf', '/join-game/ABCD', LAUNCH), APP_ID), 'site');
+    assert.strictEqual(portal.runningInFrom(at('localhost', '/', LAUNCH), APP_ID), 'discord');
+    // Another app's Activity host is not this app's: the shell needs <this app id>.discordsays.com.
+    assert.strictEqual(portal.runningInFrom(at('1300000000000000002.discordsays.com', '/', LAUNCH), APP_ID), 'site');
+    assert.strictEqual(portal.runningInFrom(at('1300000000000000001.DISCORDSAYS.com', '/', ''), APP_ID), 'discord');
 });
 
-test('the switch: without the app id (the build\'s placeholder) Discord stays the site behind the proxy', () => {
-    const env = read('environments', 'environment.prod.ts');
-    const placeholder = /discordClientId: '([^']*)'/.exec(env)[1];
-    assert.strictEqual(placeholder, 'DISCORD_APP_ID_PLACEHOLDER');
+test('the switch: the build carries the owner\'s app id; without an id Discord stays the site behind the proxy', () => {
+    // The owner's Discord app (its public Application ID, 23 Nov 2026), in both environments.
+    const OWNER_APP_ID = '1574419275597353030';
+    for (const file of ['environment.prod.ts', 'environment.ts']) {
+        const id = /discordClientId: '([^']*)'/.exec(read('environments', file))[1];
+        assert.strictEqual(id, OWNER_APP_ID, file);
+        assert.strictEqual(portal.discordIdReady(id), true, file);
+    }
+    assert.strictEqual(portal.runningInFrom({ hostname: `${OWNER_APP_ID}.discordsays.com`, pathname: '/', search: LAUNCH }, OWNER_APP_ID), 'discord');
+    assert.strictEqual(portal.runningInFrom({ hostname: 'bullshit.wtf', pathname: '/', search: LAUNCH }, OWNER_APP_ID), 'site');
+    const placeholder = 'DISCORD_APP_ID_PLACEHOLDER';
     assert.strictEqual(portal.discordIdReady(placeholder), false);
     assert.strictEqual(portal.discordIdReady(''), false);
     assert.strictEqual(portal.discordIdReady('12345'), false);
@@ -55,8 +70,7 @@ test('the switch: without the app id (the build\'s placeholder) Discord stays th
     const host = { hostname: '1300000000000000001.discordsays.com', pathname: '/', search: LAUNCH };
     assert.strictEqual(portal.runningInFrom(host, placeholder), 'site');
     assert.strictEqual(portal.runningInFrom(host, undefined), 'site');
-    // Both environments carry the setting, and where.ts hands it to the switch before the routes are made.
-    assert.ok(/discordClientId: 'DISCORD_APP_ID_PLACEHOLDER'/.test(read('environments', 'environment.ts')));
+    // where.ts hands the setting to the switch before the routes are made.
     assert.ok(/useDiscordClientId\(\(environment as any\)\.discordClientId\)/.test(read('app', 'portal', 'where.ts')));
     assert.ok(/from '\.\.\/portal\/where'/.test(read('app', 'app-routing', 'app-routing.module.ts')));
 });
@@ -80,10 +94,11 @@ test('the launch parameters are kept from the first look, before the router take
     assert.ok(/launchSearch\(\);\s*useDiscordClientId/.test(read('app', 'portal', 'where.ts')));
 });
 
-test('the switch agrees with the proxy start-up on Discord\'s host', () => {
+test('the switch agrees with the proxy start-up on Discord\'s host: the shell only where the page is patched', () => {
     for (const h of ['1300000000000000001.discordsays.com', 'abc-1.discordsays.com', 'bullshit.wtf', 'discordsays.com', 'x.discordsays.com.example']) {
         const shell = portal.runningInFrom({ hostname: h, pathname: '/', search: '' }, APP_ID) === 'discord';
-        assert.strictEqual(shell, proxy.inDiscord(h), h);
+        assert.strictEqual(shell, h === '1300000000000000001.discordsays.com', h);
+        if (shell) assert.strictEqual(proxy.inDiscord(h), true, h);
     }
 });
 
@@ -384,8 +399,10 @@ test('the Discord layout touches only a page marked bs-discord: the site and Cra
     const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach(e => {
         const p = path.join(dir, e.name);
         if (e.isDirectory()) return walk(p);
-        if (/\.(ts|html|scss)$/.test(e.name) && !/portal[\\/]discord(\.service)?\.ts$/.test(p) && /bs-discord/.test(fs.readFileSync(p, 'utf8'))) elsewhere.push(p);
+        if (/\.(ts|html|scss)$/.test(e.name) && !/portal[\\/]discord(\.service)?\.ts$/.test(p) && /(^|[^-])bs-discord/.test(fs.readFileSync(p, 'utf8'))) elsewhere.push(p);
     });
+    // #233's [data-bs-discord] (src/styles/arcade-form.scss, set by src/discord/boot.ts) is the proxy's own
+    // mark, not this class: the pattern skips the data attribute.
     walk(src('app'));
     walk(src('styles'));
     assert.deepStrictEqual(elsewhere, [], 'no other file sets or styles bs-discord');
