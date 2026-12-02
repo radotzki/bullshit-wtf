@@ -6,7 +6,7 @@
     "ng": "ng",
     "copy-model": "node ../copy-shared.js src/app",
     "start": "npm run copy-model && ng serve",
-    "build": "npm run copy-model && ng build && node scripts/stamp-release.js && node scripts/build-he.js && node scripts/build-portal.js && node scripts/build-404.js && node scripts/build-privacy.js && node seo/build-pages.js && node seo/build-daily.js",
+    "build": "npm run copy-model && ng build && node scripts/stamp-release.js && node scripts/build-he.js && node scripts/build-portal.js && node scripts/build-404.js && node scripts/build-privacy.js && node scripts/build-visit-file.js && node seo/build-pages.js && node seo/build-daily.js",
     "lint": "ng lint",
     "test": "node --test test/*.test.js"
   },
@@ -17,6 +17,7 @@
     "@angular/forms": "^22.2.6",
     "@angular/platform-browser": "^22.2.6",
     "@angular/router": "^22.2.6",
+    "@discord/embedded-app-sdk": "2.5.0",
     "bulma": "^0.9.3",
     "firebase": "^13.3.0",
     "howler": "^2.2.3",
@@ -45,6 +46,9 @@
   "overrides": {
     "jsonwebtoken": "^9.0.2",
     "@grpc/grpc-js": "^1.14.0",
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.8",
+    "@discord/embedded-app-sdk": {
+      "zod": "4.6.7"
+    }
   }
 }
