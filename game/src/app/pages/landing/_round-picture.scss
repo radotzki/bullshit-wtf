@@ -91,10 +91,8 @@
 
     .slip .text {
         flex: 1;
-        min-width: 0;
-        // The stamp sits beside the answer at the slip's end, in the row, not laid over it: however
-        // wide its word is drawn (BULLSHIT, בולשיט, TRUE), the answer stops a gap short of it.
-        padding-inline-end: (10 * $px);
+        // The stamp sits at the slip's end: the answer keeps clear of it.
+        padding-inline-end: (98 * $px);
         transition: opacity .3s;
     }
 
@@ -111,12 +109,9 @@
 
     // A rubber stamp, slammed onto the slip at an angle.
     .stamp {
-        position: relative;
-        flex: none;
-        // Its tilt and border overhang the slip's padding a little, as a stamp would, and never make
-        // the slip taller.
-        margin-block: (-6 * $px);
-        margin-inline-end: (-2 * $px);
+        position: absolute;
+        top: 50%;
+        inset-inline-end: (10 * $px);
         padding: (2 * $px) (8 * $px);
         border: (2.5 * $px) solid currentColor;
         border-radius: (6 * $px);
@@ -127,18 +122,22 @@
         letter-spacing: .06em;
         line-height: 1;
         text-transform: uppercase;
-        transform: rotate(-9deg);
+        transform: translateY(-50%) rotate(-9deg);
         mix-blend-mode: multiply;
         animation: rp-stamp .32s cubic-bezier(.2, .9, .3, 1.25) both;
     }
 
     [dir="rtl"] & .stamp {
         letter-spacing: 0;
-        transform: rotate(9deg);
+        transform: translateY(-50%) rotate(9deg);
     }
 
     .slip:nth-child(1) .stamp { animation-delay: .8s; }
     .slip:nth-child(3) .stamp { animation-delay: 1.25s; }
+
+    .slip.truth .text {
+        padding-inline-end: (64 * $px);
+    }
 
     .slip.truth .stamp {
         color: #0b7a4f;

@@ -398,9 +398,11 @@ $icons: (
       font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
     }
     &[dir="rtl"] .front-door .facts { font-size: 14px; letter-spacing: 0; }
-    // A phone narrower than 390 px: the facts keep one line.
+    // A phone narrower than 390 px: the facts keep one line and the line under Start keeps one line.
     @media (max-width: 389px) {
       .front-door .facts { font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+      .menu-button.create-game { padding-inline-end: 14px; &::after { font-size: 36px; } }
+      .menu-button.create-game .menu-button-text-second { font-size: 13px; }
     }
     &[dir="rtl"] .front-door .facts { @media (max-width: 389px) { font-size: 13px; } }
     .front-door .daily-link { color: var(--nl-ink); font-weight: 600; text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -459,14 +461,6 @@ $icons: (
     }
     .season { color: var(--nl-stamp); font-weight: 700; }
     .alone-line + .tonight-line, .create-game + .tonight-line { margin-top: -4px; }
-    // A phone narrower than 390 px: the line under Start keeps one line ("phones" never alone), and
-    // so does the line to send it to the group ("tonight" never alone). After the rules above, so it
-    // wins over them: before them, Start's own padding and arrow, and the lines' 15 px, undid it.
-    @media (max-width: 389px) {
-      .menu-button.create-game { padding-inline-end: 14px; &::after { font-size: 36px; } }
-      .menu-button.create-game .menu-button-text-second { font-size: 13px; }
-      .alone-line, .tonight-line { font-size: 14px; }
-    }
     app-demo-clip { background: none; padding: 0; color: var(--nl-ink); }
     // The search pages are listed, every one, in the text under the home (6b): one list, not two.
     .search-links { display: none; }
@@ -514,7 +508,7 @@ $icons: (
     }
     .front-door {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 464px;
+      grid-template-columns: minmax(0, 1fr) 440px;
       align-items: center;
       gap: 64px;
       width: calc(100% - 64px); max-width: 1120px;
@@ -523,7 +517,7 @@ $icons: (
       color: var(--nl-ink);
     }
     .pitch-side { max-width: 560px; }
-    .picture { width: auto; max-width: 464px; }
+    .picture { width: auto; max-width: 440px; }
     .pitch { margin: 0 0 18px; color: var(--nl-ink); font: 700 76px/.9 var(--nl-display); letter-spacing: .005em; text-wrap: balance; }
     .facts { margin: 0 0 26px; color: var(--nl-ink-soft); font-size: 13.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: 1; }
     .fact { color: var(--nl-ink-soft); }
@@ -569,17 +563,8 @@ $icons: (
     .your-crews-title { color: var(--nl-ink); }
     // Listed, every one, in the text under the home (6b).
     .search-links { display: none; }
-    // The demo clip: a ruled band of the sheet, the clip on one side and its caption set as a
-    // headline on the other, so it no longer floats alone in an empty band.
-    app-demo-clip { width: calc(100% - 64px); max-width: 1120px; margin: 12px auto 0; color: var(--nl-ink); }
-    .demo-clip {
-      display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 72px;
-      max-width: none; margin: 0; padding: 40px 0 8px;
-      border-top: 2px solid var(--nl-ink);
-      text-align: start;
-      figcaption { max-width: 640px; margin: 0; color: var(--nl-ink); font: 700 64px/.92 var(--nl-display); letter-spacing: .005em; text-wrap: balance; }
-      &[dir="rtl"] figcaption { letter-spacing: 0; }
-    }
+    app-demo-clip { color: var(--nl-ink); }
+    .demo-clip { max-width: 320px; }
     // A narrower window: the card goes under the words.
     @media (max-width: 999px) {
       .front-door { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 32px; }
@@ -593,9 +578,6 @@ $icons: (
       .sub-title { display: none; }
       .pitch { font-size: 44px; }
       .host-button { font-size: 38px; padding: 14px 24px 12px; }
-      app-demo-clip { width: calc(100% - 32px); }
-      .demo-clip { grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; text-align: center; figcaption { font-size: 32px; } }
-      .demo-clip .frame { width: 260px; }
     }
     @media (max-width: 480px) { .facts { font-size: 12px; } }
   }
