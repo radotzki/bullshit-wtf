@@ -101,6 +101,18 @@ export function nudgeDue(input: NudgeInput): boolean {
  */
 export const INVITE_PRESSED_KEY = 'BS_LOBBY_PRESSED_';
 
+/**
+ * The `lobby-help` row that records the host's device, once per lobby and tab: since the split ended
+ * it is the only record of whether a lobby's host was on a phone or a computer. It reuses the names
+ * the split's rows had (seen-classic-phone, seen-all-computer), so reports that read them still do.
+ */
+export function deviceSeen(device: HostDevice): string {
+    return device === 'computer' ? 'seen-all-computer' : 'seen-classic-phone';
+}
+
+/** sessionStorage key, + the PIN in capitals: this tab counted the host's device for that lobby. */
+export const DEVICE_SEEN_KEY = 'BS_LOBBY_DEVICE_';
+
 /** The `lobby-help` row counted the first time the nudge shows. */
 export function nudgeSeen(device: HostDevice): string {
     return `nudge-${device}`;

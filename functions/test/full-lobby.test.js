@@ -1,6 +1,7 @@
 // A full lobby whose host steps away (specs: full-lobby-start). The host's lobby page says when it is
-// hidden (hostHere with away), guests are told, and in a lobby of 5 or more anyone may start once the
-// host has been away 45 s (startVerdict 'host-away'). How each game left the lobby goes to
+// hidden (hostHere with away), guests are told, and in a lobby of 3 or more anyone may start once the
+// host has been away 90 s, 45 s with 5 or more (startVerdict 'host-away'; GUEST_START_MIN_PLAYERS, from
+// the lone planner's fix). How each game left the lobby goes to
 // opened_games.start_by. A game where nobody sends a lie or a pick in question 1 ends there (idle).
 // Runs the compiled functions (dist/) against an in-memory database and a fake BigQuery, so it needs
 // no Firebase project or credentials:
@@ -81,7 +82,8 @@ Module._load = function (request) {
 };
 
 const dist = path.join(__dirname, '..', 'dist', 'controllers');
-const { startVerdict, HOST_AWAY_MS, HOST_AWAY_MIN_PLAYERS, HOST_GONE_MS } = require(path.join(dist, 'start'));
+const { startVerdict, HOST_AWAY_MS, HOST_AWAY_MIN_PLAYERS, HOST_GONE_MS, GUEST_START_MIN_PLAYERS, GUEST_START_SMALL_MS, hostAwayWaitMs }
+    = require(path.join(dist, 'start'));
 const { advance, nobodyPlayed } = require(path.join(dist, 'tick'));
 const { answer } = require(path.join(dist, 'answer'));
 const { onStateChange } = require(path.join(dist, 'analytics'));
@@ -184,6 +186,13 @@ test('a big screen the host made of their computer is never away', async () => {
 
 // ---- who may start ----
 
+test('the guest-start sizes: 3 players at the least, 90 s for 3-4, 45 s for 5 or more', () => {
+    assert.strictEqual(GUEST_START_MIN_PLAYERS, 3);
+    assert.strictEqual(GUEST_START_SMALL_MS, 90 * 1000);
+    assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 12].map(hostAwayWaitMs),
+        [null, null, null, 90000, 90000, 45000, 45000, 45000]);
+});
+
 test('startVerdict host-away: a seated host hidden 45 s, 5 or more players, serverStart', () => {
     const now = 50000000;
     const players = n => {
@@ -197,7 +206,12 @@ test('startVerdict host-away: a seated host hidden 45 s, 5 or more players, serv
     assert.strictEqual(HOST_AWAY_MIN_PLAYERS, 5);
     assert.strictEqual(startVerdict(g({ hostAwaySince: now - HOST_AWAY_MS }), undefined, now), 'host-away');
     assert.strictEqual(startVerdict(g({ hostAwaySince: now - HOST_AWAY_MS + 1 }), undefined, now), 'not-host', 'not before 45 s');
-    assert.strictEqual(startVerdict(g({ hostAwaySince: now - HOST_AWAY_MS * 4, players: players(4) }), undefined, now), 'not-host', 'a lobby of 4');
+    // A lobby of 3 or 4 waits 90 s (GUEST_START_SMALL_MS); a lobby of 2 waits for the host.
+    assert.strictEqual(startVerdict(g({ hostAwaySince: now - GUEST_START_SMALL_MS + 1, players: players(4) }), undefined, now), 'not-host', 'a lobby of 4 before 90 s');
+    assert.strictEqual(startVerdict(g({ hostAwaySince: now - GUEST_START_SMALL_MS, players: players(4) }), undefined, now), 'host-away', 'a lobby of 4 at 90 s');
+    assert.strictEqual(startVerdict(g({ hostAwaySince: now - GUEST_START_SMALL_MS + 1, players: players(3) }), undefined, now), 'not-host', 'a lobby of 3 before 90 s');
+    assert.strictEqual(startVerdict(g({ hostAwaySince: now - GUEST_START_SMALL_MS, players: players(3) }), undefined, now), 'host-away', 'a lobby of 3 at 90 s');
+    assert.strictEqual(startVerdict(g({ hostAwaySince: now - HOST_AWAY_MS * 40, players: players(2) }), undefined, now), 'not-host', 'a lobby of 2');
     assert.strictEqual(startVerdict(g({ hostAwaySince: now - HOST_AWAY_MS * 4, players: players(12) }), undefined, now), 'host-away');
     assert.strictEqual(startVerdict(g({}), undefined, now), 'not-host', 'the host is on screen');
     assert.strictEqual(startVerdict(g({ hostAwaySince: String(now - HOST_AWAY_MS * 4) }), undefined, now), 'not-host');
@@ -239,13 +253,32 @@ test('a guest of a lobby of 9 starts once the host has been away 45 s, once, and
     assert.ok(pids.length === 8);
 });
 
-test('a lobby of 4 keeps host-only START however long the host is away (short of 5 minutes)', async () => {
-    const { pin } = await lobby(3);
+test('a lobby of 2 keeps host-only START however long the host is away (short of 5 minutes)', async () => {
+    const { pin } = await lobby(1);
     await call('hostHere', { pin, hostKey: KEY, away: true });
     game(pin).hostAwaySince = Date.now() - HOST_AWAY_MS * 6;
+    game(pin).fullSince = Date.now() - HOST_AWAY_MS * 6;
     assert.strictEqual((await call('startGame', { pin })).code, 403);
     assert.strictEqual(game(pin).state.id, S.GameStaging);
     assert.strictEqual('startBy' in game(pin), false);
+});
+
+test('a lobby of 3 starts by a guest 90 s after the host stepped away, not at 45 s', async () => {
+    const { pin } = await lobby(2);
+    assert.strictEqual(typeof game(pin).fullSince, 'number', 'the third player in keeps the moment');
+    await call('hostHere', { pin, hostKey: KEY, away: true });
+    game(pin).hostAwaySince = Date.now() - HOST_AWAY_MS - 500;
+    game(pin).fullSince = Date.now() - HOST_AWAY_MS - 500;
+    assert.strictEqual((await call('startGame', { pin })).code, 403, 'at 45 s a lobby of 3 still waits');
+    game(pin).hostAwaySince = Date.now() - GUEST_START_SMALL_MS - 500;
+    game(pin).fullSince = Date.now() - GUEST_START_SMALL_MS - 500;
+    assert.strictEqual((await call('startGame', { pin })).code, 200, 'at 90 s');
+    assert.strictEqual(game(pin).startBy, 'host-away');
+    rows.length = 0;
+    await onStateChange(pin);
+    const opened = rows.filter(r => r.table === 'opened_games')[0].row;
+    assert.strictEqual(opened.start_by, 'host-away');
+    assert.strictEqual(opened.players, 3);
 });
 
 test('the host back on screen takes START back from the room', async () => {
@@ -277,7 +310,7 @@ test('a test game (?via=test) started by the room is still a test game in every 
     assert.strictEqual(opened.campaign, 'test', 'the test mark rides along as before');
 });
 
-// ---- the 45 s count from a full room (the later of the host hiding and the lobby reaching 5) ----
+// ---- the wait counts from a full room (the later of the host hiding and the lobby reaching 3) ----
 
 test('startVerdict host-away counts from the later of hostAwaySince and fullSince', () => {
     const now = 50000000;
@@ -294,22 +327,23 @@ test('startVerdict host-away counts from the later of hostAwaySince and fullSinc
     assert.strictEqual(startVerdict(g({ fullSince: String(now - HOST_AWAY_MS * 9) }), undefined, now), 'not-host');
 });
 
-test('join keeps fullSince: the moment the fifth player is in, once, not before', async () => {
-    const { pin } = await lobby(3);
-    assert.strictEqual('fullSince' in game(pin), false, 'four players: not full');
+test('join keeps fullSince: the moment the third player is in, once, not before', async () => {
+    const { pin } = await lobby(1);
+    assert.strictEqual('fullSince' in game(pin), false, 'two players: not full');
     const before = Date.now();
-    await call('join', { pin, nickname: 'fifth', uid: 0 });
+    await call('join', { pin, nickname: 'third', uid: 0 });
     const since = game(pin).fullSince;
-    assert.ok(typeof since === 'number' && since >= before && since - before < 1000, 'set when the fifth joined');
+    assert.ok(typeof since === 'number' && since >= before && since - before < 1000, 'set when the third joined');
     game(pin).fullSince = since - 5000;
-    await call('join', { pin, nickname: 'sixth', uid: 0 });
-    assert.strictEqual(game(pin).fullSince, since - 5000, 'a sixth keeps the first moment');
+    await call('join', { pin, nickname: 'fourth', uid: 0 });
+    await call('join', { pin, nickname: 'fifth', uid: 0 });
+    assert.strictEqual(game(pin).fullSince, since - 5000, 'a fourth and a fifth keep the first moment');
     // A phone joining again (its seat back) changes nothing either.
     await call('join', { pin, nickname: 'aviv', uid: 0, hostKey: KEY });
     assert.strictEqual(game(pin).fullSince, since - 5000);
 });
 
-test('the host hides before the room fills: the fifth friend finds no START, 45 s after the fifth it opens', async () => {
+test('the host hides before the room fills: the friends who just came find no START, 45 s on with 5 it opens', async () => {
     const { pin } = await lobby(2);
     // The host goes to WhatsApp to send the link, and stays there.
     await call('hostHere', { pin, hostKey: KEY, away: true });
@@ -326,18 +360,22 @@ test('the host hides before the room fills: the fifth friend finds no START, 45 
     assert.strictEqual(game(pin).startBy, 'host-away');
 });
 
-test('a lobby that drops below 5 carries no old clock: it fills again with a new one', async () => {
+test('a lobby that drops below 3 carries no old clock: it fills again with a new one', async () => {
     // In the lobby only one thing frees a seat: the host making their computer the big screen.
-    const { pin } = await lobby(4);
+    const { pin } = await lobby(2);
     assert.strictEqual(typeof game(pin).fullSince, 'number');
     game(pin).fullSince = Date.now() - HOST_AWAY_MS * 10;
     await call('hostToBigScreen', { pin, hostKey: KEY });
-    assert.strictEqual(Object.keys(game(pin).players).length, 4);
-    assert.strictEqual('fullSince' in game(pin), false, 'four seats: not full any more');
+    assert.strictEqual(Object.keys(game(pin).players).length, 2);
+    assert.strictEqual('fullSince' in game(pin), false, 'two seats: not full any more');
     const before = Date.now();
     await call('join', { pin, nickname: 'again', uid: 0 });
     assert.ok(game(pin).fullSince >= before, 'full again from now');
-    // A lobby of 9 that gives up the host's seat is still full: its clock stays.
+    // A lobby of 4 that gives up the host's seat still has 3: its clock stays.
+    const four = await lobby(3);
+    game(four.pin).fullSince = 456;
+    await call('hostToBigScreen', { pin: four.pin, hostKey: KEY });
+    assert.strictEqual(game(four.pin).fullSince, 456);
     const big = await lobby(8);
     game(big.pin).fullSince = 123;
     await call('hostToBigScreen', { pin: big.pin, hostKey: KEY });

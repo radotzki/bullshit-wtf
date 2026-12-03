@@ -706,7 +706,7 @@ export class ApiService {
         return this.observe<number>(this.gamesRef.child(pin).child('hostAwaySince'));
     }
 
-    /** Server time the lobby reached 5 players (`fullSince`), live; null while it has fewer. */
+    /** Server time the lobby reached 3 players (`fullSince`), live; null while it has fewer. */
     getFullSinceObservable(pin: string) {
         pin = pin.toUpperCase();
         return this.observe<number>(this.gamesRef.child(pin).child('fullSince'));
@@ -967,6 +967,17 @@ export class ApiService {
         const user = this.sessionService.user;
         const pid = user && user.pid ? user.pid : null;
         return this.post<{ id: string; name: string; time: number; again?: boolean }>(`createTable`, { pin, pid, time, uid });
+    }
+
+    /**
+     * PLAN IT FOR LATER: the lone host's table, a crew of one with its night, made from the lobby. Only
+     * the browser with the lobby's host key may (the server takes the nickname from the host's seat).
+     */
+    async planTable(pin: string, time: number) {
+        pin = pin.toUpperCase();
+        const hostKey = hostKeyFor(pin) || null;
+        const { uid } = await this.uidWithin(SIGN_IN_WAIT_MS);
+        return this.post<{ id: string; name: string; time: number; again?: boolean }>(`planTable`, { pin, hostKey, time, uid });
     }
 
     async crewRematch(crew: string) {

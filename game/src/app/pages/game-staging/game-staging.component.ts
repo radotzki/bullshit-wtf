@@ -11,12 +11,14 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import { swapToast } from './../../name-flag';
 import { packIcon } from './../../game-model';
 import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_MS, packBanner, firstFriend,
-    hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle } from './lobby-host';
+    hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle, guestStartPanel } from './lobby-host';
+import { planLaterShown, planCardFirst } from './plan-later';
+import { inPortal } from './../../portal/portal';
 import { gameStrings, GameStrings } from './../game-strings';
 import { runStrings, RunStrings } from './../run-strings';
 import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './../../services/solo-run';
 import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
-    INVITE_PRESSED_KEY } from './lone-host';
+    INVITE_PRESSED_KEY, deviceSeen, DEVICE_SEEN_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
 
 /** A value from the browser's storage, or null where storage is closed (private mode). */
@@ -63,6 +65,15 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     hostScreenHere = false;
     /** The big START for a host back on screen to a full lobby (startPanelDue), or null. */
     panel: StartPanel = null;
+    /** A guest's big START once the host stepped away long enough (guestStartPanel), or null. */
+    guestPanel: StartPanel = null;
+    /** PLAN IT FOR LATER (plan-later.ts): the card shows, above the invite (midnight to 16:59) or below it. */
+    planShown = false;
+    planFirst = true;
+    /** The host's own nickname in this lobby, for the table's night. */
+    myNickname: string = null;
+    /** The planTable function could not be reached: no card in this lobby from now on. */
+    private planOff = false;
 
     private hasPresenter: boolean;
     private creator: string = null;
@@ -370,12 +381,18 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         const friend = firstFriend(view, this.players || [], this.myUid, this.wasAlone, this.myPid);
         this.showStartButton = view.canStart;
         this.lobby = lobbyText(view, (this.players || []).length, this.locale, friend);
+        this.guestPanel = guestStartPanel(view, this.locale);
+        // Not inside CrazyGames: a table's link leads out to bullshit.wtf, and the portal's invite is its own.
+        this.planShown = !this.planOff && !inPortal() && planLaterShown(view, this.presenter);
+        const me = (this.players || []).filter(p => !!p && ((!!this.myPid && p.pid === this.myPid) || p.host))[0];
+        this.myNickname = me ? me.nickname : null;
         this.hostScreenHere = !!view.hostScreen;
         // The host's phone is not in yet: keep the line with the code up, also with guests in.
         if (this.hostScreenHere && hostStillToJoin(stored(() => sessionStorage, PRESSED_WITH_KEY + this.pinKey()), this.players || [])) {
             this.lobby.sub = this.b.joinNow;
         }
         this.updateHelp(!!view.isHost);
+        this.planFirst = planCardFirst(new Date(this.arrivedAt), this.help.device);
         this.updateNudge(!!view.alone);
         this.bigScreenOffer = offerBigScreen({
             isHost: !!view.isHost,
@@ -428,6 +445,20 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             width: window.innerWidth,
         });
         this.bestLine = this.help.show ? bestLine(count, this.locale) : null;
+        // One row per host lobby and tab with the host's device (deviceSeen): phone and computer hosts apart.
+        const key = DEVICE_SEEN_KEY + this.pinKey();
+        if (this.help.counted && !stored(() => sessionStorage, key)) {
+            try {
+                sessionStorage.setItem(key, '1');
+            } catch (e) { }
+            this.apiService.logShare('lobby-help', deviceSeen(this.help.device), { crew: this.pin, locale: this.locale });
+        }
+    }
+
+    /** PLAN IT FOR LATER could not reach its function: the card goes, the plain invite stays. */
+    onPlanUnavailable() {
+        this.planOff = true;
+        this.planShown = false;
     }
 
     /** The invite was pressed (WhatsApp, the share sheet, COPY LINK): no nudge for this lobby from now on. */
