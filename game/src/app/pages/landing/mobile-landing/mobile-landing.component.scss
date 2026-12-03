@@ -431,3 +431,23 @@ app-demo-clip {
         text-decoration: underline;
     }
 }
+
+// Privacy and Terms, the last line: smaller and quieter than the row above, each still a finger wide.
+.legal-links {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 14px;
+    margin: 0;
+    padding: 0 15px 8px;
+    background-color: #2f1b2c;
+    font-size: .8rem;
+
+    a {
+        padding: 6px 4px;
+        color: #f4fcca;
+        opacity: .75;
+        text-decoration: underline;
+    }
+}
