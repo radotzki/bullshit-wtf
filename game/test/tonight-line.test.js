@@ -32,84 +32,24 @@ function sent(href) {
     return decodeURIComponent(m[1]);
 }
 
-// A day outside Hanukkah, so these tests hold whatever day they run.
-const plainDay = new Date('2026-11-20T12:00:00Z');
-
 test('the link goes to the home in the visitor\'s language, with its own tag', () => {
-    assert.strictEqual(line.tonightLink('he', plainDay), 'https://bullshit.wtf/he?via=home-tonight-he');
-    assert.strictEqual(line.tonightLink('en', plainDay), 'https://bullshit.wtf/?via=home-tonight-en');
+    assert.strictEqual(line.tonightLink('he'), 'https://bullshit.wtf/he?via=home-tonight-he');
+    assert.strictEqual(line.tonightLink('en'), 'https://bullshit.wtf/?via=home-tonight-en');
     // Anything that isn't Hebrew is the English home.
-    assert.strictEqual(line.tonightLink(undefined, plainDay), 'https://bullshit.wtf/?via=home-tonight-en');
+    assert.strictEqual(line.tonightLink(undefined), 'https://bullshit.wtf/?via=home-tonight-en');
 });
 
 test('WhatsApp gets a short message, then the link on its own line', () => {
-    for (const now of [plainDay, new Date('2026-12-06T12:00:00Z')]) {
-        for (const lang of ['he', 'en']) {
-            const text = sent(line.tonightHref(lang, now));
-            const [message, link] = text.split('\n');
-            assert.strictEqual(message, line.tonightStrings(lang, now).message);
-            assert.strictEqual(link, line.tonightLink(lang, now));
-            assert.ok(message.length <= 140, `${lang} message is short: ${message.length}`);
-        }
+    for (const lang of ['he', 'en']) {
+        const text = sent(line.tonightHref(lang));
+        const [message, link] = text.split('\n');
+        assert.strictEqual(message, line.tonightStrings(lang).message);
+        assert.strictEqual(link, line.tonightLink(lang));
+        assert.ok(message.length <= 140, `${lang} message is short: ${message.length}`);
     }
     assert.match(line.tonightStrings('he').message, /[֐-׿]/);
     assert.strictEqual(line.tonightStrings('en').line, 'Not now? Send it to your group for tonight');
     assert.match(line.tonightStrings('he').line, /^לא עכשיו\? שלחו לקבוצה/);
-});
-
-// Hanukkah 5787, by the date in Israel (UTC+2 in December): Thursday 3 to Saturday 12 December 2026.
-const at = (iso) => new Date(iso);
-const HE_HOME = 'https://bullshit.wtf/he?via=home-tonight-he';
-const HE_HANUKKAH = 'https://bullshit.wtf/he/hanukkah?via=home-tonight-he';
-const EN_HOME = 'https://bullshit.wtf/?via=home-tonight-en';
-
-test('before Hanukkah: the Hebrew line shares the Hebrew home', () => {
-    // Wednesday 2 December, 23:59 in Israel.
-    for (const now of [at('2026-12-01T20:30:00Z'), at('2026-12-02T21:59:00Z')]) {
-        assert.strictEqual(line.tonightLink('he', now), HE_HOME);
-        assert.strictEqual(line.tonightStrings('he', now).message, line.tonightStrings('he', plainDay).message);
-        assert.doesNotMatch(line.tonightStrings('he', now).message, /חנוכה/);
-    }
-});
-
-test('during Hanukkah: the Hebrew line shares the Hanukkah page, with the same tag', () => {
-    // From Thursday 3 December 00:00 in Israel (still 2 December in UTC), the release day,
-    // through the first candle's evening, to Saturday 12 December 23:59 in Israel.
-    for (const iso of ['2026-12-02T22:00:00Z', '2026-12-03T07:00:00Z', '2026-12-04T17:00:00Z',
-        '2026-12-08T12:00:00Z', '2026-12-11T20:00:00Z', '2026-12-12T21:59:00Z']) {
-        const now = at(iso);
-        assert.strictEqual(line.tonightLink('he', now), HE_HANUKKAH, iso);
-        const text = sent(line.tonightHref('he', now));
-        assert.ok(text.endsWith('\n' + HE_HANUKKAH), iso);
-        assert.match(line.tonightStrings('he', now).message, /חנוכה/);
-        // The line under Start stays the same.
-        assert.strictEqual(line.tonightStrings('he', now).line, line.tonightStrings('he', plainDay).line);
-        // The English home never changes.
-        assert.strictEqual(line.tonightLink('en', now), EN_HOME, iso);
-        assert.deepStrictEqual(line.tonightStrings('en', now), line.tonightStrings('en', plainDay));
-    }
-});
-
-test('after Hanukkah: back to the Hebrew home by itself', () => {
-    // Sunday 13 December 00:00 in Israel, and on.
-    for (const iso of ['2026-12-12T22:00:00Z', '2026-12-13T12:00:00Z', '2027-01-15T12:00:00Z']) {
-        const now = at(iso);
-        assert.strictEqual(line.tonightLink('he', now), HE_HOME, iso);
-        assert.strictEqual(line.tonightStrings('he', now).message, line.tonightStrings('he', plainDay).message);
-    }
-});
-
-test('the Hanukkah page keeps the tag on its Start button, so its games count for the line', () => {
-    const page = require(path.join(__dirname, '..', 'seo', 'pages.js')).find(p => p.path === '/he/hanukkah');
-    assert.ok(page, '/he/hanukkah is a built page');
-    assert.match(page.start.href, /^\/create-game\?/);
-    // The page's script copies a ?via= tag of its address onto every link of the site, Start
-    // included (seo/build-pages.js); the tag of the shared link is one it takes.
-    const build = read(__dirname, '..', 'seo', 'build-pages.js');
-    const reader = 'var m = /[?&]via=([a-z0-9-]{1,40})(?=[&#]|$)/i.exec(location.search);';
-    assert.ok(build.indexOf(reader) > 0, 'the page reads ?via=');
-    const m = /[?&]via=([a-z0-9-]{1,40})(?=[&#]|$)/i.exec(new URL(HE_HANUKKAH).search);
-    assert.strictEqual(m && m[1], line.TONIGHT_TAGS.he);
 });
 
 test('the tags are the ones a play-test and the counts tell apart', () => {

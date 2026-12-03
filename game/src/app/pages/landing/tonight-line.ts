@@ -10,12 +10,6 @@
  * until it has one of its own the row is content_type 'invite', method 'whatsapp', with
  * crew_id 'hometonight' marking it: a lobby invite never has a crew_id.
  *
- * During Hanukkah (HANUKKAH_SHARE, by the date in Israel) the Hebrew link goes to /he/hanukkah with
- * the same tag, so the group's chat shows the menorah card, and the message names the holiday. That
- * page keeps a ?via= tag on every link of its own (seo/build-pages.js), Start included, so a game
- * opened from it is still credited to home-tonight-he. After the last day the link is the Hebrew
- * home again, with no release: the code freezes over the holiday. The English line never changes.
- *
  * Kept free of Angular so it can be tested in Node (test/tonight-line.test.js).
  */
 
@@ -34,35 +28,6 @@ export interface TonightStrings {
     message: string;
 }
 
-/**
- * The days, by the date in Israel, first and last included, that the Hebrew line shares the
- * Hanukkah page. Hanukkah 5787: the first candle on the evening of Friday 4 December 2026, the
- * last day Saturday 12 December. It starts on Thursday 3 December, the last release before the
- * freeze, so the invites sent for the first night already carry the card. It ends with the
- * holiday's last day: a share sent on Saturday 12 is still for a Hanukkah evening, and from
- * Sunday 13 the link is the plain home again. Add next season's days here (2027: 24 December
- * to 2 January).
- */
-export const HANUKKAH_SHARE = { from: '2026-12-03', to: '2026-12-12' };
-
-/** The date in Israel at `now`, as YYYY-MM-DD. */
-export function israelDay(now: Date): string {
-    const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit',
-    }).formatToParts(now);
-    const part = (type: string) => (parts.find(p => p.type === type) || { value: '' }).value;
-    return `${part('year')}-${part('month')}-${part('day')}`;
-}
-
-/** Whether the Hebrew line shares the Hanukkah page at `now`. */
-export function hanukkahShare(lang: string, now: Date = new Date()): boolean {
-    if (lang !== 'he') {
-        return false;
-    }
-    const day = israelDay(now);
-    return day >= HANUKKAH_SHARE.from && day <= HANUKKAH_SHARE.to;
-}
-
 const words: { en: TonightStrings; he: TonightStrings } = {
     en: {
         line: 'Not now? Send it to your group for tonight',
@@ -76,31 +41,18 @@ const words: { en: TonightStrings; he: TonightStrings } = {
     },
 };
 
-/** The Hebrew message during Hanukkah: the same, naming the holiday. The line under Start is the same. */
-const hanukkahMessage = 'בולשיט: משחק חברה לחנוכה, בטלפונים. ממציאים תשובות ומנסים לעבוד אחד על השני. '
-    + 'חינם, בלי אפליקציה. משחקים הערב?';
-
-export function tonightStrings(lang: string, now: Date = new Date()): TonightStrings {
-    if (hanukkahShare(lang, now)) {
-        return { line: words.he.line, message: hanukkahMessage };
-    }
+export function tonightStrings(lang: string): TonightStrings {
     return lang === 'he' ? words.he : words.en;
 }
 
-/**
- * The shared address in the visitor's language, tagged: the Hebrew home for Hebrew, or the Hebrew
- * Hanukkah page in its days (HANUKKAH_SHARE), with the same tag.
- */
-export function tonightLink(lang: string, now: Date = new Date()): string {
-    if (hanukkahShare(lang, now)) {
-        return `${SITE}/he/hanukkah?via=${TONIGHT_TAGS.he}`;
-    }
+/** The home's address in the visitor's language, tagged: the Hebrew home for Hebrew. */
+export function tonightLink(lang: string): string {
     return lang === 'he' ? `${SITE}/he?via=${TONIGHT_TAGS.he}` : `${SITE}/?via=${TONIGHT_TAGS.en}`;
 }
 
 /** The line's href: a wa.me text link, the message and then the link on its own line. */
-export function tonightHref(lang: string, now: Date = new Date()): string {
-    const text = `${tonightStrings(lang, now).message}\n${tonightLink(lang, now)}`;
+export function tonightHref(lang: string): string {
+    const text = `${tonightStrings(lang).message}\n${tonightLink(lang)}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
