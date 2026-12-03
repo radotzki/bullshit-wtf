@@ -15,13 +15,15 @@
         <span class="icon"><i class="fa fa-share-alt"></i></span>
         <span> {{g.shareLink}} </span>
     </button>
-    <button *ngIf="!canShare" class="button is-fullwidth" (click)="copy()">
+    <!-- The lone-host help adds COPY LINK on a phone that has a share sheet too. -->
+    <button *ngIf="!canShare || help" class="button is-fullwidth" (click)="copy()">
         <span class="icon"><i class="fa" [class.fa-link]="!copied" [class.fa-check]="copied"></i></span>
         <span> {{copied ? g.linkCopied : g.copyLink}} </span>
     </button>
 
-    <p class="scan-hint" [attr.dir]="locale === 'he' ? 'rtl' : null"> {{t?.scanHint}} </p>
-    <app-qr-code class="qr" [data]="qrUrl" [label]="g.scanLabel(pinUpper)"></app-qr-code>
+    <p *ngIf="!compact" class="scan-hint" [attr.dir]="locale === 'he' ? 'rtl' : null"> {{t?.scanHint}} </p>
+    <!-- With a guest in, the code is small and only on a screen tall enough to keep the players in view. -->
+    <app-qr-code class="qr" [class.small]="compact" [data]="qrUrl" [label]="g.scanLabel(pinUpper)"></app-qr-code>
     <p class="pin"> {{g.pin(pinUpper)}} </p>
 </div>
 
