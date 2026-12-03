@@ -21,7 +21,7 @@
 -- Every test PIN, for question_results and forks, and to drop whole lobbies (a lobby that never
 -- started has only users rows). Put it first in the query; replace <from>.
 -- WITH test_pins AS (
---   SELECT DISTINCT pin FROM `bullshit-wtf-prod.analytics.users`
+--   SELECT DISTINCT UPPER(pin) AS pin FROM `bullshit-wtf-prod.analytics.users`
 --   WHERE time >= TIMESTAMP('<from>') AND via = 'test' AND pin IS NOT NULL
 --   UNION DISTINCT
 --   SELECT id FROM `bullshit-wtf-prod.analytics.opened_games`
@@ -38,8 +38,9 @@
 
 -- ---------------------------------------------------------------------------
 -- Tests from before the mark (5 to 11 November 2026), which carry no mark. For a window that
--- includes those days, add these PINs to test_pins with UNION DISTINCT, and compare PINs in
--- capitals there (UPPER(pin)): some of those join rows hold the PIN in small letters.
+-- includes those days, add these PINs to test_pins with UNION DISTINCT. The list is in capitals, as
+-- game ids are. A join row holds the PIN as the player typed it, in small letters on some rows of
+-- these games: on users, compare UPPER(pin), as the queries here do.
 --
 -- The list is fixed, since the rule that found these games can no longer see them: it went by the
 -- nicknames Alice, Ben or Chen and by a network address that made 40 or more browser ids that
@@ -69,7 +70,7 @@
 -- WITH test_pins AS (... as above ...),
 -- u AS (SELECT DATE(time) AS day, COUNT(DISTINCT uid) AS players
 --   FROM `bullshit-wtf-prod.analytics.users`
---   WHERE time >= TIMESTAMP('<from>') AND pin NOT IN (SELECT pin FROM test_pins)
+--   WHERE time >= TIMESTAMP('<from>') AND UPPER(pin) NOT IN (SELECT pin FROM test_pins)
 --     AND uid IS NOT NULL AND uid NOT IN ('', '0') GROUP BY day),
 -- g AS (SELECT DATE(o.time) AS day, COUNT(*) AS games_2plus, COUNTIF(q.end_half) AS played_to_the_end
 --   FROM `bullshit-wtf-prod.analytics.opened_games` o

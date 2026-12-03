@@ -20,16 +20,21 @@
  *   is held by the other clock; a clock that runs behind only leaves rows for the next day. A row with
  *   no `time` is never touched.
  * - A run is bounded. It counts first (COUNT_SQL, the same WHERE). More than MAX_ROWS rows is not what a
- *   day brings: the run writes nothing, says so with console.error, and waits for a person. Each
- *   statement may bill at most MAX_BYTES_BILLED (BigQuery itself refuses a query that would read more)
- *   and is given up after its time-out. At most MAX_TRIES runs start in a day.
+ *   day brings: the run writes nothing and says so with console.error, and so does every day's run
+ *   after it until a person has brought the count back under the limit. The statement holds the same
+ *   limit itself (its last lines): if more than MAX_ROWS rows are due at the moment it runs, whatever
+ *   the count said a second earlier, it changes none. Each statement may bill at most MAX_BYTES_BILLED
+ *   (BigQuery itself refuses a query that would read more) and is stopped by BigQuery after its
+ *   time-out. At most MAX_TRIES runs start in a day. A copy of a function that was held up for more
+ *   than LATE_MS since it was called writes nothing.
  * - A day that fails loses nothing. The cut is worked out afresh at every run, so the next run that
  *   succeeds empties everything that is 30 days old by then, however many days were missed. Running it
  *   twice changes nothing: the second run finds no row.
  * - To hold it without a release: set `qHistory/joinBlank/off` to true in the Realtime Database (the
  *   Firebase console). The job reads it before it claims a run and once more right before it writes.
  *   It cannot clear it: the only path this file ever writes is `qHistory/joinBlank/run`, its own notes.
- *   If the switch cannot be read, nothing is written.
+ *   If the switch cannot be read, nothing is written. A value typed one level too high (`true` at
+ *   `qHistory/joinBlank` itself) holds the job too.
  * - The log line of a run carries the cut and counts only: `blankOldJoinRows {"cut":"…","due":104,
  *   "rows":104,"ms":3120}`. No nickname and no address is ever read by this file, so none can be logged.
  * - Only in production. In any other Google project, and on every emulator, it returns at once: the
@@ -39,8 +44,9 @@
  * Scheduler and Pub/Sub switched on in the project, which is the owner's step and stops a release if it
  * is missing. So, like the sweeps of old-games.ts, it rides on functions that already run: `onJoinGame`
  * (the function that writes the join rows) and the visit beacon. No phone waits for either answer. The
- * first call of a UTC day between QUIET_FROM_UTC_HOUR and QUIET_TO_UTC_HOUR starts the day's run; every
- * other call returns after looking at the clock. Those hours are 04:00 to 14:00 in Israel in winter and
+ * first call of a UTC day between QUIET_FROM_UTC_HOUR and QUIET_TO_UTC_HOUR starts the day's run.
+ * Outside those hours a call only looks at the clock; inside them a running copy asks the database at
+ * most every LOOK_EVERY_MS, until it has seen the day's run done. Those hours are 04:00 to 14:00 in Israel in winter and
  * 05:00 to 15:00 in summer: the game's quiet half of the day, and never an evening. A day with no
  * visit and no join in those hours has no run, and the next day's run covers it.
  *
@@ -60,8 +66,18 @@ export const BLANK_PROJECT = 'bullshit-wtf-prod';
 export const BLANK_LOCATION = 'US';
 
 /**
+ * A run changes at most this many rows. A day brings about 100 (November 2026); the busiest day ever
+ * brought 4,909 and the busiest 30 days ever 74,107 (spring 2020). More than this is no day's work: a
+ * table put back from its history, rows loaded from somewhere, or a job that was held for a very long
+ * time. The run then writes nothing, and a person looks first. The 100000 in the statement is this number.
+ */
+export const MAX_ROWS = 100000;
+
+/**
  * The statement. A fixed text: nothing is ever added to it or changed in it at run time, and
  * test/join-blank.test.js fails if a letter of it changes. `@cut_ms` is the cut, in milliseconds.
+ * Its first three conditions say which rows; the last one counts those same rows in the same reading
+ * of the table and lets the statement change them only if they are MAX_ROWS or fewer: all, or none.
  */
 export const BLANK_SQL = [
     'UPDATE `bullshit-wtf-prod.analytics.users`',
@@ -69,6 +85,13 @@ export const BLANK_SQL = [
     'WHERE time < TIMESTAMP_MILLIS(@cut_ms)',
     '  AND time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)',
     '  AND (nickname IS NOT NULL OR ip IS NOT NULL)',
+    '  AND (',
+    '    SELECT COUNT(*)',
+    '    FROM `bullshit-wtf-prod.analytics.users`',
+    '    WHERE time < TIMESTAMP_MILLIS(@cut_ms)',
+    '      AND time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)',
+    '      AND (nickname IS NOT NULL OR ip IS NOT NULL)',
+    '  ) <= 100000',
 ].join('\n');
 
 /** How many rows BLANK_SQL would change: the same table and the same WHERE, read only. */
@@ -80,19 +103,23 @@ export const COUNT_SQL = [
     '  AND (nickname IS NOT NULL OR ip IS NOT NULL)',
 ].join('\n');
 
-/**
- * A run changes at most this many rows. A day brings about 100 (November 2026); the busiest day ever
- * brought 4,909 and the busiest 30 days ever 74,107 (spring 2020). More than this is no day's work: a
- * table put back from its history, rows loaded from somewhere, or a job that was held for a very long
- * time. The run then writes nothing and a person looks first.
- */
-export const MAX_ROWS = 100000;
 /** BigQuery refuses a statement that would bill more than this (1 GiB). The table is 200 MB (Dec 2026). */
 export const MAX_BYTES_BILLED = 1024 * 1024 * 1024;
-/** Each statement is given up after this long: by BigQuery (the job's own limit), and by this function a little later. */
-export const COUNT_TIMEOUT_MS = 15 * 1000;
-export const BLANK_TIMEOUT_MS = 30 * 1000;
-const GRACE_MS = 5 * 1000;
+/**
+ * BigQuery stops each statement after this long (the job's own limit), and this function stops waiting
+ * for its answer GRACE_MS later. The one-time statement of 3 Dec 2026, over 1.1 million rows, took 4.6 s.
+ */
+export const COUNT_TIMEOUT_MS = 10 * 1000;
+export const BLANK_TIMEOUT_MS = 20 * 1000;
+export const GRACE_MS = 3 * 1000;
+/** Each read and each write of the job's switch and notes is given up after this long. */
+export const DB_TIMEOUT_MS = 4 * 1000;
+/**
+ * A copy that reaches the claim or the write later than this after it was called has been held up
+ * (a copy of a function can be stopped mid-call and woken by a later one): it writes nothing.
+ * With the waits above, a call ends within 57 s, inside the 60 s a function may run.
+ */
+export const LATE_MS = 30 * 1000;
 
 /** A run may start from this UTC hour on... */
 export const QUIET_FROM_UTC_HOUR = 2;
@@ -131,16 +158,36 @@ export function isHeld(off: any): boolean {
     return off !== null && off !== undefined && off !== false && off !== 0;
 }
 
+/**
+ * Whether what stands at `qHistory/joinBlank` holds the job: its `off`, or a plain value there (the
+ * switch typed one level too high), which the job's own notes would otherwise write over.
+ */
+export function nodeHolds(node: any): boolean {
+    if (node === null || node === undefined) {
+        return false;
+    }
+    if (typeof node !== 'object' || Array.isArray(node)) {
+        return true;
+    }
+    return isHeld(node.off);
+}
+
 /** Why nothing ran, or how a run ended. */
 export interface BlankResult {
     /**
      * elsewhere: not the production project. hours: outside the quiet hours. recent: this copy looked
      * under LOOK_EVERY_MS ago. off: held by the switch. done: today's run is done. busy: another copy
      * is running it. soon: a run failed under RETRY_AFTER_MS ago. tired: MAX_TRIES runs failed today.
+     * late: this copy was held up before it claimed the run.
      */
-    skipped?: 'elsewhere' | 'hours' | 'recent' | 'off' | 'done' | 'busy' | 'soon' | 'tired';
-    /** The run failed at this step, and wrote nothing: the count, the statement, its own notes, or too many rows. */
-    failed?: 'cut' | 'count' | 'too-many' | 'blank' | 'notes';
+    skipped?: 'elsewhere' | 'hours' | 'recent' | 'off' | 'done' | 'busy' | 'soon' | 'tired' | 'late';
+    /**
+     * The run failed at this step: the cut, the count, too many rows, a copy held up (late), the
+     * statement (blank), or its own switch and notes. Nothing was written, but for `blank`: a statement
+     * whose answer never came, or came without a row count, may have emptied its rows all the same
+     * (those rows and no others), and the next run counts again.
+     */
+    failed?: 'cut' | 'count' | 'too-many' | 'late' | 'blank' | 'notes';
     /** The cut of this run, in milliseconds. */
     cut?: number;
     /** How many rows the count found. */
@@ -163,7 +210,7 @@ export interface BlankDeps {
     clock?: () => number;
 }
 
-// What this running copy remembers, so that almost every call costs a look at the clock and no more.
+// What this running copy remembers, so that most calls cost a look at the clock and no more.
 let lastLook = 0;
 let doneDay = '';
 let heldDay = '';
@@ -256,7 +303,8 @@ async function blankDue(bigquery: any, cut: number): Promise<number> {
     return rows;
 }
 
-const read = (ref: any): Promise<any> => ref.once('value').then((s: any) => s.val());
+const read = (ref: any): Promise<any> =>
+    within(Promise.resolve().then(() => ref.once('value')).then((s: any) => s.val()), DB_TIMEOUT_MS, 'the database');
 
 interface Claim {
     /** The lease's end, which also tells this copy's claim from another's. 0 when there is no claim. */
@@ -271,7 +319,7 @@ interface Claim {
  * by a copy whose clock was wrong) holds nothing back.
  */
 function claimRun(runRef: any, now: number, day: string): Promise<Claim> {
-    return new Promise((resolve, reject) => {
+    return within(new Promise<Claim>((resolve, reject) => {
         const none = (skipped: Claim['skipped']): Claim => ({ until: 0, tries: 0, skipped });
         let claim: Claim = none('busy');
         runRef.transaction(
@@ -303,7 +351,7 @@ function claimRun(runRef: any, now: number, day: string): Promise<Claim> {
             (error: any, committed: boolean) => error ? reject(error) : resolve(committed ? claim : none(claim.skipped || 'busy')),
             false,
         );
-    });
+    }), DB_TIMEOUT_MS, 'the database');
 }
 
 /**
@@ -311,7 +359,7 @@ function claimRun(runRef: any, now: number, day: string): Promise<Claim> {
  * that failed (`done` null), or as a run that never started because the switch was set (`tries` given back).
  */
 function giveBack(runRef: any, claim: Claim, day: string, done: { at: number; cut: number; due: number; rows: number } | null, tries = claim.tries): Promise<void> {
-    return new Promise((resolve, reject) => {
+    return within(new Promise<void>((resolve, reject) => {
         runRef.transaction(
             (current: any) => {
                 if (current === null) {
@@ -333,12 +381,12 @@ function giveBack(runRef: any, claim: Claim, day: string, done: { at: number; cu
             (error: any) => error ? reject(error) : resolve(),
             false,
         );
-    });
+    }), DB_TIMEOUT_MS, 'the database');
 }
 
 /**
  * Today's run, if it is due and nothing holds it (see the header). Called on every join and every
- * visit row; almost every call returns after a look at the clock. Never rejects.
+ * visit row; most calls return after a look at the clock. Never rejects.
  */
 export async function blankOldJoinRows(now = Date.now(), deps: BlankDeps = {}): Promise<BlankResult> {
     try {
@@ -368,17 +416,28 @@ async function run(now: number, deps: BlankDeps): Promise<BlankResult> {
     }
     lastLook = now;
 
+    const clock = deps.clock || Date.now;
+    const entered = clock();
+    /** Whether this copy has been held up since the call began (or its clock is no clock). */
+    const late = () => !(Math.abs(clock() - entered) <= LATE_MS);
     const ref = deps.ref || require('../firebase').qHistoryRef.child('joinBlank');
-    const offRef = ref.child('off');
     const runRef = ref.child('run');
-
-    // The switch, before anything else. A read that fails rejects, and nothing is written.
-    if (isHeld(await read(offRef))) {
+    /** Said once a day by each copy, not on every look. */
+    const held = (extra: { cut?: number; due?: number } = {}): BlankResult => {
         if (heldDay !== day) {
             heldDay = day;
             console.log('blankOldJoinRows ' + JSON.stringify({ skipped: 'off' }));
         }
-        return { skipped: 'off' };
+        return Object.assign({ skipped: 'off' as const }, extra);
+    };
+
+    // The switch, before anything else. A read that fails rejects, and nothing is written.
+    if (nodeHolds(await read(ref))) {
+        return held();
+    }
+    if (late()) {
+        console.log('blankOldJoinRows ' + JSON.stringify({ skipped: 'late' }));
+        return { skipped: 'late' };
     }
 
     const claim = await claimRun(runRef, now, day);
@@ -389,7 +448,6 @@ async function run(now: number, deps: BlankDeps): Promise<BlankResult> {
         return { skipped: claim.skipped };
     }
 
-    const clock = deps.clock || Date.now;
     const began = clock();
     const cut = cutFor(now);
     /** The run failed: the claim is given back as a failed try, and one line says where and why. */
@@ -414,7 +472,8 @@ async function run(now: number, deps: BlankDeps): Promise<BlankResult> {
         return failed('count', e);
     }
     if (due > MAX_ROWS) {
-        // Not a day's work: nothing is written, today or by a later run, until a person has looked.
+        // Not a day's work: nothing is written, and there is no other try today. Tomorrow's run counts
+        // again, and says the same until a person has brought the count under the limit.
         return failed('too-many', new Error(`${due} rows are due, more than the ${MAX_ROWS} a run may change: look before anything is emptied (DEPLOYING.md)`),
             { due }, MAX_TRIES);
     }
@@ -422,23 +481,29 @@ async function run(now: number, deps: BlankDeps): Promise<BlankResult> {
     let rows = 0;
     if (due > 0) {
         // The switch once more, right before the write. Held, or not readable: nothing is written.
-        let held = true;
+        let off = true;
         try {
-            held = isHeld(await read(offRef));
+            off = nodeHolds(await read(ref));
         } catch (e) {
             return failed('notes', e, { due });
         }
-        if (held) {
+        if (off) {
             // Not a failed run: the try is given back, so the day's run can start once the switch is cleared.
             await giveBack(runRef, claim, day, null, claim.tries - 1).catch(() => null);
-            heldDay = day;
-            console.log('blankOldJoinRows ' + JSON.stringify({ skipped: 'off' }));
-            return { skipped: 'off', cut, due };
+            return held({ cut, due });
+        }
+        if (late()) {
+            return failed('late', new Error(`this copy was held up for more than ${LATE_MS} ms since it was called`), { due });
         }
         try {
             rows = await blankDue(bigquery, cut);
         } catch (e) {
             return failed('blank', e, { due });
+        }
+        if (rows === 0) {
+            // Rows were due, and the statement changed none: more than MAX_ROWS came due since the count
+            // (the statement's own limit), or another hand emptied them. The next run counts again.
+            return failed('blank', new Error(`${due} rows were due and the statement changed none`), { due });
         }
     }
 

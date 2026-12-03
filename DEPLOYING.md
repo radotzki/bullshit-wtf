@@ -1464,59 +1464,94 @@ this release a daily job keeps it so: `nickname` and `ip` are emptied on every j
   WHERE time < TIMESTAMP_MILLIS(@cut_ms)
     AND time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
     AND (nickname IS NOT NULL OR ip IS NOT NULL)
+    AND (
+      SELECT COUNT(*)
+      FROM `bullshit-wtf-prod.analytics.users`
+      WHERE time < TIMESTAMP_MILLIS(@cut_ms)
+        AND time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
+        AND (nickname IS NOT NULL OR ip IS NOT NULL)
+    ) <= 100000
   ```
 
   It is a fixed text. `@cut_ms`, a number, is the only thing that changes: the time of the run less
-  30 days. No row is deleted, no other column is written (the browser string, `useragent`, stays, and
+  30 days. The first three conditions say which rows; the last counts those same rows and lets the
+  statement change them only if they are 100,000 or fewer (see "A run is bounded"). No row is deleted, no other column is written (the browser string, `useragent`, stays, and
   so do `uid` and `pin`), no other table is read or written, and nothing about the table itself is
   changed (no expiry, no partitions). A row with no `time` is never touched.
 - **Never a row under 30 days old.** A row goes blank only if it is older than the cut the function
   worked out *and* older than 30 days by BigQuery's own clock (the second line of the WHERE). The
   function also refuses a cut later than 30 days before its real clock. So a wrong clock on either
   side can only leave rows for a later run. A row exactly 30 days old goes with the next day's run.
-- **A run is bounded.** It first counts the rows it would change (the same WHERE, read only). No row:
-  no statement is sent. More than 100,000 (`MAX_ROWS`; the busiest 30 days ever, in spring 2020,
-  brought 74,107 joins): it writes nothing, logs an error, and does not try again that day. That is
-  no day's work but a table put back from its history, rows loaded from somewhere, or a job held for
-  very long: a person looks first, then either empties them by hand or raises the limit in a release.
-  Each statement may bill at most 1 GiB (BigQuery refuses a query that would read more; the table is
-  200 MB) and is given up after 15 s (the count) or 30 s (the statement).
+- **A run is bounded.** It first counts the rows it would change (the same three conditions, read
+  only). No row: no statement is sent. More than 100,000 (`MAX_ROWS`; the busiest 30 days ever, in
+  spring 2020, brought 74,107 joins): it writes nothing, logs an error, and does not try again that
+  day. That is no day's work but a table put back from its history, rows loaded from somewhere, or a
+  job held for very long. The job does not wait for a person by itself: every day's run counts again
+  and logs the same error, and the first day the count is 100,000 or under, it runs. So a person
+  looks at the first such error, and either sets the switch, empties the rows by hand, or raises the
+  limit in a release. The statement holds the same limit itself, in its last lines: if more than
+  100,000 rows are due at the moment it runs, whatever the count said a second before, it changes
+  none (and the run is a failed one). Each statement may bill at most 1 GiB (BigQuery refuses a query
+  that would read more; the table is 200 MB). BigQuery stops the count after 10 s and the statement
+  after 20 s, and the function stops waiting 3 s later (the one-time statement of 3 Dec, over 1.1
+  million rows, took 4.6 s). Each read and write of the switch and the notes is given up after 4 s.
+  A copy of a function that was held up for more than 30 s since it was called writes nothing. A call
+  ends within 57 s at the worst, inside the 60 s a function may run.
 - **When it runs.** There is no timer: a scheduled function would be the game's first, and needs
   Cloud Scheduler and Pub/Sub switched on in the project. The job rides on two functions that already
   run and whose answer no phone waits for: `onJoinGame` (which writes the join rows) and the visit
-  beacon. The first call of a UTC day between **02:00 and 12:00 UTC** starts that day's run; every
-  other call returns after a look at the clock. In Israel that is 04:00 to 14:00 in winter and 05:00
+  beacon. The first call of a UTC day between **02:00 and 12:00 UTC** starts that day's run. Outside
+  those hours a call only looks at the clock. Inside them, each running copy of the two functions
+  asks the database at most once in five minutes whether the day's run is still due, until it has
+  seen that it is done: a read of a few hundred bytes, and before this change the visit beacon read
+  no database at all. In Israel that is 04:00 to 14:00 in winter and 05:00
   to 15:00 in summer, on every day of the week: never an evening. In the 18 days from 15 Nov to 2 Dec
   2026 every day had visit rows in those hours (59 at the least), and the first visit row or join
   came 30 minutes after 02:00 UTC on the median day and 2 hours 6 minutes after on the latest. A day
   with no visit and no join in those hours has no run, and the next day's run covers it.
 - **A day that fails loses nothing.** The cut is worked out afresh at every run, so the next run that
-  succeeds empties everything that is 30 days old by then. A failed run is tried again after 30
-  minutes, three times a day at the most, inside the same hours. BigQuery cannot change a row written
-  in the last minutes; rows 30 days old are far from that, and if it ever refuses the statement for
-  it, that is a failed run like any other. Running twice changes nothing: the second run finds no row.
+  succeeds empties everything that is 30 days old by then. At most three runs start in a day, half
+  an hour apart at the least, inside the same hours; a copy that dies mid-run, or a database
+  connection that drops as the run is claimed, uses one of the three. When the switch or the notes
+  cannot be read, no run starts and none is used up: the next look tries again. BigQuery cannot
+  change a row written in the last minutes; rows 30 days old are far from that, and if it ever
+  refuses the statement for it, that is a failed run like any other. A run that failed at the
+  statement because its answer never came may have emptied its rows all the same (those rows, no
+  others). Running twice changes nothing: the second run finds no row.
 - **To hold it without a release:** in the Firebase console of `bullshit-wtf-prod`, Realtime Database,
   set `qHistory/joinBlank/off` to `true`. Anyone who may edit that database in the console can set it
   (the project's owners and editors); no phone can, the rules keep `qHistory` to the server. Any value
-  but `false`, `0` or nothing holds the job. It is read before a run is claimed and once more right
-  before the write; a statement already sent is not called back. A running copy of a function looks
+  but `false`, `0` or nothing holds the job, and so does a plain value typed one level too high, at
+  `qHistory/joinBlank` itself. It is read before a run is claimed and once more right before the
+  write; a statement already sent is not called back. A running copy of a function looks
   at most every five minutes, so allow that long. **The job cannot clear the switch:** the only path
   it ever writes is `qHistory/joinBlank/run`, its own notes. Remove `off` to let it go on; the next
   run then empties everything that passed 30 days meanwhile. If the switch cannot be read, nothing is
   written.
 - **Its notes**, at `qHistory/joinBlank/run`: `done` (the UTC day of the last run that finished),
   `last` (`at`, `cut`, `due`, `rows` of that run, times in milliseconds), `total` (rows emptied by
-  all runs), and `day`, `tries`, `at`, `lease` (the run of the day and who holds it). Counts and times
-  only. Deleting the node does no harm: the next call in the quiet hours runs again and finds nothing.
+  the runs whose note was kept), and `day`, `tries`, `at`, `lease` (the run of the day and who holds
+  it). Counts and times only. Deleting the node does no harm: a copy that has not yet seen the day
+  done runs again and finds nothing.
 - **The log line**, one per run, in Cloud Logging under the function that carried it (`onJoinGame` or
   `visit`; search `textPayload:"blankOldJoinRows"`):
   `blankOldJoinRows {"cut":"2026-11-15T02:03:11.000Z","due":104,"rows":104,"ms":3120}`: the cut, the
-  rows counted, the rows BigQuery says it changed, and how long it took. While the switch is set, each
-  running copy logs `blankOldJoinRows {"skipped":"off"}` once a day. A run that failed logs one error
-  line, `blankOldJoinRows: the run failed at count|blank|too-many|cut|notes`, with the cut and
-  Google's status, reason and message (cut to 300 characters). Its first words alone go to Sentry,
-  like any logged fault (`side:server`, see "Server errors in Sentry"). The job never reads a nickname
-  or an address, so none can be in a line.
+  rows counted, the rows BigQuery says it changed, and how long it took. The run's own time is the
+  log entry's time (the cut plus 30 days). While the switch is set, each running copy logs
+  `blankOldJoinRows {"skipped":"off"}` once a day. A run that failed logs one error line,
+  `blankOldJoinRows: the run failed at cut|count|too-many|late|blank|notes`, with the cut and
+  Google's status, reason and message (cut to 300 characters). Two more error lines exist:
+  `blankOldJoinRows: the run did not start` (the switch or the notes could not be read; nothing was
+  claimed or sent) and `blankOldJoinRows: the run is done, but its note was not kept` (the rows are
+  emptied; another copy may count again that day and find nothing). A copy held up before it claimed
+  a run logs `blankOldJoinRows {"skipped":"late"}`. **The Cloud log is the record.** Sentry gets an
+  error line's first words only, like any logged fault (`side:server`, see "Server errors in
+  Sentry"), filed under the request that happened to carry the run: it has that request's function
+  and game as tags (a test game's mark too), and it is not sent at all when that request was one the
+  site never makes (not a POST, no proper game code, a game that does not exist) or the reports'
+  own limit is reached. The job never reads a nickname or an address, and writes every word of its
+  lines itself but one: Google's message. The two statements convert no cell and compare none with
+  a text, so no error of theirs is known to quote a cell; that part is reasoned, not proven.
 - **Only in production.** In any other Google project and on every emulator the job returns at once:
   the statement names the production table.
 
@@ -1557,7 +1592,8 @@ there. The owner's steps, in this order:
 
 1. **Set the switch first** (`qHistory/joinBlank/off` to `true`), or the next run empties the rows
    again.
-2. Take the run's time from its log line or from `qHistory/joinBlank/run/last/at`.
+2. Take the run's time and its cut: the time of its log entry and the `cut` in it, or `at` and `cut`
+   (in milliseconds) under `qHistory/joinBlank/run/last`.
 3. Copy the table as it stood a minute before the run into a table of its own. This changes nothing
    in `users`:
 
@@ -1567,29 +1603,30 @@ there. The owner's steps, in this order:
    FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-15 02:02:00+00';
    ```
 
-4. Put the two fields back on the rows that run emptied (its cut, and the cut of the run before it,
-   are in the two log lines), then drop the copy:
+4. Put the two fields back on the rows that run emptied: every row before its cut that held a
+   value in the copy and holds none now. Then drop the copy:
 
    ```sql
    UPDATE `bullshit-wtf-prod.analytics.users` AS u
-   SET nickname = h.nickname, ip = h.ip
+   SET nickname = h.was.nickname, ip = h.was.ip
    FROM (
-     SELECT uid, pin, time, useragent, ANY_VALUE(nickname) AS nickname, ANY_VALUE(ip) AS ip
+     SELECT IFNULL(uid, '') AS uid, IFNULL(pin, '') AS pin, time, IFNULL(useragent, '') AS useragent,
+       ANY_VALUE(STRUCT(nickname, ip)) AS was
      FROM `bullshit-wtf-prod.analytics.users_as_it_was`
-     WHERE time >= TIMESTAMP '<the cut of the run before>' AND time < TIMESTAMP '<this run's cut>'
-     GROUP BY uid, pin, time, useragent
+     WHERE time < TIMESTAMP '<this run's cut>' AND (nickname IS NOT NULL OR ip IS NOT NULL)
+     GROUP BY 1, 2, 3, 4
    ) AS h
    WHERE u.time = h.time
-     AND IFNULL(u.uid, '') = IFNULL(h.uid, '') AND IFNULL(u.pin, '') = IFNULL(h.pin, '')
-     AND IFNULL(u.useragent, '') = IFNULL(h.useragent, '')
+     AND IFNULL(u.uid, '') = h.uid AND IFNULL(u.pin, '') = h.pin AND IFNULL(u.useragent, '') = h.useragent
      AND u.nickname IS NULL AND u.ip IS NULL;
    DROP TABLE `bullshit-wtf-prod.analytics.users_as_it_was`;
    ```
 
-   The table has no key, so rows are matched by browser id, PIN, time and browser string. BigQuery
-   does not let one statement read a table's history and change that table, hence the copy. Both
-   statements passed a dry run for their form on 3 Dec 2026 (the second against `users` itself);
-   **neither has ever been run.**
+   The table has no key, so rows are matched by browser id, PIN, time and browser string. Rows alike
+   in all four would get one of their pairs of values; on 3 Dec 2026 no two rows that held a value
+   were alike in all four. BigQuery does not let one statement read a table's history and change
+   that table, hence the copy. Both statements passed a dry run for their form on 3 Dec 2026 (the
+   second against `users` itself); **neither has ever been run.**
 5. The switch stays set for as long as the values should stay. Once it is removed, the next run
    empties them again, as it should.
 
@@ -1602,14 +1639,23 @@ release):
 - `functions/bigquery/2026-11-test-mark.sql`: the play-tests of 5 to 11 November 2026 carry no test
   mark and were told apart by nickname and network address. Those rows go blank with the first run.
   The file now holds their 93 PINs as a fixed list, read from the table on 3 Dec 2026 while the rule
-  could still see them; together with the mark it catches every game the old rule caught.
+  could still see them; together with the mark it catches every game the old rule caught. The list
+  is in capitals, as game ids are; 91 join rows since 5 Nov hold their PIN in small letters, so the
+  file's queries now compare `UPPER(pin)` on join rows.
 - `functions/bigquery/2026-11-name-flag.sql`: its two queries left out address `0.0.0.0` with
-  `ip != '0.0.0.0'`, which also drops every row whose address is empty. Now `IFNULL(ip, '')`.
+  `ip != '0.0.0.0'`, which also drops every row whose address is empty. Now `IFNULL(ip, '')`. A row
+  that held `0.0.0.0` and is over 30 days old can no longer be told from any other, so it is counted:
+  those queries' numbers for weeks more than 30 days back can come out a little higher than they
+  did when first run.
 
 Any other saved query that tells people or tests apart by `users.nickname` or `users.ip` can only see
 the last 30 days.
 
-**What it does not reach.** Browser ids (`uid`) and browser strings (`useragent`) stay on every row,
+**What it does not reach.** The functions' own log: `insert()` in `controllers/analytics.ts` logs
+every row it writes, whole, so each join's nickname and address also stand in a line of Cloud
+Logging under `onJoinGame`, for as long as the project's log bucket keeps its lines (30 days is
+Google's default; this project's setting was not read from here). This change leaves that as it is.
+Browser ids (`uid`) and browser strings (`useragent`) stay on every row,
 so a browser's joins can still be linked across years, with no name. `pin` is the game code as the
 player typed it, kept as it is: a few hundred old rows hold something other than a code there. The
 game's own records in the Realtime Database keep nicknames until they are erased (a change of its
@@ -1617,15 +1663,20 @@ own, "Old game records are erased after 30 days", if it is released), and `qHist
 played question's answers by PIN, with no name.
 
 **Checks.** `functions/test/join-blank.test.js` (in `npm test`): the statement's text, letter for
-letter; what Google's own client sends (one whole-number parameter, the limits, the place); a row at
-29 days stays and one at 31 goes blank with its eleven other columns as they were; wrong clocks on
-either side; the switch, before the claim and before the write, and that the job writes no path but
-its notes; one run a day, the hours, and Israel's evenings; a failed day and the catch-up; too many
-rows; the log lines. The WHERE was also run on BigQuery itself on 3 Dec 2026, read only, over ten
-made-up rows (29 days, 30 days less and plus a second, 31 and 45 days, one field empty, both empty,
-no time), with a right clock, one a year ahead and one ten days behind: it took exactly the rows the
-tests expect. The statement was never run on the table from this work: its first run in production
-is the write the owner said yes to.
+letter; what Google's own client sends (one whole-number parameter, the limits, the place), from a
+client that can reach no network; a row at 29 days stays and one at 31 goes blank with its eleven
+other columns as they were; wrong clocks on either side; the switch, before the claim and before the
+write, typed one level too high, and that the job writes no path but its notes; one run a day, the
+hours, and Israel's evenings; a failed day and the catch-up; a copy that dies or is held up; a
+database or a statement that never answers; too many rows, at the count and inside the statement;
+the log lines. The tests' stand-in for BigQuery does what the statement's text says, and the first
+test pins that text; that BigQuery reads the text the same way was checked on BigQuery itself on
+3 Dec 2026, read only, over made-up rows (29 days, 30 days less and plus a second, 31, 45 and 400
+days, one field empty, both empty, no time): with a right clock, one a year ahead and one ten days
+behind, the conditions took exactly the rows the tests expect, and with five rows due, a limit of
+four took none and a limit of five took the five. The statement in its final form passed a dry run.
+It was never run on the table from this work: its first run in production is the write the owner
+said yes to.
 
 ## Round-1 lie helper for every game (the 50/50 test ended)
 

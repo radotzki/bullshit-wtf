@@ -537,8 +537,9 @@ exports.validateGameName = functions.https.onRequest(http('validateGameName', (r
 
 // Old join rows lose their nickname and address (controllers/join-blank.ts): at most one run a day for
 // the whole project, in the game's quiet hours, started by the first join or visit row of those hours.
-// There is no timer: the run rides on onJoinGame and visit, whose answers no phone waits for. Every
-// other call returns after a look at the clock. blankOldJoinRows never rejects.
+// There is no timer: the run rides on onJoinGame and visit, whose answers no phone waits for. Outside
+// those hours a call only looks at the clock; inside them a copy asks the database at most once in
+// five minutes until it has seen the day's run done. blankOldJoinRows never rejects.
 import { blankOldJoinRows } from './controllers/join-blank';
 
 exports.onJoinGame = functions.https.onRequest(http('onJoinGame', (req, res) => {
