@@ -167,4 +167,9 @@
     <nav class="search-links">
         <a *ngFor="let link of links" [href]="link.href">{{ link.label }}</a>
     </nav>
+
+    <!-- The privacy page and the terms: the last line of the home, smaller than the row above. -->
+    <p class="legal-links">
+        <a *ngFor="let link of legal" [href]="link.href">{{ link.label }}</a>
+    </p>
 </section>
