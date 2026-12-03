@@ -11,7 +11,7 @@ import { newHostKey, rememberHostKey, hostKeyFor } from './host-key';
 import { newGameArrival } from './arrival';
 import { startReconnectNudge, pageVisible } from './reconnect-nudge';
 import { clockSync } from './clock-sync';
-import { seatTaken } from './seat-owner';
+import { seatTaken, seatBack } from './seat-owner';
 import { Observable, Subscriber, Subscription, firstValueFrom } from 'rxjs';
 import { map, share } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
@@ -720,6 +720,11 @@ export class ApiService {
      * with one name, both here, stay two seats. Only the sign-in that holds the seat may read or write
      * its mark (database rules), so this waits for both the connection and the sign-in. While connected,
      * a mark that is not true (it was changed from elsewhere) is set back to true.
+     * The rules read the seat at its own place, so they refuse the mark while a lobby that slept a day has
+     * its seats moved away (functions old-games.ts). When the host wakes that lobby the seats go back, and
+     * the page marks its seat again then (seatBack): without that the woken host stayed marked gone, and
+     * the game the host then started never waited for the host. A page marks only itself, and only while
+     * it is connected, so no seat is marked here for someone who is not.
      * Returns a function that stops it and marks the seat gone. Does nothing on the big screen or for a
      * phone with no seat; a write or read the rules refuse (the seat is not this sign-in's) is dropped.
      *
@@ -744,6 +749,8 @@ export class ApiService {
         let seatUid: string;
         let myUid: string;
         let taken = false;
+        // The rules refused the last try to mark the seat: it was not at its own place then (see seatBack).
+        let refused = false;
         const checkTaken = () => {
             if (stopped || taken || !onTaken || !seatTaken(seatUid, myUid)) {
                 return;
@@ -755,9 +762,10 @@ export class ApiService {
             if (stopped || taken || !connected || !signedIn) {
                 return;
             }
+            refused = false;
             seen.onDisconnect().set(gone)
                 .then(() => stopped ? undefined : seen.set(true))
-                .catch(() => undefined);
+                .catch(() => { refused = true; });
             if (!watching) {
                 watching = true;
                 // Set back to true a mark that changed while this page is here.
@@ -782,6 +790,11 @@ export class ApiService {
         const onOwner = owner.on('value', snap => {
             seatUid = snap.val();
             checkTaken();
+            // The seat is back at its own place after a mark the rules refused, or after they ended the
+            // mark's watch: mark it again (a woken lobby, see above).
+            if (seatBack(seatUid, myUid, !refused && watching)) {
+                markHere();
+            }
         }, () => undefined);
         return () => {
             stopped = true;

@@ -15,10 +15,16 @@
 //      sweep is told to look at it again later;
 //   3. left a second time, the lobby closes a second time (English only: it takes a sweep's minute);
 //   4. the friend opens the same link and joins; both pages show both players;
-//   5. the host presses START and the game starts on both.
-// And with a guest who joined the day before (GUEST=1, or by default in English):
-//   6. the guest's page wakes before the host's: its START is refused, and it lands on the join page,
-//      which says the game is over; once the host is back the same link seats the guest again.
+//   5. the host presses START and the game starts on both;
+//   6. the woken host's seat is marked as here again (games/<pin>/seen/<pid> is true, not the time its
+//      page went away), and the first question waits for the host: the friends send their lies, the
+//      host sends none, and the question runs its whole time. A seat marked gone is not waited for
+//      (seatGone in functions/src/controllers/seats.ts), and the question then ends early.
+// And with guests who joined the day before (GUEST=1, or by default in English):
+//   7. a guest's page wakes before the host's: its START is refused, and it lands on the join page,
+//      which says the game is over; once the host is back the same link seats the guest again;
+//   8. a second guest's page wakes first too and stays on the lobby: once the host is back its seat is
+//      marked as here again, with no reload.
 //
 // Nothing reaches production: see emulator-game.js, whose emulators and phones this run uses.
 // From the repository root, with game/ and functions/ built and the root's npm ci done:
@@ -40,7 +46,11 @@ const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const SHOTS = process.env.SHOTS || '';
 const H = 60 * 60 * 1000;
 const FUNCTIONS = `http://${HOST}:5001/${emu.PROJECT}/us-central1`;
-const NAMES = { en: ['Ana', 'Ben'], he: ['דנה', 'יוסי'] };
+const NAMES = { en: ['Ana', 'Ben', 'Cal'], he: ['דנה', 'יוסי', 'נועה'] };
+const LIE = { en: 'a lie by', he: 'שקר של' };
+// How much sooner than its deadline a question may end and still count as having run its whole time.
+// The server's guard for a seat that is left out ends it 5 seconds sooner (LEFT_OUT_GUARD_MS in seats.ts).
+const WHOLE_SLACK_MS = 1500;
 const OVER = { en: /game over/i, he: /המשחק (הזה )?(נגמר|הסתיים)/ };
 
 async function shot(page, name) {
@@ -148,7 +158,40 @@ async function typeName(phone) {
     await phone.page.waitForURL(/\/game-staging\//, { timeout: 30000 });
 }
 
-/** One lobby, slept on for 30 hours. `guest`: a friend joined the day before, and wakes before the host. */
+const screenOf = (page) => new URL(page.url()).pathname.split('/').filter((p) => p && p !== 'he')[0] || 'home';
+const mark = (pin, pid) => db('GET', `games/${pin}/seen/${pid}`);
+const seatsOf = async (pin) => Object.keys((await db('GET', `games/${pin}/players`)) || {});
+
+/**
+ * The first question, with the host silent: every guest sends a lie, the host sends nothing.
+ * Resolves to what was seen: how long the question ran, and how long it was given.
+ */
+async function hostSilentQuestion(pin, guests, locale) {
+    const first = guests[0];
+    const onQuestion = await until(async () => screenOf(first.page) === 'show-question' && await visible(first.page.locator('form input.input')), 60000);
+    const state = await db('GET', `games/${pin}/state`);
+    const out = { onQuestion, state, seen: await db('GET', `games/${pin}/seen`) };
+    if (!onQuestion || !state || !state.deadline) return out;
+    for (const guest of guests) {
+        await until(() => visible(guest.page.locator('form input.input')), 10000);
+        await guest.page.locator('form input.input').fill(`${LIE[locale]} ${guest.name}`);
+        await guest.page.locator('form button[type="submit"]').first().click();
+    }
+    out.liesSentAfterMs = Date.now() - state.timestamp;
+    out.left = await until(async () => {
+        const now = await db('GET', `games/${pin}/state`);
+        return now.id !== state.id || now.timestamp !== state.timestamp;
+    }, state.deadline - Date.now() + 20000);
+    const after = await db('GET', `games/${pin}/state`);
+    out.givenMs = state.deadline - state.timestamp;
+    out.ranMs = (out.left ? after.timestamp : Date.now()) - state.timestamp;
+    return out;
+}
+
+/**
+ * One lobby, slept on for 30 hours. `guest`: two friends joined the day before, and wake before the
+ * host: the first presses START, the second stays on the lobby page.
+ */
 async function oldLobby(browser, base, { locale, guest }, problems) {
     const he = locale === 'he';
     const tag = `${locale}${guest ? '-guest' : ''}`;
@@ -157,12 +200,14 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         log(`${tag}: ${ok ? 'ok  ' : 'FAIL'} ${text}${detail ? ' — ' + detail : ''}`);
         if (!ok) problems.push(`${tag}: ${text}${detail ? ' — ' + detail : ''}`);
     };
-    const [hostName, friendName] = NAMES[locale];
+    const [hostName, friendName, stayerName] = NAMES[locale];
     const link = (pin) => `${base}${he ? '/he' : ''}/join-game/${pin}?via=test`;
     const host = await newPhone(browser, base, hostName, 'screen');
     const friend = await newPhone(browser, base, friendName, 'player');
     const other = await newPhone(browser, base, 'another host', 'player');
-    const phones = [host, friend, other];
+    const stayer = guest ? await newPhone(browser, base, stayerName, 'player') : null;
+    const phones = [host, friend, other].concat(stayer ? [stayer] : []);
+    const seats = guest ? 3 : 2;
 
     try {
         // ---- the day before ----
@@ -170,13 +215,26 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         const made = await db('GET', 'gameCounter');
         saw.pin = pin;
         await typeName(host);
+        await until(async () => (await seatsOf(pin)).length === 1);
+        const hostPid = (await seatsOf(pin))[0];
+        let stayerPid;
         // Another game, made after it: its phase changes run the sweep, which stops there (it is young).
         const otherPin = await createLobby(other, base, false);
         if (guest) {
             await friend.page.goto(link(pin));
             await typeName(friend);
-            await until(async () => (await look(host.page)).players.length === 2);
+            await until(async () => (await seatsOf(pin)).length === 2);
+            const before = await seatsOf(pin);
+            await stayer.page.goto(link(pin));
+            await typeName(stayer);
+            await until(async () => (await seatsOf(pin)).length === 3);
+            stayerPid = (await seatsOf(pin)).find((pid) => !before.includes(pid));
+            await until(async () => (await look(host.page)).players.length === 3);
+            await until(async () => (await mark(pin, stayerPid)) === true, 10000);
         }
+        await until(async () => (await mark(pin, hostPid)) === true, 10000);
+        saw.marksDayBefore = { host: await mark(pin, hostPid), stayer: guest ? await mark(pin, stayerPid) : null };
+        check(saw.marksDayBefore.host === true, 'the day before, the host\'s seat is marked as here', String(saw.marksDayBefore.host));
         saw.dayBefore = { host: await look(host.page), friend: guest ? await look(friend.page) : null };
         await shot(host.page, `${tag}-0-host-the-day-before`);
         log(`${tag}: the lobby of ${pin} is open (${saw.dayBefore.host.players.join(', ')})`);
@@ -184,14 +242,17 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         // ---- 30 hours of sleep, and the sweep ----
         await asleep(host);
         if (guest) await asleep(friend);
+        if (guest) await asleep(stayer);
         await age(pin, 30);
         const moved = await sweepUntilMoved(pin, otherPin, made);
         check(moved, 'the sweep moved the sleeping lobby\'s private parts, as it does today');
         if (!moved) return saw;
-        saw.moved = { players: await db('GET', `games/${pin}/players`), kept: Object.keys((await db('GET', `games/${pin}/kept`)) || {}) };
+        saw.moved = { players: await db('GET', `games/${pin}/players`), kept: Object.keys((await db('GET', `games/${pin}/kept`)) || {}), hostMark: await mark(pin, hostPid) };
+        check(typeof saw.moved.hostMark === 'number', 'the sleeping host\'s seat is marked with the time its page went away', String(saw.moved.hostMark));
 
         if (guest) {
-            // ---- the guest's page wakes first ----
+            // ---- the guests' pages wake first: one presses START, the other only waits ----
+            await awake(stayer);
             await awake(friend);
             const start = friend.page.locator('.game-header > button');
             // The page lets anyone start once the host has not shown for 90 s (HOST_GRACE_MS), by its own clock.
@@ -215,6 +276,8 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
             check(offered && /\/join-game\//.test(saw.guestPressedStart.page) && OVER[locale].test(saw.guestPressedStart.body),
                 'the guest who pressed START is told the game is over, on its join page', `${saw.guestPressedStart.page}: ${saw.guestPressedStart.error || saw.guestPressedStart.body.slice(0, 80)}`);
             check(!(await db('GET', `games/${pin}/players`)), 'the lobby stays closed after the guest\'s START');
+            saw.stayerBeforeHost = { page: (await look(stayer.page)).page, mark: await mark(pin, stayerPid) };
+            check(typeof saw.stayerBeforeHost.mark === 'number', 'while the lobby is closed, the guest who waits on it is not marked as here', String(saw.stayerBeforeHost.mark));
         } else {
             // ---- a friend opens yesterday's link while the host is still away ----
             await friend.page.goto(link(pin));
@@ -238,7 +301,19 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         });
         await shot(host.page, `${tag}-3-host-woken`);
         check(saw.hostWoken.players.includes(hostName), 'the woken host\'s lobby shows the host\'s own seat', JSON.stringify(saw.hostWoken.players));
-        check(!saw.hostWoken.keptLeft.length && saw.hostWoken.seats === (guest ? 2 : 1), 'the lobby\'s parts are back in place', `kept: ${saw.hostWoken.keptLeft.join(',') || 'none'}, seats: ${saw.hostWoken.seats}`);
+        check(!saw.hostWoken.keptLeft.length && saw.hostWoken.seats === (guest ? 3 : 1), 'the lobby\'s parts are back in place', `kept: ${saw.hostWoken.keptLeft.join(',') || 'none'}, seats: ${saw.hostWoken.seats}`);
+        // The page's first try to mark its seat was refused while the seats were moved away: it marks
+        // again once they are back (followSeat in game/src/app/services/api.service.ts).
+        await until(async () => (await mark(pin, hostPid)) === true, 15000);
+        saw.hostWoken.mark = await mark(pin, hostPid);
+        check(saw.hostWoken.mark === true, 'the woken host\'s seat is marked as here again', String(saw.hostWoken.mark));
+        if (guest) {
+            await until(async () => (await mark(pin, stayerPid)) === true, 15000);
+            saw.stayerAfterHost = Object.assign(await look(stayer.page), { mark: await mark(pin, stayerPid) });
+            check(saw.stayerAfterHost.mark === true, 'the guest who waited on the lobby is marked as here again once the host is back', String(saw.stayerAfterHost.mark));
+            check(/game-staging/.test(saw.stayerAfterHost.page || '') && (saw.stayerAfterHost.players || []).includes(stayerName), 'that guest\'s lobby shows its own seat again, with no reload',
+                `${saw.stayerAfterHost.page}: ${JSON.stringify(saw.stayerAfterHost.players)}`);
+        }
         check(saw.hostWoken.lookAgain > Date.now() + 5 * H, 'the sweep is told to look at the woken lobby again in 6 hours', String(saw.hostWoken.lookAgain));
 
         if (!guest && !he) {
@@ -255,14 +330,16 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
             await awake(host);
             await until(async () => (await db('GET', `games/${pin}/hostSeen`)) > seenBefore, 40000);
             await until(async () => (await look(host.page)).players.length > 0, 8000);
-            saw.hostWokenAgain = await look(host.page);
+            await until(async () => (await mark(pin, hostPid)) === true, 15000);
+            saw.hostWokenAgain = Object.assign(await look(host.page), { mark: await mark(pin, hostPid) });
             check(saw.hostWokenAgain.players.includes(hostName), 'woken a second time, the lobby is the host\'s again', JSON.stringify(saw.hostWokenAgain.players));
+            check(saw.hostWokenAgain.mark === true, 'woken a second time, the host\'s seat is marked as here again', String(saw.hostWokenAgain.mark));
         }
 
         // ---- the friend opens the same link, and joins ----
         await friend.page.goto(link(pin));
         const joined = await typeName(friend).then(() => true, () => false);
-        await until(async () => (await look(host.page)).players.length === 2 && (await look(friend.page)).players.length === 2, 10000);
+        await until(async () => (await look(host.page)).players.length === seats && (await look(friend.page)).players.length === seats, 10000);
         saw.friendJoined = { joined, friend: await look(friend.page), host: await look(host.page), seats: Object.keys((await db('GET', `games/${pin}/players`)) || {}).length,
             body: joined ? null : (await friend.page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 200) };
         await shot(friend.page, `${tag}-4-friend-joined`);
@@ -270,9 +347,9 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         check(joined, 'the friend joins by the same link once the host is back', saw.friendJoined.body || '');
         for (const who of ['host', 'friend']) {
             const players = saw.friendJoined[who].players || [];
-            check(players.length === 2 && players.includes(hostName) && players.includes(friendName), `the ${who}'s lobby shows both players`, JSON.stringify(players));
+            check(players.length === seats && players.includes(hostName) && players.includes(friendName) && (!guest || players.includes(stayerName)), `the ${who}'s lobby shows every player`, JSON.stringify(players));
         }
-        check(saw.friendJoined.seats === 2, 'the game has two seats', String(saw.friendJoined.seats));
+        check(saw.friendJoined.seats === seats, `the game has ${seats} seats`, String(saw.friendJoined.seats));
         check(!!saw.friendJoined.host.start && !saw.friendJoined.host.tryAlone, 'the host has START, not the lone host\'s link', JSON.stringify({ start: saw.friendJoined.host.start, tryAlone: saw.friendJoined.host.tryAlone }));
 
         // ---- START ----
@@ -286,6 +363,20 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
         check(started, 'START starts the game', `state ${saw.afterStart.state}`);
         check(!/game-staging/.test(saw.afterStart.host.page || '') && !/game-staging/.test(saw.afterStart.friend.page || ''), 'both pages leave the lobby for the game',
             `${saw.afterStart.host.page}, ${saw.afterStart.friend.page}`);
+
+        // ---- the first question: the friends send their lies, the host sends nothing ----
+        if (started) {
+            const q = saw.hostSilent = await hostSilentQuestion(pin, guest ? [friend, stayer] : [friend], locale);
+            q.hostMark = (q.seen || {})[hostPid];
+            await shot(host.page, `${tag}-6-host-silent-on-the-first-question`);
+            check(q.onQuestion && !!q.givenMs, 'the first question is on the friend\'s phone', JSON.stringify(q.state));
+            check(q.hostMark === true, 'on the first question the woken host\'s seat is marked as here', String(q.hostMark));
+            if (q.givenMs) {
+                check(q.liesSentAfterMs < q.givenMs - 10000, 'the friends\' lies are in well before the question\'s time is up', `${q.liesSentAfterMs} ms`);
+                check(q.left && q.ranMs >= q.givenMs - WHOLE_SLACK_MS, 'with the host silent, the question waits for the host: it runs its whole time',
+                    `ran ${q.ranMs} ms of ${q.givenMs}`);
+            }
+        }
 
         const logText = emulatorsLog();
         saw.serverLines = logText.split('\n').filter((l) => l.includes(`[PIN: ${pin}]`)).map((l) => l.replace(/^.*?\[PIN/, '[PIN').trim()).slice(-12);
