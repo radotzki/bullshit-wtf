@@ -1,8 +1,9 @@
 // Four holiday pages Google had found but never fetched by 24 November (Search Console showed no
 // referring page for the three Hebrew ones): /thanksgiving-party-game, /he/home-together,
 // /he/school-break and /he/days-at-home. Each is linked in a sentence of a page Google has: the
-// Hebrew home (/he) and, for Thanksgiving, the English Hanukkah page. A menu or footer list is not
-// enough. (/he/hanukkah links them too: see sitemap-lastmod.test.js.)
+// Hebrew home (/he) and, for Thanksgiving, the free Jackbox alternative page. A menu or footer list
+// is not enough. (/he/hanukkah links them too: see sitemap-lastmod.test.js.) The English Hanukkah
+// page asked "Hosting Thanksgiving first?" until 3 December; after Thanksgiving that line was stale.
 //   node --test test/holiday-links-in-text.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -41,9 +42,16 @@ test('the Hebrew home links the three Hebrew holiday pages in a sentence, not on
     });
 });
 
-test('the English Hanukkah page links the Thanksgiving page in a sentence', () => {
+test('the English Hanukkah page no longer invites people to host Thanksgiving', () => {
     const html = built('seo/build-pages.js', 'hanukkah-party-game.html');
+    assert.ok(!sentences(html).some(p => p.includes('href="/thanksgiving-party-game"')),
+        '/hanukkah-party-game has no Thanksgiving link in its text');
+    assert.ok(!/Hosting Thanksgiving/.test(html));
+});
+
+test('the Thanksgiving page is still linked in a sentence of an English page', () => {
+    const html = built('seo/build-pages.js', 'free-jackbox-alternative.html');
     const line = sentences(html).find(p => p.includes('href="/thanksgiving-party-game"'));
-    assert.ok(line, '/hanukkah-party-game links /thanksgiving-party-game in its text');
+    assert.ok(line, '/free-jackbox-alternative links /thanksgiving-party-game in its text');
     assert.ok(!/[֐-׿]/.test(line), 'in English');
 });
