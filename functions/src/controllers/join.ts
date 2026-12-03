@@ -174,7 +174,7 @@ function clearOtherHosts(game: GameScheme, pid: string, update: { [path: string]
     });
 }
 
-/** A new seat in the lobby may make it full (3 or more, GUEST_START_MIN_PLAYERS): keep that moment for the host-away clock. */
+/** A new seat in the lobby may make it full (5 or more): keep that moment for the host-away clock. */
 async function fullSince(pin: string, game: GameScheme) {
     if (game.serverStart && game.state && game.state.id === GameState.GameStaging) {
         await keepFullSince(pin).catch(e => console.error(`[PIN: ${pin}] fullSince not kept`, e && e.message));

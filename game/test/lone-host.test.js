@@ -84,16 +84,6 @@ test('the old tester\'s switch and the split\'s names are gone', () => {
     assert.doesNotMatch(src, /BS_LONE_HOST|HALF_OVERRIDE_KEY|BS_LOBBY_HELP_|help\.seen/, 'no seen-<half>-<device> row, no switch');
 });
 
-test('one row per host lobby records the device, under names old reports read', () => {
-    const mod = load('pages', 'game-staging', 'lone-host.ts');
-    assert.strictEqual(mod.deviceSeen('phone'), 'seen-classic-phone');
-    assert.strictEqual(mod.deviceSeen('computer'), 'seen-all-computer');
-    const analytics = fs.readFileSync(path.join(__dirname, '..', '..', 'functions', 'src', 'controllers', 'analytics.ts'), 'utf8');
-    for (const m of ['seen-classic-phone', 'seen-all-computer']) assert.ok(analytics.includes(`'${m}'`), `${m} is counted`);
-    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'pages', 'game-staging', 'game-staging.component.ts'), 'utf8');
-    assert.match(src, /this\.help\.counted && !stored\(\(\) => sessionStorage, key\)/, 'only the counted host page, once per tab');
-});
-
 test('only the host\'s own page is counted or helped: no guest, no big screen, no lobby that has one', () => {
     for (const over of [{ isHost: false }, { isPresenter: true }, { hasPresenter: true }, { pin: '' }]) {
         const h = help(over);

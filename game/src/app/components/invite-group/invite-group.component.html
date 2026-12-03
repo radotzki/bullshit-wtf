@@ -1,20 +1,4 @@
-<!-- PLAN IT FOR LATER, in the lone host's lobby (pages/game-staging/plan-later.ts). -->
-<div *ngIf="plan" class="invite-ask plan-card" [class.is-rtl]="rtl" [attr.dir]="rtl ? 'rtl' : 'ltr'" [attr.lang]="rtl ? 'he' : 'en'">
-    <ng-container *ngIf="!sentWhen">
-        <p class="ask-title">{{ p.line }}</p>
-        <button class="button is-primary is-fullwidth invite-open plan-open" type="button" (click)="openSheet()">{{ p.button }}</button>
-        <p class="ask-text plan-small">{{ p.small }}</p>
-    </ng-container>
-    <ng-container *ngIf="sentWhen">
-        <p class="ask-title plan-set"><span class="tick">✓</span> {{ p.set }} <span dir="auto">{{ sentWhen }}</span></p>
-        <p class="ask-set">
-            <button type="button" class="link-button see-table" (click)="seeTable()">{{ p.see }}</button>
-            <button type="button" class="link-button change plan-change" (click)="openSheet()">{{ t.change }}</button>
-        </p>
-    </ng-container>
-</div>
-
-<div *ngIf="!plan" class="invite-ask" [class.is-rtl]="rtl" [attr.dir]="rtl ? 'rtl' : 'ltr'" [attr.lang]="rtl ? 'he' : 'en'">
+<div class="invite-ask" [class.is-rtl]="rtl" [attr.dir]="rtl ? 'rtl' : 'ltr'" [attr.lang]="rtl ? 'he' : 'en'">
     <p class="ask-title">{{ t.title }}</p>
     <p class="ask-text">{{ t.text }}</p>
     <button class="button is-primary is-fullwidth invite-open" type="button" (click)="openSheet()">{{ t.button }}</button>

@@ -1,5 +1,5 @@
 import { GameScheme, GameState, isTestCampaign } from "../game-model";
-import { get, gamesRef, crewsRef } from '../firebase';
+import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
 import { recordCrewGame } from './crew';
 import { QuestionResultRow } from './lie-helper';
@@ -75,19 +75,6 @@ async function isTestGame(pin: string): Promise<boolean> {
         return isTestCampaign(await get<string>(gamesRef.child(pin.toUpperCase()).child('campaign')));
     } catch (e) {
         console.error('isTestGame failed', pin, e && e.message);
-        return false;
-    }
-}
-
-/** Whether the crew is a test crew (made from a test game). A failed read counts as not. */
-async function isTestCrew(id: string): Promise<boolean> {
-    try {
-        if (typeof id !== 'string' || !/^[a-z0-9]{4,12}$/.test(id)) {
-            return false;
-        }
-        return isTestCampaign(await get<string>(crewsRef.child(id).child('test')));
-    } catch (e) {
-        console.error('isTestCrew failed', id, e && e.message);
         return false;
     }
 }
@@ -229,12 +216,6 @@ export const LOBBY_HELP = 'lobby-help';
 export const NIGHT_AFTER = 'night-after';
 /** The challenge rows: their crew_id is the challenged game's PIN. */
 export const CHALLENGE = 'challenge';
-/**
- * PLAN IT FOR LATER in the lone host's lobby (game-staging: plan-later.ts). Until the table is made a
- * row carries the lobby's PIN in capitals (`seen`, `open`); from then on the table's crew id, in
- * lower case, so `crew_id` joins to opened_games.crew_id. Rows of a test lobby or a test crew are left out.
- */
-export const LOBBY_PLAN = 'lobby-plan';
 
 export const SHARE_METHODS: { [contentType: string]: string[] } = {
     'crew-night': ['whatsapp', 'calendar-share', 'calendar-download', 'google-calendar',
@@ -269,7 +250,6 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         // Opened by SAME TABLE TOMORROW's link, on a Hanukkah night; JOIN NOW into the table's game under way.
         'seen-hanukkah', 'join-playing'],
     'hanukkah-night': ['save', 'save-google'],
-    'lobby-plan': ['seen', 'open', 'sent-whatsapp', 'sent-share', 'copied', 'calendar', 'google-calendar', 'see-table'],
 };
 
 /** The Hanukkah night rows: their crew_id is the finished game's PIN, as night-after's is. */
@@ -302,14 +282,6 @@ export function cleanShare(body: any): ShareRow | null {
         }
         crew = body.crew.toUpperCase();
     }
-    if (contentType === LOBBY_PLAN) {
-        // A PIN (capitals) before the table is made, the table's id after. No PIN or id, no row.
-        if (typeof body.crew === 'string' && /^[A-Z]{1,12}$/.test(body.crew)) {
-            crew = body.crew;
-        } else if (!crew || !/^[a-z0-9]{4,12}$/.test(crew)) {
-            return null;
-        }
-    }
     if (contentType === HANUKKAH_NIGHT) {
         if (typeof body.crew !== 'string' || !/^[A-Za-z]{1,12}$/.test(body.crew)) {
             return null;
@@ -322,12 +294,7 @@ export function cleanShare(body: any): ShareRow | null {
 }
 
 /** A test game leaves no lobby-help, night-after or challenge row: shares has no campaign column to leave it out by later. */
-export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<boolean> = isTestGame,
-    testCrew: (id: string) => Promise<boolean> = isTestCrew) {
-    if (row.content_type === LOBBY_PLAN
-        && (/^[A-Z]+$/.test(row.crew_id || '') ? await testGame(row.crew_id) : await testCrew(row.crew_id))) {
-        return;
-    }
+export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<boolean> = isTestGame) {
     if ((row.content_type === LOBBY_HELP || row.content_type === NIGHT_AFTER || row.content_type === CHALLENGE)
         && await testGame(row.crew_id)) {
         return;

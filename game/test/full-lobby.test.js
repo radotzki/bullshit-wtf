@@ -17,8 +17,7 @@ function load(file) {
 }
 const root = path.join(__dirname, '..', '..');
 const lobby = load(path.join(__dirname, '..', 'src', 'app', 'pages', 'game-staging', 'lobby-host.ts'));
-const { lobbyHost, lobbyText, HOST_AWAY_MS, HOST_AWAY_MIN_PLAYERS, HOST_GONE_MS, startPanelDue, startPanel, hiddenTitle,
-    GUEST_START_MIN_PLAYERS, GUEST_START_SMALL_MS, guestStartWaitMs, guestStartPanel } = lobby;
+const { lobbyHost, lobbyText, HOST_AWAY_MS, HOST_AWAY_MIN_PLAYERS, HOST_GONE_MS, startPanelDue, startPanel, hiddenTitle } = lobby;
 
 const host = { nickname: 'Aviv', score: 0, uid: 'uid-h', pid: 'ph', host: true };
 const guests = n => Array.from({ length: n }, (_, i) => ({ nickname: 'G' + i, score: 0, uid: 'uid-' + i, pid: 'p' + i }));
@@ -28,8 +27,8 @@ function guestView(n, over) {
     return lobbyHost(Object.assign({
         hasPresenter: false, isPresenter: false, creator: 'uid-h', hasHost: true,
         myUid: 'uid-0', myPid: 'p0', players: room(n), waitedMs: 0, hostAwayMs: 1000,
-        // Full long ago, unless a test says when the lobby reached 3 (fullSince).
-        fullMs: n >= 3 ? HOST_AWAY_MS * 10 : null,
+        // Full long ago, unless a test says when the lobby reached 5 (fullSince).
+        fullMs: n >= 5 ? HOST_AWAY_MS * 10 : null,
     }, over));
 }
 
@@ -39,11 +38,6 @@ test('the constants match the server', () => {
     assert.match(start, /export const HOST_AWAY_MIN_PLAYERS = 5;/);
     assert.strictEqual(HOST_AWAY_MS, 45 * 1000);
     assert.strictEqual(HOST_AWAY_MIN_PLAYERS, 5);
-    assert.match(start, /export const GUEST_START_MIN_PLAYERS = 3;/);
-    assert.match(start, /export const GUEST_START_SMALL_MS = 90 \* 1000;/);
-    assert.strictEqual(GUEST_START_MIN_PLAYERS, 3);
-    assert.strictEqual(GUEST_START_SMALL_MS, 90 * 1000);
-    assert.deepStrictEqual([1, 2, 3, 4, 5, 9].map(guestStartWaitMs), [null, null, 90000, 90000, 45000, 45000]);
 });
 
 test('the host steps away: guests are told at once to hang on, and START stays the host\'s', () => {
@@ -78,41 +72,14 @@ test('the 45 s count from the later of the host hiding and the lobby reaching 5'
     assert.strictEqual(guestView(9, { hostStepped: true, hostSteppedMs: HOST_AWAY_MS * 4, fullMs: null }).canStart, false);
 });
 
-test('a lobby of 2 gets the line, never START, while the host is away (short of 5 minutes)', () => {
-    const v = guestView(2, { hostStepped: true, hostSteppedMs: HOST_AWAY_MS * 5, fullMs: HOST_AWAY_MS * 5 });
-    assert.strictEqual(v.canStart, false);
-    assert.match(lobbyText(v, 2, 'en').message, /Hang on/);
-    assert.strictEqual(guestStartPanel(v, 'en'), null);
+test('a lobby of 2 to 4 gets the line, never START, while the host is away (short of 5 minutes)', () => {
+    for (const n of [2, 3, 4]) {
+        const v = guestView(n, { hostStepped: true, hostSteppedMs: HOST_AWAY_MS * 5 });
+        assert.strictEqual(v.canStart, false, `${n} players`);
+        assert.match(lobbyText(v, n, 'en').message, /Hang on/);
+    }
     // The 5-minute rule for a dead phone is unchanged.
     assert.strictEqual(guestView(3, { hostAwayMs: HOST_GONE_MS }).canStart, true);
-});
-
-test('a lobby of 3 or 4: the line at once, START for guests 90 s after the host stepped away, not at 45 s', () => {
-    for (const n of [3, 4]) {
-        const early = guestView(n, { hostStepped: true, hostSteppedMs: HOST_AWAY_MS });
-        assert.strictEqual(early.canStart, false, `${n} players at 45 s`);
-        assert.match(lobbyText(early, n, 'en').message, /Hang on/);
-        assert.strictEqual(guestView(n, { hostStepped: true, hostSteppedMs: GUEST_START_SMALL_MS - 1 }).canStart, false);
-        const open = guestView(n, { hostStepped: true, hostSteppedMs: GUEST_START_SMALL_MS });
-        assert.strictEqual(open.canStart, true, `${n} players at 90 s`);
-        assert.strictEqual(open.hostAwayOpen, 'Aviv');
-        // From the third friend in, as the server counts.
-        assert.strictEqual(guestView(n, { hostStepped: true, hostSteppedMs: GUEST_START_SMALL_MS * 3, fullMs: 1000 }).canStart, false);
-        assert.strictEqual(guestView(n, { hostStepped: true, hostSteppedMs: GUEST_START_SMALL_MS * 3, fullMs: null }).canStart, false);
-    }
-});
-
-test('guests get the big START panel once they may start, in both languages', () => {
-    const open = guestView(3, { hostStepped: true, hostSteppedMs: GUEST_START_SMALL_MS });
-    assert.deepStrictEqual(guestStartPanel(open, 'en'), { line: 'Aviv stepped away. Start without waiting?', button: 'START' });
-    assert.deepStrictEqual(guestStartPanel(open, 'he'), { line: 'Aviv יצא לרגע. אפשר להתחיל בלי לחכות', button: 'מתחילים' });
-    assert.deepStrictEqual(guestStartPanel(guestView(9, { hostStepped: true, hostSteppedMs: HOST_AWAY_MS }), 'en').button, 'START');
-    // Not while they wait, not on the host's own phone, not for the 5-minute rule (its own line).
-    assert.strictEqual(guestStartPanel(guestView(3, { hostStepped: true, hostSteppedMs: 1000 }), 'en'), null);
-    assert.strictEqual(guestStartPanel(guestView(3, { hostAwayMs: HOST_GONE_MS }), 'en'), null);
-    const mine = lobbyHost({ hasPresenter: false, isPresenter: false, holdsHostKey: true, creator: 'uid-h', hasHost: true,
-        myUid: 'uid-h', myPid: 'ph', players: room(3), waitedMs: 0 });
-    assert.strictEqual(guestStartPanel(mine, 'en'), null);
 });
 
 test('an unknown clock offset shows the line but never opens START', () => {

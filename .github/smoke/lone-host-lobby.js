@@ -7,7 +7,7 @@
 // It checks what no unit test can: the help on the screen alone and with one guest (the computer's
 // card, its link and QR code, right to left in Hebrew; the phone's plain invite), that it is gone from
 // the third player on, that START is never held back, that nothing runs off a 320 px phone, the rows
-// sent to `shares` (one seen-classic-phone or seen-all-computer row for the host's device), and that a test game's lobby (?via=test) sends none.
+// sent to `shares` (no `seen-` row), and that a test game's lobby (?via=test) sends none.
 //
 // Nothing reaches production: see emulator-game.js, whose emulators and phones this run uses.
 // From the repository root, with game/ and functions/ built and the root's npm ci done:
@@ -309,10 +309,9 @@ async function lobby(browser, base, { locale, device, testGame, noPack }, proble
             check(game.campaign === 'test', `not a test game (campaign ${game.campaign})`);
             check(mine.length === 0, `a test game's lobby sent ${mine.length} lobby-help rows`);
         } else {
-            // The split is over: one row per lobby records the host's device (deviceSeen), nothing else seen-.
-            const seenRows = mine.filter((r) => r.method.startsWith('seen-')).map((r) => r.method);
-            check(JSON.stringify(seenRows) === JSON.stringify([computer ? 'seen-all-computer' : 'seen-classic-phone']),
-                `the lobby sent seen rows: ${JSON.stringify(seenRows)}`);
+            // The split is over: no lobby sends a seen-<half>-<device> row.
+            check(!mine.some((r) => r.method.startsWith('seen-')),
+                `the lobby sent seen rows: ${JSON.stringify(mine.filter((r) => r.method.startsWith('seen-')).map((r) => r.method))}`);
             check(mine.every((r) => r.locale === locale && r.uid === hostRow.uid), 'a row with another language or browser id');
             check(mine.filter((r) => r.method === `nudge-${device}`).length === 1, `no single nudge-${device} row`);
             if (helped) {

@@ -16,7 +16,7 @@ import { fork } from './controllers/fork';
 import { sameTable } from './controllers/same-table';
 import { startGame, hostHere, hostToBigScreen } from './controllers/start';
 import { validateGameName } from './controllers/validate-game-name';
-import { createCrew, createTable, planTable, crewRematch } from './controllers/crew';
+import { createCrew, createTable, crewRematch } from './controllers/crew';
 import { crewNight } from './controllers/crew-night';
 import * as analytics from './controllers/analytics';
 import { cleanVisit, visitRecord, VISIT_MAX_INSTANCES } from './controllers/visit';
@@ -383,20 +383,6 @@ exports.createTable = functions.https.onRequest(http('createTable', (req, res) =
     });
 }, 'game'));
 
-// PLAN IT FOR LATER: the host of a lobby nobody joined yet makes a table, a crew of one with a night,
-// to send to the friends who meet later (see planTable in controllers/crew.ts). Only the host's key.
-exports.planTable = functions.https.onRequest(http('planTable', (req, res) => {
-    cors(req, res, async () => {
-        try {
-            const table = await planTable(req.body.pin, cleanHostKey(req.body.hostKey), req.body.time, cleanUid(req.body.uid));
-            return res.status(200).send(table);
-        } catch (e) {
-            caught(e);
-            return res.status(400).send(errorBody(e));
-        }
-    });
-}, 'game'));
-
 // One tap on a crew page: a new game for the crew (or the rematch lobby already waiting).
 exports.crewRematch = functions.https.onRequest(http('crewRematch', (req, res) => {
     cors(req, res, async () => {
@@ -425,8 +411,8 @@ exports.crewNight = functions.https.onRequest(http('crewNight', (req, res) => {
 }, 'crew'));
 
 // START in the lobby. In a game with a host key only the host's phone may start it, unless the host
-// never joined within 90 s or has been gone 5 minutes, or a lobby of 3 or more whose host's page has
-// been hidden 90 s (45 s with 5 or more): see startVerdict in controllers/start.ts.
+// never joined within 90 s or has been gone 5 minutes, or a lobby of 5 or more whose host's page has
+// been hidden 45 s: see startVerdict in controllers/start.ts.
 exports.startGame = functions.https.onRequest(http('startGame', (req, res) => {
     cors(req, res, async () => {
         try {
