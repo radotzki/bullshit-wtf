@@ -19,6 +19,11 @@ import { STALE_MS } from './game-over';
  * game's phase change, which keeps no phone waiting and runs until its promise is done. No timer of its
  * own. Not from the daily puzzle: there it would hold a player's answer, or run after the answer, where
  * the function may be frozen.
+ *
+ * One way back: a lobby that never started, whose host comes back to it (a computer that slept a day
+ * with the lobby's tab open, and is opened again on the night). The host's page reports in with the
+ * game's host key, and the lobby's parts go back where they were (see wakeLobby). Only the host key
+ * does this, and only for a lobby: a game that was played stays closed.
  */
 
 /** The parts a stranger could read, and that name or quote players. */
@@ -127,6 +132,66 @@ export function moveUpdate(game: GameScheme, now: number): { [path: string]: any
 /** Moves one game's private parts, if it is old. Resolves to whether anything moved. */
 export async function moveGame(pin: string, now: number): Promise<boolean> {
     return (await moveOne(pin, now)).moved;
+}
+
+// ---- a moved lobby whose host came back ----
+
+/**
+ * The write that undoes a move: each part `kept` holds goes back to its own place, and `kept` goes.
+ * Seats go back one by one, so a seat written at the old place since (a friend who joined in the
+ * moment between the move and the host's next report) stays; where both places hold a seat, `kept`'s
+ * wins, as in withKept. Empty when the game was not moved.
+ */
+export function wakeUpdate(game: GameScheme): { [path: string]: any } {
+    const update: { [path: string]: any } = {};
+    if (!isMoved(game)) {
+        return update;
+    }
+    KEPT_PARTS.forEach(part => {
+        const value = game.kept[part];
+        if (value === undefined || value === null) {
+            return;
+        }
+        if (part === 'players' && typeof value === 'object') {
+            Object.keys(value).forEach(pid => update[`players/${pid}`] = value[pid]);
+            return;
+        }
+        update[part] = value;
+    });
+    update[KEPT] = null;
+    return update;
+}
+
+/**
+ * Has the sweep look at this game again at `due`. The walk has passed a game that was moved, and never
+ * comes back to it by itself: without this note, a lobby that was woken and then left again would stay
+ * readable for good. The sweep keeps the note until the game is old again (see walk and saveSweep).
+ */
+export function lookAgainAt(pin: string, due: number): Promise<void> {
+    if (!gameSweepRef || !/^[A-Z0-9]{1,12}$/.test(pin)) {
+        return Promise.resolve();
+    }
+    return gameSweepRef.child('wait').child(pin).set(due);
+}
+
+/**
+ * The host came back to a lobby whose private parts were moved: they go back where they were, in one
+ * write, with whatever else the caller writes at that moment (`also`, paths under the game; it wins
+ * over a part that goes back). The lobby is the host's again: its PIN and the links already sent work
+ * as before, friends join it and START starts it. The sweep is told first to look at it again once it
+ * could be old (nothing moves it for STALE_MS), so a lobby left a second time closes a second time.
+ * `game` is the game as readGame gave it. Resolves to whether it was a moved game.
+ * The callers check that it is a lobby and that the caller brings its host key (start.ts).
+ */
+export async function wakeLobby(pin: string, game: GameScheme, now: number, also: { [path: string]: any } = {}): Promise<boolean> {
+    const update = wakeUpdate(game);
+    if (!Object.keys(update).length) {
+        return false;
+    }
+    await lookAgainAt(pin, now + STALE_MS);
+    await gamesRef.child(pin).update(Object.assign(update, also));
+    console.log(`[PIN: ${pin}] an old lobby's host is back: its parts are back in place`);
+    return true;
 }
 
 // ---- the sweep ----
@@ -252,7 +317,7 @@ export async function sweepOldGames(now = Date.now(), batch = SWEEP_BATCH, catch
         }
         // Kept only while this copy still holds the sweep: a copy frozen past its lease and woken
         // later never takes the cursor back to where it started.
-        await saveSweep(lease.until, { next: result.next, wait: result.wait, at: now });
+        await saveSweep(lease.until, { next: result.next, wait: result.wait, at: now }, lease.wait);
         if (result.moved) {
             console.log('oldGames ' + JSON.stringify({ moved: result.moved, looked: result.looked, waiting: result.waiting, far: result.far, ms: result.ms, next: generateGameName(result.next) }));
         }
@@ -314,8 +379,12 @@ function takeLease(now: number): Promise<Lease> {
     });
 }
 
-/** Gives the sweep back, with where it got to (or, after a fault, as it was), if this lease still holds it. */
-function saveSweep(until: number, done: { next: number; wait: SweepWait; at: number } | null): Promise<void> {
+/**
+ * Gives the sweep back, with where it got to (or, after a fault, as it was), if this lease still holds it.
+ * `had` is the wait list as this sweep read it when it took the lease: a note written since (a lobby
+ * woken while the sweep walked, see lookAgainAt) is not this walk's to drop, and is kept.
+ */
+function saveSweep(until: number, done: { next: number; wait: SweepWait; at: number } | null, had: SweepWait = {}): Promise<void> {
     return new Promise((resolve, reject) => {
         gameSweepRef.transaction(
             (current: any) => {
@@ -331,8 +400,19 @@ function saveSweep(until: number, done: { next: number; wait: SweepWait; at: num
                 if (done) {
                     out.next = done.next;
                     out.at = done.at;
-                    if (Object.keys(done.wait).length) {
-                        out.wait = done.wait;
+                    const wait: SweepWait = {};
+                    const stored = cleanWait(current.wait);
+                    Object.keys(stored).forEach(pin => {
+                        if (had[pin] !== stored[pin]) {
+                            wait[pin] = stored[pin];
+                        }
+                    });
+                    Object.keys(done.wait).forEach(pin => {
+                        // A note written during the walk for a game the walk also noted: the later time.
+                        wait[pin] = Math.max(done.wait[pin], wait[pin] || 0);
+                    });
+                    if (Object.keys(wait).length) {
+                        out.wait = wait;
                     } else {
                         delete out.wait;
                     }

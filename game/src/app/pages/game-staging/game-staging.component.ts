@@ -20,6 +20,7 @@ import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './
 import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
     INVITE_PRESSED_KEY, deviceSeen, DEVICE_SEEN_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
+import { joinPageFor } from './../score-board-final/game-gone';
 
 /** A value from the browser's storage, or null where storage is closed (private mode). */
 function stored(storage: () => Storage, key: string): string | null {
@@ -176,6 +177,9 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             })
             .catch(err => {
                 this.loading = false;
+                if (this.lobbyOver(err)) {
+                    return;
+                }
                 reportError(err, 'soloRunRetry', { pin: this.pin });
             });
     }
@@ -559,9 +563,27 @@ export class GameStagingComponent implements OnInit, OnDestroy {
                     this.errorMsg = this.t.onlyHostStarts;
                     return;
                 }
+                if (this.lobbyOver(err)) {
+                    return;
+                }
                 reportError(err, 'startGame', { pin: this.pin });
                 this.errorMsg = this.t.oops;
             });
+    }
+
+    /**
+     * The server says this lobby is over: it slept more than a day, and this is not its host's page
+     * (startGame in functions/src/controllers/start.ts). No START here can work, so the page goes to
+     * the join page of the same PIN, which says "Game over" in the game's language, as an old final
+     * screen does (game-gone.ts). If the host comes back to the lobby, the same link seats this phone again.
+     */
+    private lobbyOver(err: any): boolean {
+        if (!err || err.code !== 'GAME_OVER') {
+            return false;
+        }
+        this.gameService.unregister();
+        this.router.navigate(joinPageFor(this.pin, this.locale), { replaceUrl: true });
+        return true;
     }
 
     playMusic() {
