@@ -117,11 +117,14 @@ async function age(pin, hours) {
  * in the order they were made and stops at the first one made less than 6 hours ago; in production a
  * lobby made 30 hours ago comes before every such game, here the games of the run's earlier lobbies do.
  * Left out, the sweep goes on from where it stopped, so only its own note brings it back to the lobby.
+ * `noteDue`: what 6 hours do to that note: its time has come. Written before each try, since a sweep
+ * that was walking meanwhile saves the later of its own time for the game and the stored one.
  */
-async function sweepUntilMoved(pin, other, from) {
+async function sweepUntilMoved(pin, other, from, noteDue) {
     return until(async () => {
         if (await db('GET', `games/${pin}/kept/players`)) return true;
         if (from) await db('PUT', 'qHistory/gameSweep/next', from);
+        if (noteDue && await db('GET', `qHistory/gameSweep/wait/${pin}`)) await db('PUT', `qHistory/gameSweep/wait/${pin}`, Date.now() - 1000);
         await db('PUT', `games/${other}/state/timestamp`, Date.now());
         await sleep(5000);
         return false;
@@ -195,10 +198,12 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
             const offered = await until(() => visible(start), 120000);
             saw.guestWoken = await look(friend.page);
             await shot(friend.page, `${tag}-1-guest-woken`);
+            check(offered, 'the guest whose page woke first is offered START, as on any lobby whose host is gone');
             if (offered) {
                 await start.first().click().catch(() => { });
                 await until(async () => /\/join-game\//.test(friend.page.url()), 15000);
-                await sleep(1500);
+                // The join page asks the server about the PIN before it says the game is over.
+                await until(async () => OVER[locale].test(await friend.page.evaluate(() => document.body.innerText).catch(() => '')), 15000);
             }
             saw.guestPressedStart = Object.assign(await look(friend.page), {
                 offered,
@@ -207,7 +212,7 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
             });
             await shot(friend.page, `${tag}-2-guest-pressed-start`);
             check(saw.guestPressedStart.state === 0, 'a guest\'s START does not start a lobby that slept a day');
-            check(!offered || (/\/join-game\//.test(saw.guestPressedStart.page) && OVER[locale].test(saw.guestPressedStart.body)),
+            check(offered && /\/join-game\//.test(saw.guestPressedStart.page) && OVER[locale].test(saw.guestPressedStart.body),
                 'the guest who pressed START is told the game is over, on its join page', `${saw.guestPressedStart.page}: ${saw.guestPressedStart.error || saw.guestPressedStart.body.slice(0, 80)}`);
             check(!(await db('GET', `games/${pin}/players`)), 'the lobby stays closed after the guest\'s START');
         } else {
@@ -240,11 +245,12 @@ async function oldLobby(browser, base, { locale, guest }, problems) {
             // ---- left a second time: it closes a second time ----
             await asleep(host);
             await age(pin, 31);
-            // What 6 hours do: the note's time comes.
-            if (await db('GET', `qHistory/gameSweep/wait/${pin}`)) await db('PUT', `qHistory/gameSweep/wait/${pin}`, Date.now() - 1000);
-            const again = await sweepUntilMoved(pin, otherPin);
+            // The walk is past this lobby and only goes forward: nothing but the note brings it back.
+            const walkAt = await db('GET', 'qHistory/gameSweep/next');
+            check(walkAt > made, 'the sweep\'s walk is past the woken lobby', `${walkAt} > ${made}`);
+            const again = await sweepUntilMoved(pin, otherPin, null, true);
             saw.leftAgain = { moved: again, players: await db('GET', `games/${pin}/players`) };
-            check(again && !saw.leftAgain.players && !saw.hostWoken.keptLeft.length, 'left a second time, the lobby closes a second time');
+            check(again && !saw.leftAgain.players, 'left a second time, the lobby closes a second time');
             const seenBefore = await db('GET', `games/${pin}/hostSeen`);
             await awake(host);
             await until(async () => (await db('GET', `games/${pin}/hostSeen`)) > seenBefore, 40000);

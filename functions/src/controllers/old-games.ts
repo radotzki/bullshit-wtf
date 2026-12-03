@@ -23,7 +23,8 @@ import { STALE_MS } from './game-over';
  * One way back: a lobby that never started, whose host comes back to it (a computer that slept a day
  * with the lobby's tab open, and is opened again on the night). The host's page reports in with the
  * game's host key, and the lobby's parts go back where they were (see wakeLobby). Only the host key
- * does this, and only for a lobby: a game that was played stays closed.
+ * does this, and only for a lobby made on the Create page (canWake): a game that was played stays
+ * closed, and so does a rematch's lobby, whose seats were copied from the game before it.
  */
 
 /** The parts a stranger could read, and that name or quote players. */
@@ -136,11 +137,28 @@ export async function moveGame(pin: string, now: number): Promise<boolean> {
 
 // ---- a moved lobby whose host came back ----
 
+/** A PIN as the counter makes them, and as the sweep's wait list keeps them (cleanWait). */
+const PIN = /^[A-Z0-9]{1,12}$/;
+
+/**
+ * Whether a moved game may be woken by its host key: only a lobby, and only one made on the Create page.
+ * - A game that was played stays closed for good: that is what the move is for.
+ * - A rematch's lobby (Replay, the same table, a crew's rematch) stays closed too. Its seats were
+ *   copied from the game before it, so they name people who never opened this lobby; and its host key
+ *   is not one browser's secret: the server gives it to any phone that pressed Replay second with a
+ *   seat of the game before (joinNext in fork.ts). A created lobby's key never leaves the browser
+ *   that made it, and everyone seated in it joined it themselves.
+ */
+export function canWake(game: GameScheme | null | undefined): boolean {
+    return isMoved(game) && !!game.state && game.state.id === GameState.GameStaging
+        && game.origin === 'create' && !game.parent && !game.crew && !!game.hostKey;
+}
+
 /**
  * The write that undoes a move: each part `kept` holds goes back to its own place, and `kept` goes.
- * Seats go back one by one, so a seat written at the old place since (a friend who joined in the
- * moment between the move and the host's next report) stays; where both places hold a seat, `kept`'s
- * wins, as in withKept. Empty when the game was not moved.
+ * Seats go back one by one, so a seat written at the old place since (a join that read the lobby just
+ * before the move, and wrote just after) stays; where both places hold a seat, `kept`'s wins. Empty
+ * when the game was not moved.
  */
 export function wakeUpdate(game: GameScheme): { [path: string]: any } {
     const update: { [path: string]: any } = {};
@@ -168,8 +186,9 @@ export function wakeUpdate(game: GameScheme): { [path: string]: any } {
  * readable for good. The sweep keeps the note until the game is old again (see walk and saveSweep).
  */
 export function lookAgainAt(pin: string, due: number): Promise<void> {
-    if (!gameSweepRef || !/^[A-Z0-9]{1,12}$/.test(pin)) {
-        return Promise.resolve();
+    if (!gameSweepRef || !PIN.test(pin)) {
+        // No note, no wake: see wakeLobby. ("ABCD/" reads the game ABCD, and is no key of the wait list.)
+        return Promise.reject({ message: 'Wrong game PIN', code: 'GAME_NOT_EXIST' });
     }
     return gameSweepRef.child('wait').child(pin).set(due);
 }
@@ -179,15 +198,17 @@ export function lookAgainAt(pin: string, due: number): Promise<void> {
  * write, with whatever else the caller writes at that moment (`also`, paths under the game; it wins
  * over a part that goes back). The lobby is the host's again: its PIN and the links already sent work
  * as before, friends join it and START starts it. The sweep is told first to look at it again once it
- * could be old (nothing moves it for STALE_MS), so a lobby left a second time closes a second time.
- * `game` is the game as readGame gave it. Resolves to whether it was a moved game.
- * The callers check that it is a lobby and that the caller brings its host key (start.ts).
+ * could be old (nothing moves it for STALE_MS), so a lobby left a second time closes a second time;
+ * if that note can't be written, nothing is woken and the call fails.
+ * `game` is the game as readGame gave it. Resolves to whether it was woken: false for a game that
+ * was not moved, or that may not be woken (canWake), with nothing written.
+ * The callers check that the caller brings the game's host key (start.ts).
  */
 export async function wakeLobby(pin: string, game: GameScheme, now: number, also: { [path: string]: any } = {}): Promise<boolean> {
-    const update = wakeUpdate(game);
-    if (!Object.keys(update).length) {
+    if (!canWake(game)) {
         return false;
     }
+    const update = wakeUpdate(game);
     await lookAgainAt(pin, now + STALE_MS);
     await gamesRef.child(pin).update(Object.assign(update, also));
     console.log(`[PIN: ${pin}] an old lobby's host is back: its parts are back in place`);

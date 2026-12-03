@@ -1,6 +1,6 @@
 import { GameScheme, GameState } from '../game-model';
 import { get, gamesRef } from '../firebase';
-import { readGame, isMoved, wakeLobby } from './old-games';
+import { readGame, isMoved, canWake, wakeLobby } from './old-games';
 import { advance } from './tick';
 
 /**
@@ -71,7 +71,8 @@ export type StartVerdict = 'host' | 'open' | 'host-missing' | 'host-gone' | 'hos
  *   may start them, and the lobby leaves that to the big screen if there is one.
  *
  * A lobby that slept more than a day (its private parts were moved, see old-games.ts) is its host's
- * alone, whatever the verdict here: startGame refuses everyone else, and wakes it for the host.
+ * alone, whatever the verdict here: startGame refuses everyone else, and wakes it for the host if it
+ * was made on the Create page (canWake). A rematch's lobby that slept is over for its host too.
  */
 export function startVerdict(game: GameScheme, hostKey: string | undefined, now: number): StartVerdict {
     if (!game.hostKey) {
@@ -137,12 +138,13 @@ export async function startGame(pin: string, hostKey: string | undefined, now = 
     const verdict = startVerdict(game, hostKey, now);
     // A lobby made more than a day ago that nothing touched for 6 hours: its private parts were moved
     // (old-games.ts) and no phase moves it on (advance in tick.ts). Only its host starts it, with the host
-    // key: a guest's page that woke first would start a table whose host may not be coming, and a game
-    // with no host key has nobody to ask. They are told it is over, as its join page says; answering
-    // "started" here left START spinning for good.
+    // key, and only a lobby made on the Create page (canWake): a guest's page that woke first would start
+    // a table whose host may not be coming, a game with no host key has nobody to ask, and a rematch's
+    // lobby stays closed. They are told it is over, as its join page says; answering "started" here left
+    // START spinning for good.
     const old = isMoved(game);
-    if (old && verdict !== 'host') {
-        console.log(`[PIN: ${pin}] START refused: an old lobby, and not its host`);
+    if (old && (verdict !== 'host' || !canWake(game))) {
+        console.log(`[PIN: ${pin}] START refused: an old lobby, and not its host's to wake`);
         return Promise.reject({ message: 'That game is over', code: 'GAME_OVER' });
     }
     if (verdict === 'not-host') {
@@ -153,8 +155,10 @@ export async function startGame(pin: string, hostKey: string | undefined, now = 
     console.log(`[PIN: ${pin}] START by ${verdict}`);
     if (old) {
         // The host is back at a lobby that slept (the page's own report may not have arrived yet): its
-        // parts go back first, so the game starts with its seats.
-        await wakeLobby(pin, game, now);
+        // parts go back first, so the game starts with its seats. The host is here, at the screen:
+        // hostSeen and hostAwaySince say so, as the page's report would, so the lobby is open to
+        // friends, and is still its host's to start, even if the start then fails.
+        await wakeLobby(pin, game, now, game.serverStart ? { hostSeen: now, hostAwaySince: null } : {});
     }
     // Kept for opened_games.start_by. Only the first START's verdict: a second press at the same moment
     // finds it set, and its advance finds the lobby already taken (see advance in tick.ts).
@@ -179,9 +183,13 @@ export async function startGame(pin: string, hostKey: string | undefined, now = 
  * 3 or more anyone may start once it is 90 s old, 45 s with 5 or more (startVerdict).
  *
  * A lobby that slept more than a day, with its host's computer, had its private parts moved out of
- * phones' reach (old-games.ts). The first report of the host's page when it wakes puts them back, in
- * the same write as the new hostSeen (wakeLobby): the PIN and the links sent the day before work again,
- * friends join and START starts it. Until then the lobby is over to everyone else, as before.
+ * phones' reach (old-games.ts). The first report of the host's page from the screen when it wakes puts
+ * them back, in the same write as the new hostSeen (wakeLobby): the PIN and the links sent the day
+ * before work again, friends join and START starts it. Until then the lobby is over to everyone else,
+ * as before. A report from a hidden page wakes nothing: the day-old hostAwaySince would hand START to
+ * the guests at once, for a host nobody has seen.
+ * A moved lobby that may not be woken (a rematch's, see canWake) is not reported into: a new hostSeen
+ * would open it to joins that the server then can't see, with a START that can't work.
  */
 export async function hostHere(pin: string, hostKey: string | undefined, now = Date.now(), away = false)
     : Promise<{ seen: boolean }> {
@@ -200,16 +208,21 @@ export async function hostHere(pin: string, hostKey: string | undefined, now = D
 
     const update: { [path: string]: any } = { hostSeen: now };
     // A big screen the host made of their computer is never away: the room is looking at it.
-    if (!away || game.hasHost === 'screen') {
+    const hidden = away && game.hasHost !== 'screen';
+    if (!hidden) {
         update.hostAwaySince = null;
     } else if (typeof game.hostAwaySince !== 'number') {
         update.hostAwaySince = now;
     }
     if (isMoved(game)) {
-        await wakeLobby(pin, game, now, update);
-    } else {
-        await gamesRef.child(pin).update(update);
+        if (hidden) {
+            // A hidden tab on a computer that woke: nobody has looked at the lobby yet, so it stays
+            // closed, and nothing is written. The page reports again the moment it is on screen.
+            return { seen: false };
+        }
+        return { seen: await wakeLobby(pin, game, now, update) };
     }
+    await gamesRef.child(pin).update(update);
     return { seen: true };
 }
 
@@ -255,7 +268,10 @@ export async function hostToBigScreen(pin: string, hostKey: string | undefined, 
     if (isMoved(game)) {
         // The host's first press after a day's sleep, before the page's own report: the lobby wakes
         // here too, and the freed seat stays freed (`update` wins over the seat that goes back).
-        await wakeLobby(pin, game, now, update);
+        // A lobby that may not be woken is over, as START says there.
+        if (!(await wakeLobby(pin, game, now, update))) {
+            return Promise.reject({ message: 'That game is over', code: 'GAME_OVER' });
+        }
     } else {
         await gamesRef.child(pin).update(update);
     }

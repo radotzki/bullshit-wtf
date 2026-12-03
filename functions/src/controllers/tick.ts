@@ -49,7 +49,8 @@ export async function advance(pin: string, from: GameStateInfo, retryAfter = lea
 
     if (isMoved(game)) {
         // An old game whose private parts were moved (see old-games.ts) plays no more. A lobby among
-        // them is woken by its host first (wakeLobby, from startGame and hostHere), and then is no old game.
+        // them is woken by its host first (wakeLobby, from startGame, hostHere and hostToBigScreen in
+        // start.ts), and then is no old game.
         console.log(`[PIN: ${pin}] Old game, not moved on`);
         return;
     }

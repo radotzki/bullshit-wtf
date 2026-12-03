@@ -30,7 +30,8 @@ function put(parts, value) {
 let pushId = 0;
 function ref(parts) {
     return {
-        child: (p) => ref(parts.concat(String(p).split('/'))),
+        // Like the real database, "ABCD/" is the path of ABCD.
+        child: (p) => ref(parts.concat(String(p).split('/').filter(Boolean))),
         once: async () => ({ val: () => clone(at(parts)) }),
         set: async (v) => put(parts, v),
         update: async (v) => Object.keys(v).forEach(k => put(parts.concat(k.split('/')), v[k])),
@@ -440,9 +441,11 @@ test('a pick written on an old game, or the move itself, plays nothing and write
 // ---- a lobby that slept more than a day, and its host ----
 
 const KEY = 'k'.repeat(20);
-/** A lobby made 30 hours ago by a current page (host key, reports in), last heard from then, and moved. */
+/** What the Create page's lobby has that an older game's doesn't: where it came from, a host key, reports. */
+const CREATED = { origin: 'create', hostKey: KEY, hasHost: true, serverStart: true };
+/** A lobby made 30 hours ago on the Create page (host key, reports in), last heard from then, and moved. */
 async function sleptLobby(pin, extra) {
-    seed({ [pin]: lobby(30 * H, Object.assign({ hostKey: KEY, hasHost: true, serverStart: true, hostSeen: NOW - 30 * H + 60 * 1000 }, extra)) }, 10);
+    seed({ [pin]: lobby(30 * H, Object.assign({}, CREATED, { hostSeen: NOW - 30 * H + 60 * 1000 }, extra)) }, 10);
     assert.strictEqual(await og.moveGame(pin, NOW), true);
     assert.strictEqual(db.games[pin].players, undefined);
 }
@@ -498,7 +501,62 @@ test('the host\'s START wakes the lobby by itself, when the page\'s report has n
     assert.notStrictEqual(game.state.id, Staging, 'the game left the lobby');
     assert.strictEqual(game.kept, undefined);
     assert.strictEqual(game.players.p9.nickname, 'Avi');
+    assert.strictEqual(game.hostSeen, NOW, 'the host is here: the lobby is open even if the start had failed');
     assert.deepStrictEqual(db.gameSweep.wait, { OLDI: NOW + 6 * H });
+});
+
+test('a hidden host tab wakes nothing; the page on screen does, and the guests\' START waits for a host who is away from now', async () => {
+    const five = {};
+    ['p9', 'p8', 'p7', 'p6', 'p5'].forEach((pid, i) => five[pid] = Object.assign({ nickname: 'P' + i, score: 0, uid: 'u' + pid }, i ? {} : { host: true }));
+    // A full lobby whose host hid the tab before the computer slept: both clocks are 30 hours old.
+    await sleptLobby('OLDP', { players: five, hostAwaySince: NOW - 30 * H + 60 * 1000, fullSince: NOW - 30 * H + 30 * 1000 });
+    const before = clone(db.games.OLDP);
+    // The computer wakes with the tab still behind another: its timer reports "away". Nobody has looked.
+    assert.deepStrictEqual(await hostHere('OLDP', KEY, NOW, true), { seen: false });
+    assert.deepStrictEqual(db.games.OLDP, before, 'nothing written: no hostSeen, so the lobby stays over');
+    assert.strictEqual(db.gameSweep, undefined);
+    await assert.rejects(startGame('OLDP', undefined, NOW), e => e.code === 'GAME_OVER');
+    await assert.rejects(join('OLDP', 'Ben', 'u2'), e => e.code === 'GAME_OVER');
+    // The host looks at the tab: the lobby wakes, and the host is not away.
+    assert.deepStrictEqual(await hostHere('OLDP', KEY, NOW + 1000), { seen: true });
+    assert.strictEqual(db.games.OLDP.kept, undefined);
+    assert.strictEqual(db.games.OLDP.hostAwaySince, undefined);
+    await assert.rejects(startGame('OLDP', undefined, NOW + 2000), e => e.code === 'NOT_HOST');
+    // Hidden again: away counts from now, not from the day before.
+    assert.deepStrictEqual(await hostHere('OLDP', KEY, NOW + 3000, true), { seen: true });
+    assert.strictEqual(db.games.OLDP.hostAwaySince, NOW + 3000);
+    await assert.rejects(startGame('OLDP', undefined, NOW + 4000), e => e.code === 'NOT_HOST');
+    assert.strictEqual(db.games.OLDP.state.id, Staging);
+});
+
+test('a rematch\'s lobby that slept stays closed, for its host key too, and nothing is written', async () => {
+    // Replay's lobby and a crew's: their seats were copied from the game before, and Replay hands the
+    // host key to the second phone that presses it (joinNext in fork.ts).
+    const kinds = { OLDR: { origin: 'replay', parent: 'ABCD' }, OLDS: { origin: 'crew', crew: 'c1' }, OLDT: { origin: 'create', parent: 'ABCD' }, OLDU: {} };
+    for (const pin of Object.keys(kinds)) {
+        await sleptLobby(pin, Object.assign({ origin: undefined }, kinds[pin]));
+        const before = clone(db.games[pin]);
+        assert.strictEqual(og.canWake(before), false);
+        assert.deepStrictEqual(await hostHere(pin, KEY, NOW), { seen: false });
+        await assert.rejects(startGame(pin, KEY, NOW), e => e.code === 'GAME_OVER');
+        await assert.rejects(hostToBigScreen(pin, KEY, NOW), e => e.code === 'GAME_OVER');
+        assert.deepStrictEqual(db.games[pin], before, `${pin}: no hostSeen, no seat back`);
+        assert.strictEqual(db.gameSweep, undefined);
+        // No new hostSeen, so the PIN still says the game is over.
+        await assert.rejects(validateGameName(pin), e => e.code === 'GAME_OVER');
+    }
+});
+
+test('a PIN that reads the game but is no key of the wait list wakes nothing', async () => {
+    await sleptLobby('OLDV');
+    const before = clone(db.games.OLDV);
+    // "OLDV/" is the path of OLDV to the database. With no note the lobby would stay readable for good.
+    assert.strictEqual((await og.readGame('OLDV/')).hostKey, KEY, 'the database reads the game by that PIN');
+    await assert.rejects(hostHere('OLDV/', KEY, NOW), e => e.code === 'GAME_NOT_EXIST');
+    await assert.rejects(startGame('OLDV/', KEY, NOW), e => e.code === 'GAME_NOT_EXIST');
+    await assert.rejects(hostToBigScreen('OLDV/', KEY, NOW), e => e.code === 'GAME_NOT_EXIST');
+    assert.deepStrictEqual(db.games.OLDV, before);
+    assert.strictEqual(db.gameSweep, undefined);
 });
 
 test('only the host key wakes a lobby, and only a lobby is woken', async () => {
@@ -543,7 +601,7 @@ test('the host makes the computer the big screen on a lobby that slept: it wakes
 
 test('a woken lobby that is left again is moved again, 6 hours after its host was last there', async () => {
     const pin = generateGameName(1);
-    seed({ [pin]: lobby(30 * H, { hostKey: KEY, hasHost: true, serverStart: true }) }, 1);
+    seed({ [pin]: lobby(30 * H, CREATED) }, 1);
     // The sweep moves it and walks on: nothing waits, and the walk never comes back to it by itself.
     const r = await og.sweepOldGames(NOW);
     assert.deepStrictEqual({ next: r.next, moved: r.moved, waiting: r.waiting }, { next: 2, moved: 1, waiting: 0 });
@@ -576,7 +634,7 @@ test('a woken lobby that is left again is moved again, 6 hours after its host wa
 test('a lobby woken while a sweep walks keeps its note, and the walk\'s own notes are as before', async () => {
     const games = {};
     // 1 a lobby that slept 30 hours; 2 a lobby made 20 hours ago; 3 ended an hour ago (young: the walk stops there).
-    games[generateGameName(1)] = lobby(30 * H, { hostKey: KEY, hasHost: true, serverStart: true });
+    games[generateGameName(1)] = lobby(30 * H, CREATED);
     games[generateGameName(2)] = lobby(20 * H);
     games[generateGameName(3)] = finished(H);
     seed(games, 3);
