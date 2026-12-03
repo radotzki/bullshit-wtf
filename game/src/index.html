@@ -232,14 +232,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="format-detection" content="telephone=no">
   <meta name="msapplication-tap-highlight" content="no">
-  <!-- The new look's own fonts (src/assets/fonts, see styles/_tokens.scss): the headline face and the
-       text face, fetched early so the home draws in them at once. scripts/build-he.js names the
-       Hebrew files between these markers in he.html. The Google Fonts link at the end of this head stays while
-       the game's own screens still use its two faces. -->
-  <!-- BS:FONTS:START -->
-  <link rel="preload" href="/assets/fonts/karantina-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/rubik-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- BS:FONTS:END -->
   <!--
     The loading card: drawn by the page itself, before the game file has arrived, so an invited guest
     sees the game is coming instead of a white screen. The app replaces it as it starts (booted() in the

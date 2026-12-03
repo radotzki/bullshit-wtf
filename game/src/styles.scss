@@ -29,5 +29,3 @@ $family-primary: "Luckiest Guy", "Suez One", -apple-system, BlinkMacSystemFont, 
 @import "styles/font-size";
 @import "styles/arcade-form";
 @import "styles/game";
-// The new look, as a layer over everything above. Keep it the last line: see styles/new-look.scss.
-@import "styles/new-look-build-1";

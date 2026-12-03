@@ -5,8 +5,7 @@ import { ApiService } from '../../../services/api.service';
 import { arrivalCampaign, preferredLocale, setPreferredLocale } from '../../../services/join-source';
 import { HomeStrings, homeStrings } from '../home-strings';
 import { PictureStrings, createQuery, firstButton, pictureStrings, readVisitor, showPicture } from '../front-door';
-import { SearchLink, legalLinks, searchLinks, seasonLink } from '../search-links';
-import { TERMS_READY } from '../../../terms-ready';
+import { SearchLink, searchLinks, seasonLink } from '../search-links';
 import { CodeBox } from '../code-box';
 import { dailyHref, dailyLive } from '../daily-line';
 import { DAILY_FIRST_DAY } from '../../../daily-launch';
@@ -52,8 +51,6 @@ export class MobileLandingComponent {
     createQuery: { via?: string };
     // Links to the search pages: a row under the menu, and in Hanukkah season a line above it.
     links: SearchLink[];
-    /** Privacy and Terms, under the row of search pages (search-links.ts). */
-    legal: SearchLink[];
     season: SearchLink | null;
     // The code box at the top: "Got a code? [ ____ ] Join" (code-box.ts).
     box: CodeBox;
@@ -107,7 +104,6 @@ export class MobileLandingComponent {
         matchAboutLanguage(typeof document !== 'undefined' ? document : null, this.t.lang);
         this.p = pictureStrings(locale);
         this.links = searchLinks(locale, this.tag);
-        this.legal = legalLinks(locale, TERMS_READY);
         this.season = seasonLink(locale, new Date(), this.tag);
         this.dailyLive = dailyLive(DAILY_FIRST_DAY[this.t.lang], new Date());
         this.dailyHref = dailyHref(this.t.lang);

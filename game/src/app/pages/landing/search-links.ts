@@ -86,31 +86,6 @@ export const christmasSeasons: { from: string; to: string }[] = [
     { from: '2026-12-01', to: '2027-01-01' },
 ];
 
-/**
- * The two small links under that row, on both homes: the privacy page and the terms page, in the
- * visitor's language (scripts/build-privacy.js writes both). The same words and addresses as the
- * foot of the CrazyGames home (portal.ts). They carry no post tag: no game starts from them.
- */
-const legal: { [lang: string]: SearchLink[] } = {
-    en: [
-        { href: '/privacy', label: 'Privacy' },
-        { href: '/terms', label: 'Terms' },
-    ],
-    he: [
-        { href: '/he/privacy', label: 'פרטיות' },
-        { href: '/he/terms', label: 'תנאי שימוש' },
-    ],
-};
-
-/**
- * termsReady: whether the build wrote the terms page (TERMS_READY, terms-ready.ts). Without it the
- * terms link is left out, so no link ever points at a page that isn't there.
- */
-export function legalLinks(locale: string, termsReady: boolean): SearchLink[] {
-    const links = legal[locale === 'he' ? 'he' : 'en'];
-    return termsReady ? links.slice() : links.slice(0, 1);
-}
-
 /** A link keeps the visitor's post tag (?via=), so a game started from the page still counts for the post. */
 function withTag(link: SearchLink, campaign: string | null): SearchLink {
     return campaign ? { href: link.href + '?via=' + encodeURIComponent(campaign), label: link.label } : link;

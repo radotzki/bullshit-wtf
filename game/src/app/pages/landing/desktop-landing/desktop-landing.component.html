@@ -107,11 +107,6 @@
         <nav class="search-links">
             <a *ngFor="let link of links" [href]="link.href">{{ link.label }}</a>
         </nav>
-
-        <!-- The privacy page and the terms: small, under everything else on this side. -->
-        <p class="legal-links">
-            <a *ngFor="let link of legal" [href]="link.href">{{ link.label }}</a>
-        </p>
     </div>
 
     <!-- The demo clip: 20 silent seconds of one real round (components/demo-clip), right under the

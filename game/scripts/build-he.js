@@ -127,14 +127,7 @@ function swap(page, name, inner) {
 // The loading card inside <app-root>, shown until the app draws: in Hebrew, right to left.
 const loading = '<div id="bs-load" role="status" lang="he" dir="rtl"><b>בולשיט</b><i></i><span>המשחק נטען…</span></div>';
 
-// The fonts the page fetches early: the Hebrew files of the two faces (src/assets/fonts).
-const fonts = `
-  <link rel="preload" href="/assets/fonts/karantina-hebrew-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/rubik-hebrew-var.woff2" as="font" type="font/woff2" crossorigin>
-  `;
-
 let out = swap(html, 'META', hebrewMeta);
-out = swap(out, 'FONTS', fonts);
 out = swap(out, 'LOAD', loading);
 out = swap(out, 'LD', `\n  <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  `);
 out = swap(out, 'ABOUT', about);

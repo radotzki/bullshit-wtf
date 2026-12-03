@@ -3,8 +3,6 @@ import { NavigationEnd, Router } from '@angular/router';
 import { rememberArrivalSource } from './services/join-source';
 import { rememberArrival } from './services/arrival';
 import { aboutPlace } from './services/home-about';
-import { inPortal } from './portal/portal';
-import { NEW_LOOK_CLASS, newLookAt, newLookFits } from './services/new-look';
 
 @Component({
     standalone: false,
@@ -24,12 +22,9 @@ export class AppComponent {
             document.documentElement.removeAttribute('dir');
         } catch (e) { /* no document */ }
         // The text about the game under the app (index.html, BS:ABOUT) belongs to the home screens only.
-        // The new look (services/new-look.ts) is on for the pages before a game only.
-        const fits = newLookFits(typeof CSS !== 'undefined' ? CSS : null);
         router.events.subscribe(e => {
             if (e instanceof NavigationEnd) {
                 showAbout(e.urlAfterRedirects);
-                wearNewLook(fits && newLookAt(e.urlAfterRedirects, inPortal()));
             }
         });
     }
@@ -43,10 +38,4 @@ function showAbout(url: string) {
     const at = aboutPlace(url);
     el.hidden = !at;
     el.setAttribute('data-at', at || '');
-}
-
-function wearNewLook(on: boolean) {
-    try {
-        document.documentElement.classList.toggle(NEW_LOOK_CLASS, on);
-    } catch (e) { /* no document */ }
 }
