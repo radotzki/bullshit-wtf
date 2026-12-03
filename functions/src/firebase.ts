@@ -23,6 +23,9 @@ export const dailyRef = qHistoryRef.child('daily');
 // qHistory, like the daily tallies and for the same reason: the functions read and write as
 // 'bl-service-worker', so a path of their own would need a new database rule.
 export const gameSweepRef = qHistoryRef.child('gameSweep');
+// Where the sweep that erases game records 30 days old stopped, and its counts (controllers/
+// erase-old-games.ts). Under qHistory for the same reason; nothing else under qHistory is touched by it.
+export const gameEraseRef = qHistoryRef.child('gameErase');
 export const gameCounterRef = db.ref('gameCounter');
 export const questionsRef = db.ref('questions');
 export const seenQuestionsRef = db.ref('seenQuestions');

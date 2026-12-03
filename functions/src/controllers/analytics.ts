@@ -17,12 +17,22 @@ export { recordArrival } from './arrival';
 export async function onFork(pin: string) {
     pin = pin.toUpperCase();
     const game = await readGame(pin);
+    // The record was erased (erase-old-games.ts), which removes `fork` and so wakes this trigger: no row.
+    if (!game || !game.fork) {
+        return;
+    }
     return forks(pin, game);
 }
 
 export async function onStateChange(pin: string) {
     pin = pin.toUpperCase();
     const game = await readGame(pin);
+
+    // The record was erased (erase-old-games.ts), which removes `state` and so wakes this trigger:
+    // nothing to count.
+    if (!game || !game.state) {
+        return;
+    }
 
     if (game.state.id === GameState.RoundIntro && game.questionIndex === 0) {
         return openGame(pin, game);

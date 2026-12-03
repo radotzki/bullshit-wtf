@@ -90,7 +90,7 @@ const analytics = require(path.join(dist, 'analytics'));
 const { crewStandings } = require('../dist/game-model');
 
 test('join swaps a flagged name, keeps normal names, and cuts names to 9 after checking', async () => {
-    db.games = { ABCD: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ABCD: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
 
     const normal = await join('abcd', '  ben   dover  ', 'u1');
     assert.deepStrictEqual(Object.keys(normal).sort(), ['nickname', 'pid']);

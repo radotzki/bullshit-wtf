@@ -1,6 +1,7 @@
 import { MAX_PLAYERS, GameScheme, GamePlayer, GameState } from '../game-model';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
+import { goneGameError } from './erase-old-games';
 import { nameFlag, swapName, NICKNAME_MAX } from '../name-flag';
 import { gameOverError } from './game-over';
 import { onRefusedJoin, refusedJoin } from './analytics';
@@ -110,8 +111,11 @@ export async function join(pin: string, typed: string, uid: string, hostKey?: st
     pin = pin.toUpperCase();
     const game = await readGame(pin);
 
-    if (!game) {
-        return Promise.reject({ message: 'Wrong game PIN', code: 'GAME_NOT_EXIST' });
+    // No game. A PIN whose record was erased answers "game over", like the PIN check (validate-game-name.ts).
+    // A record with no `state` is no game either (every game has one from its first write): what a page
+    // left open wrote under a PIN after its record went gets no seat, so no nickname is kept there.
+    if (!game || !game.state) {
+        return Promise.reject(await goneGameError(pin));
     }
 
     // A phone that already has a seat here gets it back, even at a full table (not in a finished game).

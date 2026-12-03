@@ -32,6 +32,8 @@ const stand = {
     'join-preview': controller(['joinPreviewPage', 'readPreviewGame']),
     // The old games' sweep runs beside the gameState trigger (see old-games.ts); it never rejects.
     'old-games': { sweepOldGames: async () => null },
+    // And so does the erase of game records 30 days old (see erase-old-games.ts).
+    'erase-old-games': { eraseOldGames: async () => null },
     'analytics': Object.assign(controller(['onJoinGame', 'onShare', 'onStateChange', 'onFork']),
         { cleanVia: () => null, cleanShare: (b) => b && b.content_type ? b : null }),
 };
