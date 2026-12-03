@@ -82,10 +82,8 @@ test('during Hanukkah: the Hebrew line shares the Hanukkah page, with the same t
         const text = sent(line.tonightHref('he', now));
         assert.ok(text.endsWith('\n' + HE_HANUKKAH), iso);
         assert.match(line.tonightStrings('he', now).message, /חנוכה/);
-        // The line under Start stays the same, or on a candle evening names that candle (tests below).
-        const candle = line.tonightCandle('he', now);
-        assert.strictEqual(line.tonightStrings('he', now).line,
-            candle ? line.candleStrings(candle).line : line.tonightStrings('he', plainDay).line, iso);
+        // The line under Start stays the same.
+        assert.strictEqual(line.tonightStrings('he', now).line, line.tonightStrings('he', plainDay).line);
         // The English home never changes.
         assert.strictEqual(line.tonightLink('en', now), EN_HOME, iso);
         assert.deepStrictEqual(line.tonightStrings('en', now), line.tonightStrings('en', plainDay));
@@ -181,80 +179,4 @@ test('no game screen has it', () => {
             }
         }
     }
-});
-
-// Tonight's candle, by the clock in Israel (UTC+2 in December): the first candle on the evening of
-// Friday 4 December 2026, the eighth on Friday 11 December. A candle's day runs from 05:00 in Israel
-// (03:00Z) to 05:00 the next morning.
-const ORDINALS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שביעי', 'שמיני'];
-const israel = (day, hhmm) => new Date(`${day}T${hhmm}:00+02:00`);
-const nightDay = (n) => `2026-12-${String(3 + n).padStart(2, '0')}`;
-const nextDay = (n) => `2026-12-${String(4 + n).padStart(2, '0')}`;
-
-test('each candle is tonight\'s from 05:00 in Israel on its day to 04:59 the next morning', () => {
-    for (let n = 1; n <= 8; n++) {
-        for (const now of [israel(nightDay(n), '05:00'), israel(nightDay(n), '12:00'),
-            israel(nightDay(n), '16:30'), israel(nightDay(n), '23:59'), israel(nextDay(n), '00:40'),
-            israel(nextDay(n), '04:59')]) {
-            assert.strictEqual(line.tonightCandle('he', now), n, now.toISOString());
-        }
-        // The morning after a candle already asks for the next one (none after the eighth).
-        assert.strictEqual(line.tonightCandle('he', israel(nextDay(n), '05:00')), n < 8 ? n + 1 : null);
-    }
-});
-
-test('no candle before the first evening\'s day or after the eighth night', () => {
-    for (const now of [israel('2026-12-01', '20:00'), israel('2026-12-03', '20:00'),
-        israel('2026-12-04', '04:59'), israel('2026-12-12', '05:00'), israel('2026-12-12', '20:00'),
-        israel('2026-12-13', '12:00'), israel('2027-12-28', '20:00')]) {
-        assert.strictEqual(line.tonightCandle('he', now), null, now.toISOString());
-    }
-    // English never names a candle.
-    assert.strictEqual(line.tonightCandle('en', israel('2026-12-06', '18:00')), null);
-});
-
-test('the Hebrew line and message name tonight\'s candle in correct Hebrew, with #297\'s link', () => {
-    for (let n = 1; n <= 8; n++) {
-        const now = israel(nightDay(n), '17:00');
-        const words = line.tonightStrings('he', now);
-        const name = `נר ${ORDINALS[n - 1]} של חנוכה`;
-        assert.strictEqual(words.line, `הערב ${name}: שלחו לקבוצה`);
-        const longName = n === 8 ? 'נר שמיני ואחרון של חנוכה' : name;
-        assert.ok(words.message.startsWith(`הערב ${longName} 🕎 `), words.message);
-        // Short enough for the strip under Start on a 360px phone, and for a WhatsApp preview.
-        assert.ok(words.line.length <= 40, `line ${n}: ${words.line.length}`);
-        assert.ok(words.message.length <= 140, `message ${n}: ${words.message.length}`);
-        const text = sent(line.tonightHref('he', now));
-        assert.strictEqual(text, `${words.message}\n${HE_HANUKKAH}`);
-        // The English home never changes.
-        assert.deepStrictEqual(line.tonightStrings('en', now), line.tonightStrings('en', plainDay));
-        assert.strictEqual(line.tonightLink('en', now), EN_HOME);
-    }
-    // The same link and tag all the way through the eighth night, past midnight too.
-    assert.strictEqual(line.tonightLink('he', israel('2026-12-12', '04:59')), HE_HANUKKAH);
-    assert.strictEqual(line.tonightCandle('he', israel('2026-12-12', '04:59')), 8);
-});
-
-test('outside the candle days the Hebrew words are #297\'s', () => {
-    const plain = line.tonightStrings('he', plainDay);
-    // Thursday 3 December and Saturday 12 December from 05:00: the Hanukkah message, the plain line.
-    for (const now of [israel('2026-12-03', '19:00'), israel('2026-12-04', '04:59'), israel('2026-12-12', '05:00'),
-        israel('2026-12-12', '23:59')]) {
-        const words = line.tonightStrings('he', now);
-        assert.strictEqual(words.line, plain.line, now.toISOString());
-        assert.match(words.message, /^בולשיט: משחק חברה לחנוכה/);
-        assert.doesNotMatch(words.message, /נר /);
-        assert.strictEqual(line.tonightLink('he', now), HE_HANUKKAH);
-    }
-    // Before 3 December and from 13 December: the plain words and the Hebrew home.
-    for (const now of [israel('2026-12-02', '20:00'), israel('2026-12-13', '00:00'), israel('2026-12-20', '20:00')]) {
-        assert.deepStrictEqual(line.tonightStrings('he', now), plain, now.toISOString());
-        assert.strictEqual(line.tonightLink('he', now), HE_HOME);
-    }
-});
-
-test('the candle days are the final screen\'s (host-ask HANUKKAH_CANDLES)', () => {
-    const ask = load(path.join(app, 'components', 'host-ask', 'host-ask.ts'));
-    assert.deepStrictEqual(ask.HANUKKAH_CANDLES, { first: '2026-12-04', last: '2026-12-11' });
-    assert.strictEqual(ask.EVENING_TURNS_AT, 5);
 });
