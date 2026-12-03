@@ -36,7 +36,7 @@ test('the computer home shows the phone home\'s pitch and picture, word for word
         if (lang === 'en') assert.ok(parts.filter((p, i) => i % 2).includes('made-up'), '"made-up" is kept whole');
     }
     // The picture is the phone's own markup: same words, same frames.
-    const picture = s => s.slice(s.indexOf('<div class="picture"'), s.indexOf('<!-- end of the picture -->'))
+    const picture = s => s.slice(s.indexOf('<div class="picture"'), s.indexOf('<div class="dots"'))
         .replace(/ \*ngIf="picture"/, '').replace(/\s+/g, ' ');
     assert.strictEqual(picture(html), picture(phone));
     assert.match(ts_, /this\.p = pictureStrings\(locale\)/, 'the picture follows the language switch');

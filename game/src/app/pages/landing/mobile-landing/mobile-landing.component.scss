@@ -380,7 +380,18 @@
 // a lie that fooled someone and the truth.
 @media (prefers-reduced-motion: reduce) {
     .front-door {
-        @include rp.round-picture-calm;
+        .frame,
+        .dots i {
+            animation: none;
+        }
+
+        .frame-reveal {
+            opacity: 1;
+        }
+
+        .dots {
+            display: none;
+        }
     }
 }
 
