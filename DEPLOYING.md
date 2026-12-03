@@ -1419,8 +1419,9 @@ check before playing, the create request (`newGame`) in the browser's network pa
 **Reading the numbers.** `functions/bigquery/2026-11-test-mark.sql` holds the filters and the
 `test_pins` list to paste into a query, and the three daily numbers with tests out. The saved queries
 in the other files there leave marked games out. The tests of 5 to 11 November 2026 were played
-before the mark and carry none; that file keeps the old rule (nicknames, one campaign, two network
-addresses) for windows that include those days.
+before the mark and carry none; that file keeps their PINs as a fixed list for windows that include
+those days (the old rule went by nicknames and network addresses, which join rows lose after 30
+days: see "Old join rows lose their nickname and address").
 
 **What the mark does not cover.**
 
@@ -1438,6 +1439,193 @@ helper's saved measure in `functions/bigquery/2026-11-round1-coach.sql` changed 
 of the players picked an answer on a round-2 question".
 
 Checks: `functions/test/test-mark.test.js` (in `npm test`).
+
+## Old join rows lose their nickname and address
+
+BigQuery `analytics.users` keeps a row for every join of a game, with the nickname as typed and the
+network address the join came from. Until 3 Dec 2026 nothing ever removed either. That day one
+statement, run by hand, emptied both on the 1,137,443 rows dated before 3 Nov 2026 14:30 UTC. From
+this release a daily job keeps it so: `nickname` and `ip` are emptied on every join row once it is
+30 days old. The owner decided this on 3 Dec 2026. The code is
+`functions/src/controllers/join-blank.ts`.
+
+- **Functions only. No new function, no rule change, no schema change, no site change.** Nothing to
+  run before the merge. One thing to look at after it: whether the functions' account may run the
+  statement at all (see "The rights it needs" below).
+- **The first run after the release is a write to production data.** It comes in the first quiet
+  hours after the deploy and empties both fields on every row from 3 Nov 2026 14:30 UTC up to 30 days
+  before that run: 922 rows if it runs on 15 Dec 2026, 1,709 if on 22 Dec (counted 3 Dec). After
+  that, about 100 rows a day.
+- **The statement**, and the whole of what the job ever writes in BigQuery:
+
+  ```sql
+  UPDATE `bullshit-wtf-prod.analytics.users`
+  SET nickname = NULL, ip = NULL
+  WHERE time < TIMESTAMP_MILLIS(@cut_ms)
+    AND time < TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 30 DAY)
+    AND (nickname IS NOT NULL OR ip IS NOT NULL)
+  ```
+
+  It is a fixed text. `@cut_ms`, a number, is the only thing that changes: the time of the run less
+  30 days. No row is deleted, no other column is written (the browser string, `useragent`, stays, and
+  so do `uid` and `pin`), no other table is read or written, and nothing about the table itself is
+  changed (no expiry, no partitions). A row with no `time` is never touched.
+- **Never a row under 30 days old.** A row goes blank only if it is older than the cut the function
+  worked out *and* older than 30 days by BigQuery's own clock (the second line of the WHERE). The
+  function also refuses a cut later than 30 days before its real clock. So a wrong clock on either
+  side can only leave rows for a later run. A row exactly 30 days old goes with the next day's run.
+- **A run is bounded.** It first counts the rows it would change (the same WHERE, read only). No row:
+  no statement is sent. More than 100,000 (`MAX_ROWS`; the busiest 30 days ever, in spring 2020,
+  brought 74,107 joins): it writes nothing, logs an error, and does not try again that day. That is
+  no day's work but a table put back from its history, rows loaded from somewhere, or a job held for
+  very long: a person looks first, then either empties them by hand or raises the limit in a release.
+  Each statement may bill at most 1 GiB (BigQuery refuses a query that would read more; the table is
+  200 MB) and is given up after 15 s (the count) or 30 s (the statement).
+- **When it runs.** There is no timer: a scheduled function would be the game's first, and needs
+  Cloud Scheduler and Pub/Sub switched on in the project. The job rides on two functions that already
+  run and whose answer no phone waits for: `onJoinGame` (which writes the join rows) and the visit
+  beacon. The first call of a UTC day between **02:00 and 12:00 UTC** starts that day's run; every
+  other call returns after a look at the clock. In Israel that is 04:00 to 14:00 in winter and 05:00
+  to 15:00 in summer, on every day of the week: never an evening. In the 18 days from 15 Nov to 2 Dec
+  2026 every day had visit rows in those hours (59 at the least), and the first visit row or join
+  came 30 minutes after 02:00 UTC on the median day and 2 hours 6 minutes after on the latest. A day
+  with no visit and no join in those hours has no run, and the next day's run covers it.
+- **A day that fails loses nothing.** The cut is worked out afresh at every run, so the next run that
+  succeeds empties everything that is 30 days old by then. A failed run is tried again after 30
+  minutes, three times a day at the most, inside the same hours. BigQuery cannot change a row written
+  in the last minutes; rows 30 days old are far from that, and if it ever refuses the statement for
+  it, that is a failed run like any other. Running twice changes nothing: the second run finds no row.
+- **To hold it without a release:** in the Firebase console of `bullshit-wtf-prod`, Realtime Database,
+  set `qHistory/joinBlank/off` to `true`. Anyone who may edit that database in the console can set it
+  (the project's owners and editors); no phone can, the rules keep `qHistory` to the server. Any value
+  but `false`, `0` or nothing holds the job. It is read before a run is claimed and once more right
+  before the write; a statement already sent is not called back. A running copy of a function looks
+  at most every five minutes, so allow that long. **The job cannot clear the switch:** the only path
+  it ever writes is `qHistory/joinBlank/run`, its own notes. Remove `off` to let it go on; the next
+  run then empties everything that passed 30 days meanwhile. If the switch cannot be read, nothing is
+  written.
+- **Its notes**, at `qHistory/joinBlank/run`: `done` (the UTC day of the last run that finished),
+  `last` (`at`, `cut`, `due`, `rows` of that run, times in milliseconds), `total` (rows emptied by
+  all runs), and `day`, `tries`, `at`, `lease` (the run of the day and who holds it). Counts and times
+  only. Deleting the node does no harm: the next call in the quiet hours runs again and finds nothing.
+- **The log line**, one per run, in Cloud Logging under the function that carried it (`onJoinGame` or
+  `visit`; search `textPayload:"blankOldJoinRows"`):
+  `blankOldJoinRows {"cut":"2026-11-15T02:03:11.000Z","due":104,"rows":104,"ms":3120}`: the cut, the
+  rows counted, the rows BigQuery says it changed, and how long it took. While the switch is set, each
+  running copy logs `blankOldJoinRows {"skipped":"off"}` once a day. A run that failed logs one error
+  line, `blankOldJoinRows: the run failed at count|blank|too-many|cut|notes`, with the cut and
+  Google's status, reason and message (cut to 300 characters). Its first words alone go to Sentry,
+  like any logged fault (`side:server`, see "Server errors in Sentry"). The job never reads a nickname
+  or an address, so none can be in a line.
+- **Only in production.** In any other Google project and on every emulator the job returns at once:
+  the statement names the production table.
+
+**The rights it needs (not proven from here).** Until now the functions only *inserted* rows into
+BigQuery; this is the first query job they run. They run as the project's default account for 1st gen
+functions, `bullshit-wtf-prod@appspot.gserviceaccount.com`, unless another was set in the Cloud
+console. Read on 3 Dec 2026: the dataset `analytics` gives WRITER to the project's writers (so an
+account with the Editor role may read and change rows), names no service account of its own, and has
+no grant on the table; no service account has ever run a query job in the project. The project's
+roles themselves could not be read. The job needs:
+
+- `bigquery.jobs.create` on the project (role **BigQuery Job User**, `roles/bigquery.jobUser`), and
+- `bigquery.tables.getData` and `bigquery.tables.updateData` on `analytics.users` (role **BigQuery
+  Data Editor** on the dataset; the inserts already prove the second).
+
+The Editor role, which that account has by default, holds all three. If one is missing, the first run
+says so and nothing else breaks: the log shows `blankOldJoinRows: the run failed at count` with
+`"code":403,"reason":"accessDenied"` and the name of the missing permission, three times a day, and no
+row is touched. Giving the role is the owner's step (Google Cloud console, IAM). The first run's log
+line is the proof either way: look for it the morning after the release.
+
+**Cost.** BigQuery bills a statement by the bytes it reads. Dry runs on 3 Dec 2026: the count reads
+9.2 MB (billed as 10 MB, the minimum), the UPDATE 200 MB, the whole table, since it has no partitions.
+One run a day is about 211 MB, or 5.9 GiB in a 30-day month; a day with nothing due costs the count
+alone. The first 1 TiB (1,024 GiB) a month is free per billing account, and this project's queries
+billed 95 GiB in November 2026, so the job stays far inside the free allowance. If the allowance
+were ever used up (by other projects on the same billing account, which can't be seen from here), the
+job's share at the list price of 6.25 USD a TiB is about 4 US cents a month, and under 12 cents if
+every run failed and was tried three times. Storage does not grow: no row is added. BigQuery keeps
+the changed rows' old version for 7 days (see below), a few megabytes, which is not billed under
+logical storage billing, the default, and the dataset shows no other. Prices read on Google's
+BigQuery pricing page on 3 Dec 2026.
+
+**To undo a run (7 days).** The dataset keeps 168 hours of history, so the table can be read as it
+stood before a run for 7 days after it. After that the emptied values are gone for good. That also
+means: for 7 days after each run, anyone with access to the owner's BigQuery can still read them
+there. The owner's steps, in this order:
+
+1. **Set the switch first** (`qHistory/joinBlank/off` to `true`), or the next run empties the rows
+   again.
+2. Take the run's time from its log line or from `qHistory/joinBlank/run/last/at`.
+3. Copy the table as it stood a minute before the run into a table of its own. This changes nothing
+   in `users`:
+
+   ```sql
+   CREATE TABLE `bullshit-wtf-prod.analytics.users_as_it_was` AS
+   SELECT * FROM `bullshit-wtf-prod.analytics.users`
+   FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-15 02:02:00+00';
+   ```
+
+4. Put the two fields back on the rows that run emptied (its cut, and the cut of the run before it,
+   are in the two log lines), then drop the copy:
+
+   ```sql
+   UPDATE `bullshit-wtf-prod.analytics.users` AS u
+   SET nickname = h.nickname, ip = h.ip
+   FROM (
+     SELECT uid, pin, time, useragent, ANY_VALUE(nickname) AS nickname, ANY_VALUE(ip) AS ip
+     FROM `bullshit-wtf-prod.analytics.users_as_it_was`
+     WHERE time >= TIMESTAMP '<the cut of the run before>' AND time < TIMESTAMP '<this run's cut>'
+     GROUP BY uid, pin, time, useragent
+   ) AS h
+   WHERE u.time = h.time
+     AND IFNULL(u.uid, '') = IFNULL(h.uid, '') AND IFNULL(u.pin, '') = IFNULL(h.pin, '')
+     AND IFNULL(u.useragent, '') = IFNULL(h.useragent, '')
+     AND u.nickname IS NULL AND u.ip IS NULL;
+   DROP TABLE `bullshit-wtf-prod.analytics.users_as_it_was`;
+   ```
+
+   The table has no key, so rows are matched by browser id, PIN, time and browser string. BigQuery
+   does not let one statement read a table's history and change that table, hence the copy. Both
+   statements passed a dry run for their form on 3 Dec 2026 (the second against `users` itself);
+   **neither has ever been run.**
+5. The switch stays set for as long as the values should stay. Once it is removed, the next run
+   empties them again, as it should.
+
+The one-time write of 3 Dec 2026 14:31 UTC can be put back the same way until 10 Dec 2026 about
+14:30 UTC, and not after.
+
+**What stops working once old rows are blank**, in this repository's saved queries (changed in this
+release):
+
+- `functions/bigquery/2026-11-test-mark.sql`: the play-tests of 5 to 11 November 2026 carry no test
+  mark and were told apart by nickname and network address. Those rows go blank with the first run.
+  The file now holds their 93 PINs as a fixed list, read from the table on 3 Dec 2026 while the rule
+  could still see them; together with the mark it catches every game the old rule caught.
+- `functions/bigquery/2026-11-name-flag.sql`: its two queries left out address `0.0.0.0` with
+  `ip != '0.0.0.0'`, which also drops every row whose address is empty. Now `IFNULL(ip, '')`.
+
+Any other saved query that tells people or tests apart by `users.nickname` or `users.ip` can only see
+the last 30 days.
+
+**What it does not reach.** Browser ids (`uid`) and browser strings (`useragent`) stay on every row,
+so a browser's joins can still be linked across years, with no name. `pin` is the game code as the
+player typed it, kept as it is: a few hundred old rows hold something other than a code there. The
+game's own records in the Realtime Database keep nicknames until they are erased (a change of its
+own, "Old game records are erased after 30 days", if it is released), and `qHistory` keeps each
+played question's answers by PIN, with no name.
+
+**Checks.** `functions/test/join-blank.test.js` (in `npm test`): the statement's text, letter for
+letter; what Google's own client sends (one whole-number parameter, the limits, the place); a row at
+29 days stays and one at 31 goes blank with its eleven other columns as they were; wrong clocks on
+either side; the switch, before the claim and before the write, and that the job writes no path but
+its notes; one run a day, the hours, and Israel's evenings; a failed day and the catch-up; too many
+rows; the log lines. The WHERE was also run on BigQuery itself on 3 Dec 2026, read only, over ten
+made-up rows (29 days, 30 days less and plus a second, 31 and 45 days, one field empty, both empty,
+no time), with a right clock, one a year ahead and one ten days behind: it took exactly the rows the
+tests expect. The statement was never run on the table from this work: its first run in production
+is the write the owner said yes to.
 
 ## Round-1 lie helper for every game (the 50/50 test ended)
 
