@@ -11,10 +11,9 @@ import { loneHostStrings, LoneHostStrings } from './../../pages/game-staging/lon
  * With `inline` (the host is alone in the lobby) the sheet's content is shown on the page instead.
  * Each send is counted in BigQuery's shares table as content_type "invite".
  *
- * The lone-host help, a 50/50 test (pages/game-staging/lone-host.ts): with `help` the inline invite is
- * the new half's, for a phone (COPY LINK beside the others) or a computer (a card with a big QR code
- * and the short link). With `counted` (the host's lobby is in the test, either half) each send is
- * also counted as content_type "lobby-help", with the PIN.
+ * The lone-host help (pages/game-staging/lone-host.ts): with `help` set to 'computer' the inline invite
+ * is a card with a big QR code and the short link. With `counted` (the host's own lobby, no big screen)
+ * each send is also counted as content_type "lobby-help", with the PIN.
  */
 @Component({
     standalone: false,
@@ -27,11 +26,11 @@ export class InviteComponent implements OnInit {
     @Input() pin: string;
     @Input() presenter: boolean;
     @Input() inline: boolean;
-    /** The lone-host help's layout, or null for today's invite. */
-    @Input() help: 'phone' | 'computer' | null = null;
-    /** With `help`: a guest is in, so the players need the room. The phone's QR code is left out. */
+    /** The lone-host help's layout: the computer's card, or null for the plain invite. */
+    @Input() help: 'computer' | null = null;
+    /** With `help`: a guest is in, so the players need the room. The card shrinks. */
     @Input() compact: boolean;
-    /** This lobby is in the lone-host test: count each send as "lobby-help" too. */
+    /** The host's own lobby (lone-host.ts: LoneHostHelp.counted): count each send as "lobby-help" too. */
     @Input() counted: boolean;
     /** The host has been alone a while and pressed nothing: the first invite button pulses (lone-host.ts: nudgeDue). */
     @Input() nudge: boolean;

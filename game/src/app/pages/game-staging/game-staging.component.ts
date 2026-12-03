@@ -15,7 +15,7 @@ import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_
 import { gameStrings, GameStrings } from './../game-strings';
 import { runStrings, RunStrings } from './../run-strings';
 import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './../../services/solo-run';
-import { loneHostHelp, LoneHostHelp, bestLine, HALF_OVERRIDE_KEY, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
+import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
     INVITE_PRESSED_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
 
@@ -44,7 +44,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     loading: boolean;
     showStartButton: boolean;
     lobby: LobbyText;
-    /** The lone-host help, a 50/50 test (lone-host.ts): what this lobby shows and counts. */
+    /** The lone-host help (lone-host.ts): the computer's card, and whether this lobby's sends are counted. */
     help: LoneHostHelp = null;
     /** "Best with 4 or more": the light line under the help. */
     bestLine: string = null;
@@ -101,7 +101,6 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     private lobbyTimer: any;
     /** The host has been alone in this lobby, so the first friend in is greeted by name. */
     private wasAlone = false;
-    private helpSeen = false;
     /** The host's own page (not a big screen): it says when it is hidden, and gets the big START back. */
     private hostPhone = false;
     private hiddenAt: number = null;
@@ -427,18 +426,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             playerCount: count,
             userAgent: navigator.userAgent,
             width: window.innerWidth,
-            override: stored(() => localStorage, HALF_OVERRIDE_KEY),
         });
         this.bestLine = this.help.show ? bestLine(count, this.locale) : null;
-        // Counted once per lobby and browser, the first time the help is due, in both halves.
-        const key = 'BS_LOBBY_HELP_' + String(this.pin || '').toUpperCase();
-        if (this.help.due && !this.helpSeen && !stored(() => sessionStorage, key)) {
-            this.apiService.logShare('lobby-help', this.help.seen, { crew: this.pin, locale: this.locale });
-            try {
-                sessionStorage.setItem(key, '1');
-            } catch (e) { }
-        }
-        this.helpSeen = this.helpSeen || this.help.due;
     }
 
     /** The invite was pressed (WhatsApp, the share sheet, COPY LINK): no nudge for this lobby from now on. */
@@ -453,7 +442,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
 
     /**
      * After NUDGE_AFTER_MS alone with no invite pressed, the lobby's line says what to do now, and the first
-     * invite button pulses. Counted once per lobby and browser, in the test's lobbies (`help.inTest`).
+     * invite button pulses. Counted once per lobby and browser, in the host's own lobby (`help.counted`).
      */
     private updateNudge(alone: boolean) {
         const now = Date.now();
@@ -475,7 +464,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         this.lobby.message = s.nudge;
         this.lobby.sub = s.nudgeSub;
         const key = 'BS_LOBBY_NUDGE_' + this.pinKey();
-        if (this.help && this.help.inTest && !this.nudgeCounted && !stored(() => sessionStorage, key)) {
+        if (this.help && this.help.counted && !this.nudgeCounted && !stored(() => sessionStorage, key)) {
             this.apiService.logShare('lobby-help', nudgeSeen(this.help.device), { crew: this.pin, locale: this.locale });
             try {
                 sessionStorage.setItem(key, '1');
