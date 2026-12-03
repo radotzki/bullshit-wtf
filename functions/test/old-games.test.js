@@ -599,6 +599,26 @@ test('the host makes the computer the big screen on a lobby that slept: it wakes
     assert.deepStrictEqual(db.gameSweep.wait, { OLDN: NOW + 6 * H });
 });
 
+test('the big-screen press and the page\'s report at the same moment: the freed host seat does not come back', async () => {
+    const seats = { p9: { nickname: 'Avi', score: 0, uid: 'u9', host: true }, p8: { nickname: 'Gil', score: 0, uid: 'u8' } };
+    // Both calls read the moved lobby before either writes. The press writes first, then the report's
+    // write, made from what it read, puts the host's seat back: the report looks again and frees it.
+    await sleptLobby('OLDP', { players: seats });
+    assert.deepStrictEqual(await Promise.all([hostToBigScreen('OLDP', KEY, NOW), hostHere('OLDP', KEY, NOW)]), [{ screen: true }, { seen: true }]);
+    assert.deepStrictEqual(db.games.OLDP.players, { p8: seats.p8 }, 'the lobby has a big screen and no host seat');
+    assert.strictEqual(db.games.OLDP.hasHost, 'screen');
+    assert.strictEqual(db.games.OLDP.kept, undefined);
+    // The other order: the report writes first, and the press's own write frees the seat.
+    await sleptLobby('OLDQ', { players: seats });
+    assert.deepStrictEqual(await Promise.all([hostHere('OLDQ', KEY, NOW), hostToBigScreen('OLDQ', KEY, NOW)]), [{ seen: true }, { screen: true }]);
+    assert.deepStrictEqual(db.games.OLDQ.players, { p8: seats.p8 });
+    assert.strictEqual(db.games.OLDQ.hasHost, 'screen');
+    // A report alone on a lobby that is no big screen's frees nothing: the host's seat is the host's.
+    await sleptLobby('OLDR', { players: seats });
+    assert.deepStrictEqual(await hostHere('OLDR', KEY, NOW), { seen: true });
+    assert.deepStrictEqual(db.games.OLDR.players, seats);
+});
+
 test('a woken lobby that is left again is moved again, 6 hours after its host was last there', async () => {
     const pin = generateGameName(1);
     seed({ [pin]: lobby(30 * H, CREATED) }, 1);

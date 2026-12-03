@@ -220,10 +220,40 @@ export async function hostHere(pin: string, hostKey: string | undefined, now = D
             // closed, and nothing is written. The page reports again the moment it is on screen.
             return { seen: false };
         }
-        return { seen: await wakeLobby(pin, game, now, update) };
+        const woken = await wakeLobby(pin, game, now, update);
+        if (woken) {
+            await freeHostSeatBesideScreen(pin).catch(e => console.error(`[PIN: ${pin}] woken lobby not looked at again`, e && e.message));
+        }
+        return { seen: woken };
     }
     await gamesRef.child(pin).update(update);
     return { seen: true };
+}
+
+/**
+ * A second look at a lobby this report has just woken. The wake is a read and then a write, so the
+ * host's press of "make this the big screen" can land between the two: the press wakes the lobby and
+ * frees the host's seat (hostToBigScreen), and then this report's write, made from what it read before
+ * the press, puts that seat back. The lobby then has a big screen and a host seat nobody plays, which
+ * the host's page, still open as the big screen, would mark as here.
+ * A lobby hosted from its big screen has no host seat: only the host key marks one (join.ts), and it
+ * stays in the big screen's browser. So one that is there after the wake is freed again, by the rule
+ * hostToBigScreen frees it by. In the other order the press's own write frees it, and this finds none.
+ * Only in the lobby: once the game has started its seats are left alone.
+ */
+async function freeHostSeatBesideScreen(pin: string): Promise<void> {
+    const game = await readGame(pin);
+    if (!game || !game.state || game.state.id !== GameState.GameStaging || game.hasHost !== 'screen' || isMoved(game)) {
+        return;
+    }
+    const players = game.players || {};
+    const update: { [path: string]: any } = {};
+    Object.keys(players).filter(k => players[k] && players[k].host).forEach(k => update[`players/${k}`] = null);
+    if (!Object.keys(update).length) {
+        return;
+    }
+    await gamesRef.child(pin).update(update);
+    console.log(`[PIN: ${pin}] the host's seat came back beside the big screen: freed again`);
 }
 
 /**
