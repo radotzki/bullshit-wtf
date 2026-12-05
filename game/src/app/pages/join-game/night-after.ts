@@ -15,7 +15,10 @@ export interface NightAfterRecap {
     host: string;
     rows: { name: string; score: number; place: number; fooled: number; biggest?: boolean }[];
     played: number;
+    /** Questions, or an imposter game's rounds. */
     questions: number;
+    /** An imposter game (pack spy): each row's `fooled` counts the rounds that player got away with as the imposter. */
+    game?: 'spy';
     fooledTotal: number;
     lie: { text: string; fooled: number; by: string } | null;
     crew?: string;
@@ -204,8 +207,39 @@ export const nightAfterStrings = {
 
 export type NightAfterStrings = typeof nightAfterStrings.en;
 
-export function nightAfterWords(locale: string): NightAfterStrings {
-    return locale === 'he' ? nightAfterStrings.he : nightAfterStrings.en;
+/**
+ * After an imposter game: its words in place of the bluffing game's. No lies, so no "falls for a lie" and
+ * no "fooled"; rounds, and the rounds each player got away with as the imposter (the final screen's
+ * awards' words), and the asks name the imposter game, whose game their buttons start (mode=spy).
+ */
+export const spyNightAfterStrings: { en: Partial<NightAfterStrings>; he: Partial<NightAfterStrings> } = {
+    en: {
+        biggest: 'Sneakiest imposter',
+        facts: (played: number, rounds: number) =>
+            [`${played} played`, rounds ? (rounds === 1 ? '1 round' : `${rounds} rounds`) : ''].filter(s => !!s).join(' · '),
+        fooledRow: (n: number) => n === 0 ? '' : n === 1 ? 'got away once' : `got away ${n} times`,
+        missedText: 'Start your own imposter game: it is free, takes 10 seconds, and 3 or more play, each on their own phone.',
+        create: 'START YOUR OWN IMPOSTER GAME',
+        playerText: 'Same people, another night? Open the table again: this link in your chat brings everyone to a new imposter game.',
+    },
+    he: {
+        biggest: 'פרס הערמומיות',
+        facts: (played: number, rounds: number) =>
+            [`${played} שחקנים`, rounds ? (rounds === 1 ? 'סיבוב אחד' : `${rounds} סיבובים`) : ''].filter(s => !!s).join(' · '),
+        fooledRow: (n: number) => n === 0 ? '' : n === 1 ? 'בריחה אחת' : `${n} בריחות`,
+        missedText: 'פתחו משחק מתחזה משלכם: זה בחינם, לוקח 10 שניות, ומשחקים מ־3 שחקנים, כל אחד מהטלפון שלו.',
+        create: 'לפתוח משחק מתחזה משלי',
+        playerText: 'אותם אנשים, עוד ערב? פותחים את השולחן מחדש: הקישור הזה בצ\'אט יביא את כולם למשחק מתחזה חדש.',
+    },
+};
+
+/** The recap's words in the page's language; `game` 'spy': the imposter game's (spyNightAfterStrings). */
+export function nightAfterWords(locale: string, game?: string | null): NightAfterStrings {
+    const base = locale === 'he' ? nightAfterStrings.he : nightAfterStrings.en;
+    if (game !== 'spy') {
+        return base;
+    }
+    return Object.assign({}, base, locale === 'he' ? spyNightAfterStrings.he : spyNightAfterStrings.en);
 }
 
 /** "Yossi" or "Yossi & Dana": the names of the rows that match. */

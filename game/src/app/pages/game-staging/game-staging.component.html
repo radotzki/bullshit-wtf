@@ -56,8 +56,8 @@
         <app-invite-group *ngIf="planShown && planFirst" mode="plan" [pin]="pin" [locale]="locale" [nickname]="myNickname"
             (unavailable)="onPlanUnavailable()"></app-invite-group>
 
-        <app-invite *ngIf="!presenter" [pin]="pin" [presenter]="false" [inline]="!!lobby?.alone || !!help?.show"
-            [help]="help?.show ? 'computer' : null" [compact]="!!help?.show && !lobby?.alone" [counted]="!!help?.counted"
+        <app-invite *ngIf="!presenter" [pin]="pin" [presenter]="false" [inline]="inviteAlone || !!help?.show"
+            [help]="help?.show ? 'computer' : null" [compact]="!!help?.show && !inviteAlone" [counted]="!!help?.counted"
             [nudge]="nudge" (sent)="onInviteSent()"></app-invite>
 
         <app-invite-group *ngIf="planShown && !planFirst" mode="plan" [pin]="pin" [locale]="locale" [nickname]="myNickname"
@@ -71,7 +71,7 @@
 
         <div *ngIf="!help?.show" class="spacer is-hidden-mobile"> </div>
 
-        <div class="lobby" [class.with-invite]="presenter" [class.alone]="lobby?.alone || help?.show" [class.with-guest]="help?.show && !lobby?.alone">
+        <div class="lobby" [class.with-invite]="presenter" [class.alone]="inviteAlone || help?.show" [class.with-guest]="help?.show && !inviteAlone">
             <div class="columns is-mobile is-multiline">
                 <div *ngFor="let player of players; let i = index" class="player column is-one-third-tablet is-one-quarter-desktop" [ngClass]="players.length > 8 ? 'is-one-third-mobile' : 'is-half-mobile'">
                     <img [src]="'/assets/avatar' + (i % 12) + '.png'" class="picture">

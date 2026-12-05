@@ -260,7 +260,7 @@ export class JoinGameComponent implements OnInit, OnDestroy {
     }
 
     get n(): NightAfterStrings {
-        return nightAfterWords(this.t.lang);
+        return nightAfterWords(this.t.lang, this.recap && this.recap.game);
     }
 
     get recapHeading() {
@@ -287,9 +287,12 @@ export class JoinGameComponent implements OnInit, OnDestroy {
         try {
             this.gameService.unregister();
         } catch (e) { }
-        this.router.navigate(['/create-game'], {
-            queryParams: { via: player ? NIGHT_AFTER_TAGS.player : NIGHT_AFTER_TAGS.other, lang: this.t.lang },
-        });
+        const queryParams: any = { via: player ? NIGHT_AFTER_TAGS.player : NIGHT_AFTER_TAGS.other, lang: this.t.lang };
+        // After an imposter game, its own game: the Create page with the imposter game picked.
+        if (this.recap && this.recap.game === 'spy') {
+            queryParams.mode = 'spy';
+        }
+        this.router.navigate(['/create-game'], { queryParams });
     }
 
     /**

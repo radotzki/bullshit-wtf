@@ -54,6 +54,12 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     bestLine: string = null;
     /** The host has been alone NUDGE_AFTER_MS and pressed no invite: say "send the link now" (lone-host.ts). */
     nudge = false;
+    /**
+     * The host is alone in the lobby, for the invite: inline (the invite takes the screen) and the nudge.
+     * Mostly lobby.alone; in an imposter lobby lobby.alone stays false (no game alone there), but a lone
+     * host needs friends all the more (the game takes 3), so the invite and the nudge follow this.
+     */
+    inviteAlone = false;
     private aloneSince: number = null;
     private invitePressed = false;
     private nudgeTimer: any;
@@ -376,6 +382,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         });
         // The imposter game has no game alone (a taste): a lone host waits for friends like any lobby.
         const view = this.spyGame && hostView.alone ? Object.assign({}, hostView, { alone: false }) : hostView;
+        this.inviteAlone = !!hostView.alone;
         this.isHostView = !!view.isHost;
         this.hiddenTitle();
         if (this.panel) {
@@ -404,7 +411,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         }
         this.updateHelp(!!view.isHost);
         this.planFirst = planCardFirst(new Date(this.arrivedAt), this.help.device);
-        this.updateNudge(!!view.alone);
+        this.updateNudge(this.inviteAlone);
         this.bigScreenOffer = offerBigScreen({
             isHost: !!view.isHost,
             holdsHostKey: this.apiService.holdsHostKey(this.pin),
@@ -470,7 +477,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             userAgent: navigator.userAgent,
             width: window.innerWidth,
         });
-        this.bestLine = this.help.show ? bestLine(count, this.locale) : null;
+        // "Two can play" is the bluffing game's: the imposter game takes 3 (its lobby says how many more).
+        this.bestLine = !this.help.show ? null : this.spyGame ? loneHostStrings(this.locale).best : bestLine(count, this.locale);
         // One row per host lobby and tab with the host's device (deviceSeen): phone and computer hosts apart.
         const key = DEVICE_SEEN_KEY + this.pinKey();
         if (this.help.counted && !stored(() => sessionStorage, key)) {

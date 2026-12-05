@@ -104,8 +104,8 @@ test('every word exists in both languages, and the Hebrew has no English left in
 test('the page: the recap only in the new half, today\'s page otherwise, and the rematch first', () => {
     assert.match(html, /\*ngIf="gameOver && recapShown && recap"/);
     assert.match(html, /\*ngIf="gameOver && !\(recapShown && recap\)"/);
-    // Today's page keeps its late-joiner ask, untouched, in the other half.
-    assert.match(html, /<app-host-ask \[locale\]="t.lang" place="game-over"><\/app-host-ask>/);
+    // Today's page keeps its late-joiner ask in the other half (after an imposter game, in its words).
+    assert.match(html, /<app-host-ask \[locale\]="t.lang" place="game-over"[^>]*><\/app-host-ask>/);
     // Players and the rest get their own button (same-table: a player opens the table again); the crew
     // link only for a crew's game.
     assert.match(html, /\*ngIf="ask === 'other'"[\s\S]*n.create[\s\S]*\*ngIf="ask === 'player'"[\s\S]*n.playAgain/);
@@ -246,4 +246,32 @@ test('late player: the page load sends its seen- row as before, and no other row
     assert.strictEqual(p.page.recapShown, true);
     p.again({ code: 'GAME_OVER' });
     assert.deepStrictEqual(p.sent, ['night-after:seen-player']);
+});
+
+test('after an imposter game the recap speaks of the imposter game, in both languages, and starts one', () => {
+    for (const lang of ['en', 'he']) {
+        const base = na.nightAfterWords(lang), spy = na.nightAfterWords(lang, 'spy');
+        assert.strictEqual(na.nightAfterWords(lang, null), base, 'a bluffing game: as before');
+        assert.deepStrictEqual(Object.keys(spy).sort(), Object.keys(base).sort());
+        for (const k of ['biggest', 'missedText', 'create', 'playerText']) {
+            assert.notStrictEqual(spy[k], base[k], `${lang} ${k}`);
+        }
+        const facts = spy.facts(4, 3, 5);
+        assert.ok(!/lie|שקר/.test(facts), facts);
+        assert.strictEqual(spy.fooledRow(0), '');
+        assert.ok(!/fool|נפל/.test(spy.fooledRow(2)), spy.fooledRow(2));
+        assert.ok(/imposter|מתחזה/.test(spy.missedText) && /imposter|IMPOSTER|מתחזה/.test(spy.create), lang);
+    }
+    assert.strictEqual(na.nightAfterWords('en', 'spy').facts(4, 3, 5), '4 played · 3 rounds');
+    assert.strictEqual(na.nightAfterWords('he', 'spy').facts(4, 3, 5), '4 שחקנים · 3 סיבובים');
+    assert.strictEqual(na.nightAfterWords('en', 'spy').fooledRow(2), 'got away 2 times');
+    const he = na.spyNightAfterStrings.he;
+    for (const k of Object.keys(he)) {
+        const w = typeof he[k] === 'function' ? he[k](3, 2, 1) : he[k];
+        assert.ok(!/[A-Za-z]{2,}/.test(w), `${k}: ${w}`);
+    }
+    // The page: the words follow the recap's game; its Create opens the imposter game; the late ask too.
+    assert.match(component, /nightAfterWords\(this\.t\.lang, this\.recap && this\.recap\.game\)/);
+    assert.match(component, /this\.recap\.game === 'spy'\) \{\s*queryParams\.mode = 'spy';/);
+    assert.match(html, /<app-host-ask [^>]*place="game-over" \[pack\]="recap\?\.game === 'spy' \? 'spy' : null">/);
 });

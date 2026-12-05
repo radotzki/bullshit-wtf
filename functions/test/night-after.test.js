@@ -236,3 +236,27 @@ test('the rows: night-after methods with the PIN in crew_id; anything else is dr
     assert.deepStrictEqual(rows.map(r => r.row.crew_id), ['REAL']);
     assert.strictEqual(rows[0].table, 'shares');
 });
+
+test('an imposter game\'s recap: its rounds, the rounds each got away with as the imposter, no lie', () => {
+    const g = finished(now - H, {
+        pack: 'spy', totalQ: 3, highlights: undefined,
+        spy: { escapes: { p2: 2, p4: 1 }, rightVotes: { p1: 2 } },
+        state: { id: Final, timestamp: now - H, spy: { round: 2, rounds: 3, order: [], escapes: { p2: 2, p4: 1 } } },
+    });
+    const r = nightAfter('SPYA', g, now);
+    assert.strictEqual(r.game, 'spy');
+    assert.strictEqual(r.questions, 3, 'rounds');
+    assert.strictEqual(r.lie, null);
+    assert.strictEqual(r.fooledTotal, 3);
+    const row = name => r.rows.find(x => x.name === name);
+    assert.strictEqual(row('Yossi').fooled, 2);
+    assert.strictEqual(row('Yossi').biggest, true, 'the sneakiest imposter');
+    assert.strictEqual(row('Noa').fooled, 1);
+    assert.strictEqual(row('Dana').fooled, 0);
+    assert.ok(!row('Noa').biggest && !row('Dana').biggest);
+    // The final screen's count, when the server's own is gone.
+    const shown = nightAfter('SPYA', Object.assign({}, g, { spy: undefined }), now);
+    assert.strictEqual(shown.rows.find(x => x.name === 'Yossi').fooled, 2);
+    // A bluffing game's recap says nothing of it.
+    assert.strictEqual(nightAfter('SPYA', finished(now - H), now).game, undefined);
+});

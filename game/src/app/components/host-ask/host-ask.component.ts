@@ -38,7 +38,7 @@ export class HostAskComponent implements OnInit {
     ) { }
 
     get t(): HostAskStrings {
-        return askStrings(this.locale, this.evening);
+        return askStrings(this.locale, this.evening, this.pack);
     }
 
     /** Where tonight stands in Hanukkah, after a Hanukkah game (null otherwise). */
@@ -81,6 +81,10 @@ export class HostAskComponent implements OnInit {
         const queryParams: any = { via: tag, lang: this.rtl ? 'he' : 'en' };
         if (this.pack === 'hanukkah') {
             queryParams.pack = this.pack;
+        }
+        // After an imposter game: the Create page with the imposter game picked.
+        if (this.pack === 'spy') {
+            queryParams.mode = 'spy';
         }
         this.router.navigate(['/create-game'], { queryParams });
     }

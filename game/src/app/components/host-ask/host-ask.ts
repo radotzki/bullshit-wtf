@@ -89,6 +89,30 @@ export const hanukkahAskStrings = {
 };
 
 /**
+ * The ask after an imposter game (pack 'spy'): its words name the imposter game, and CREATE and the
+ * reminder's link open the Create page with it picked (mode=spy), not the bluffing game.
+ */
+export const spyAskStrings = {
+    en: {
+        text: 'Start your own imposter game. It is free and takes 10 seconds.',
+        lateTitle: 'Start your own imposter game',
+        create: 'START MY OWN IMPOSTER GAME',
+        lateCreate: 'START MY OWN IMPOSTER GAME',
+        eventTitle: 'Host an imposter game',
+        eventText: 'Game night: start an imposter game here, send the link, and everyone joins on their own phone. '
+            + '3 or more players. Free, nothing to download.',
+    },
+    he: {
+        text: 'פתחו משחק מתחזה משלכם. זה בחינם ולוקח 10 שניות.',
+        lateTitle: 'פתחו משחק מתחזה משלכם',
+        create: 'לפתוח משחק מתחזה משלי',
+        lateCreate: 'לפתוח משחק מתחזה משלי',
+        eventTitle: 'לפתוח משחק מתחזה',
+        eventText: 'ערב משחק: פותחים כאן משחק מתחזה, שולחים את הקישור, וכולם מצטרפים מהטלפון. מ־3 שחקנים. בחינם, בלי להוריד כלום.',
+    },
+};
+
+/**
  * The evenings of the first and the eighth candle, by the local date. Hanukkah 5787: the first
  * candle is lit on the evening of Friday 4 December 2026, the eighth on Friday 11 December.
  * Change these for another year; the pack's season is questionPacks in game-model.ts.
@@ -132,8 +156,11 @@ export function hanukkahEvening(now: Date, pack?: string | null): 'first' | 'nex
 }
 
 /** The ask's words; after a Hanukkah game, the Hanukkah title and REMIND ME (see hanukkahEvening). */
-export function askStrings(locale: string, evening?: 'first' | 'next' | 'last' | null): HostAskStrings {
+export function askStrings(locale: string, evening?: 'first' | 'next' | 'last' | null, pack?: string | null): HostAskStrings {
     const base = locale === 'he' ? hostAskStrings.he : hostAskStrings.en;
+    if (pack === 'spy') {
+        return Object.assign({}, base, locale === 'he' ? spyAskStrings.he : spyAskStrings.en);
+    }
     if (!evening) {
         return base;
     }
@@ -218,7 +245,8 @@ export function showHostAsk(input: HostAskInput): boolean {
  * a pack, the pack too, so the guest's own game has its questions (?pack= works out of season).
  */
 export function askCreateUrl(tag: string, locale: string, pack?: string | null) {
-    return `${SITE}/create-game?via=${tag}&lang=${locale === 'he' ? 'he' : 'en'}${pack === 'hanukkah' ? '&pack=hanukkah' : ''}`;
+    const extra = pack === 'hanukkah' ? '&pack=hanukkah' : pack === 'spy' ? '&mode=spy' : '';
+    return `${SITE}/create-game?via=${tag}&lang=${locale === 'he' ? 'he' : 'en'}${extra}`;
 }
 
 /**
@@ -241,7 +269,7 @@ export function reminderNight(now: Date, locale: string, evening?: 'first' | 'ne
  */
 export function reminderEvent(start: Date, place: AskPlace, locale: string, pack?: string | null,
     evening?: 'first' | 'next' | 'last' | null): CalendarEvent {
-    const t = askStrings(locale, evening);
+    const t = askStrings(locale, evening, pack);
     const tag = ASK_TAGS[place === 'game-over' ? 'game-over' : 'after-game'].remind;
     const afterHanukkah = pack === 'hanukkah' && dayOf(start) > HANUKKAH_CANDLES.last;
     return {

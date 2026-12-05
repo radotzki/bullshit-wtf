@@ -1511,11 +1511,30 @@ export const spyDurations: { [step: number]: number } = {
 export const SPY_LONGEST_STEP_MS = Math.max(...Object.keys(spyDurations).map(k => spyDurations[k]));
 
 /**
- * Once an imposter game is on, how long a seat's page may be away before the seat counts as gone (dealt
- * out, passed, not waited for; its imposter's round dealt again). Longer than any step, so a phone that
- * locks its screen through the talk is still at the table (the bluffing game's GONE_MS is 20 seconds).
+ * Once an imposter game is on, how long a seat's page may be away before the seat has left the table: the
+ * game ends as "too few" under SPY_MIN_PLAYERS, a clue turn is passed, VOTE NOW counts without it, and its
+ * imposter's round is dealt again before the talk. Longer than any step, so a phone that locks its screen
+ * through the clues and the talk, where phones lie on the table, is still at the table (the bluffing
+ * game's GONE_MS is 20 seconds).
  */
 export const SPY_AWAY_MS = SPY_LONGEST_STEP_MS + 30 * 1000;
+
+/**
+ * Where phones are in hand (GOT IT, the vote, the guess), at a round's points and at the next round's
+ * deal, a seat away this long is gone: one step's clock. It is not waited for, scores nothing, and is
+ * not dealt in (unless that would leave under SPY_MIN_PLAYERS, see spy.ts deal). So a phone that left
+ * costs the room at most one step's clock, and can't win a round from outside the room.
+ */
+export const SPY_LEFT_MS = 45 * 1000;
+
+/**
+ * The vote comes right after the clues and the talk, where phones lie on the table and screens go dark.
+ * A long talk at a big table keeps a phone dark past SPY_AWAY_MS. So the vote closes early when every
+ * player of the round has voted, or when every phone in hand has voted, more than half of the round has
+ * voted and the vote has been open this long: a dark phone picked up within it still votes, and a seat
+ * that left costs the room this, not the vote's clock (spy.ts roomIn, seat-gone.ts onSpyVote).
+ */
+export const SPY_VOTE_GRACE_MS = 15 * 1000;
 
 /**
  * Points. The group's round: the imposter was voted out and missed the word; every other player of the
@@ -1619,6 +1638,10 @@ export interface SpyRoundSecret {
     votes?: { [pid: string]: string };
     // The caught imposter's guess, once sent.
     guess?: string;
+    // Set when the imposter's own clue turn ends: whether their phone was in hand then (spy.ts inHand),
+    // so they gave their clue. An imposter gone at the talk's end who did is played out to the vote; one
+    // who didn't has the round dealt again.
+    spoke?: boolean;
 }
 
 /** games/$pin/spy: what the server keeps of an imposter game. No phone can read it. */

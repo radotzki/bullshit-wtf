@@ -336,3 +336,26 @@ test('CREATE and the reminder from a Hanukkah game-over ask carry the Hanukkah p
     assert.strictEqual(h.askCreateUrl(h.ASK_TAGS['game-over'].create, 'he', pack),
         'https://bullshit.wtf/create-game?via=after-game-late&lang=he&pack=hanukkah');
 });
+
+test('after an imposter game the ask names the imposter game, and its links open it', () => {
+    for (const lang of ['en', 'he']) {
+        const t = h.askStrings(lang, null, 'spy');
+        const base = h.askStrings(lang, null);
+        for (const k of ['text', 'lateTitle', 'create', 'lateCreate', 'eventTitle', 'eventText']) {
+            assert.ok(/imposter|IMPOSTER|מתחזה/.test(t[k]), `${lang} ${k}: ${t[k]}`);
+            assert.ok(!/Bullshit|בולשיט/.test(t[k]), `${lang} ${k}: ${t[k]}`);
+        }
+        assert.strictEqual(t.remind, base.remind);
+        assert.deepStrictEqual(Object.keys(t).sort(), Object.keys(base).sort());
+    }
+    assert.strictEqual(h.askCreateUrl('after-game', 'he', 'spy'), 'https://bullshit.wtf/create-game?via=after-game&lang=he&mode=spy');
+    assert.strictEqual(h.askCreateUrl('after-game', 'en', null), 'https://bullshit.wtf/create-game?via=after-game&lang=en');
+    const ev = h.reminderEvent(new Date(2026, 11, 20, 21), 'after-game', 'en', 'spy', null);
+    assert.match(ev.url, /mode=spy/);
+    assert.strictEqual(ev.title, 'Host an imposter game');
+    // The late ask keeps a pack it is given, so after an imposter game it is not a Hanukkah ask.
+    assert.strictEqual(h.lateAskPack(new Date(2026, 11, 6, 20), 'he', 'spy'), 'spy');
+    const src = fs.readFileSync(path.join(app, 'components', 'host-ask', 'host-ask.component.ts'), 'utf8');
+    assert.match(src, /askStrings\(this\.locale, this\.evening, this\.pack\)/);
+    assert.match(src, /this\.pack === 'spy'\) \{\s*queryParams\.mode = 'spy';/);
+});

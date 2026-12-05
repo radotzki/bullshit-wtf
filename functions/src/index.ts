@@ -10,7 +10,7 @@ import { openChallenge } from './controllers/challenge';
 import { onAnswerSelection } from './controllers/on-answer-selection';
 import { newPickers, eventTime } from './controllers/answer-times';
 import { onRevealDone } from './controllers/on-reveal-done';
-import { onSeatGone } from './controllers/seat-gone';
+import { onSeatGone, onSpyVote } from './controllers/seat-gone';
 import { join } from './controllers/join';
 import { fork } from './controllers/fork';
 import { sameTable } from './controllers/same-table';
@@ -694,8 +694,9 @@ exports.onRevealDone = functions.database.ref('games/{pin}/revealDone').onWrite(
 }));
 
 // A seat's page went away (the database marks the time in games/{pin}/seen/{pid}): once it has been
-// gone 20 seconds, end the phase if everyone still here is in (see controllers/seat-gone.ts).
-// It waits those 20 seconds, and at most a minute more, hence the longer timeout.
+// gone 20 seconds, end the phase if everyone still here is in (see controllers/seat-gone.ts); an imposter
+// game's step looks again at 45 seconds (SPY_LEFT_MS). It waits those, and at most a minute more, hence the
+// longer timeout.
 exports.onSeatGone = functions
     .runWith({ timeoutSeconds: 120, memory: '128MB' })
     .database.ref('games/{pin}/seen/{pid}').onWrite(watched('onSeatGone', (change, context) => {
@@ -706,7 +707,9 @@ exports.gameState = functions.database.ref('games/{pin}/state').onWrite(watched(
     const pin = event.params.pin;
     // Also moves old games' private parts out of phones' reach, at most once a minute for the whole
     // project (see controllers/old-games.ts): this trigger keeps no phone waiting. sweepOldGames never rejects.
-    return Promise.all([analytics.onStateChange(pin), sweepOldGames()]).then(([done]) => done);
+    // An imposter game's vote: one more look when its grace ends (controllers/seat-gone.ts onSpyVote).
+    const spyVote = onSpyVote(pin, change.after.val()).catch(e => console.error(`[PIN: ${pin}] onSpyVote failed`, e));
+    return Promise.all([analytics.onStateChange(pin), sweepOldGames(), spyVote]).then(([done]) => done);
 }));
 
 exports.onFork = functions.database.ref('games/{pin}/fork').onWrite(watched('onFork', (change, event) => {
