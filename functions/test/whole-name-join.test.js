@@ -108,7 +108,7 @@ test('the box shows 9 characters and the join sends the whole name', () => {
 });
 
 test('a rude word before, at or after the 9th character is swapped, in English and in Hebrew', async () => {
-    db.games = { ENEN: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ENEN: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
     for (const locale of ['en', 'he']) {
         for (const [where, name] of Object.entries(RUDE[locale])) {
             assert.ok(nameFlag(name), `${where}: ${name} is flagged whole`);
@@ -123,7 +123,7 @@ test('a rude word before, at or after the 9th character is swapped, in English a
 });
 
 test('a clean long name joins as its first 9 characters, as the box showed it', async () => {
-    db.games = { ENEN: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ENEN: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
     for (const [pin, name] of [['enen', 'cucumbersandwich'], ['enen', 'AVeryLongCrazyGamesName_12345'], ['hehe', 'שושנה צחורה וגדולה']]) {
         const { shown, result } = await joinAs(pin, name);
         assert.strictEqual(result.swapped, undefined, name);
@@ -140,7 +140,7 @@ const BESIDE = ['Cocktail whore', 'whore cocktail', 'Therapist slut', 'Nazir nig
     'Dickens dick', 'cumshot cumin', 'cum in me', 'kkk cocktail', 'כוס קפה זונה', 'זונה כוס תה', 'מזונות זונה'];
 
 test('a fair long name with an allowed word joins as its first 9 characters, not swapped', async () => {
-    db.games = { ENEN: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ENEN: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
     for (const name of FAIR) {
         assert.strictEqual(nameFlag(name), null, name);
         const { shown, result } = await joinAs(/[\u0590-\u05FF]/.test(name) ? 'hehe' : 'enen', name);
@@ -150,7 +150,7 @@ test('a fair long name with an allowed word joins as its first 9 characters, not
 });
 
 test('a rude word beside an allowed word is still swapped', async () => {
-    db.games = { ENEN: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ENEN: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
     for (const name of BESIDE) {
         assert.ok(nameFlag(name), `${name} is flagged`);
         const { result } = await joinAs(/[\u0590-\u05FF]/.test(name) ? 'hehe' : 'enen', name);
@@ -173,7 +173,7 @@ test('a paste longer than the box keeps the whole name it makes', () => {
 });
 
 test('the portal puts the whole CrazyGames username in the box, and a rude one is swapped', async () => {
-    db.games = { ENEN: { locale: 'en', players: {} }, HEHE: { locale: 'he', players: {} } };
+    db.games = { ENEN: { locale: 'en', state: { id: 0 }, players: {} }, HEHE: { locale: 'he', state: { id: 0 }, players: {} } };
     assert.strictEqual(portal.portalNickname('  a   cheap   whore '), 'a cheap whore');
     portal.setPortalUsername('a cheap whore');
     const { shown, result } = await joinAs('enen', portal.portalUsername());

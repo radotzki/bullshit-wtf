@@ -24,6 +24,7 @@ import { laugh } from './controllers/laugh';
 import { joinPreviewPage, readPreviewGame } from './controllers/join-preview';
 import { caught, http, watched } from './report';
 import { sweepOldGames } from './controllers/old-games';
+import { eraseOldGames } from './controllers/erase-old-games';
 
 // Error bodies always carry a readable message and a code, so the client
 // (and Sentry) never sees an empty object.
@@ -664,7 +665,12 @@ exports.gameState = functions.database.ref('games/{pin}/state').onWrite(watched(
     const pin = event.params.pin;
     // Also moves old games' private parts out of phones' reach, at most once a minute for the whole
     // project (see controllers/old-games.ts): this trigger keeps no phone waiting. sweepOldGames never rejects.
-    return Promise.all([analytics.onStateChange(pin), sweepOldGames()]).then(([done]) => done);
+    // And erases game records whose last activity is 30 days old, a bounded batch at a time, at most once
+    // a minute (see controllers/erase-old-games.ts). eraseOldGames never rejects either. Not when it is a
+    // game's `state` going that woke this trigger: that is an erase, and an erase starts no sweep, so the
+    // sweeps keep to the minutes in which a game is played.
+    const stateGone = !!change && !!change.after && typeof change.after.val === 'function' && change.after.val() === null;
+    return Promise.all([analytics.onStateChange(pin), sweepOldGames(), stateGone ? null : eraseOldGames()]).then(([done]) => done);
 }));
 
 exports.onFork = functions.database.ref('games/{pin}/fork').onWrite(watched('onFork', (change, event) => {

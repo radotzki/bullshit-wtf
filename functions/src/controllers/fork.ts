@@ -33,6 +33,12 @@ export async function fork(pin: string, creator?: string, hostPid?: string, host
     stagedReveal = false, aboutUs = false): Promise<{ pin: string; host: boolean; hostKey?: string }> {
     pin = pin.toUpperCase();
     const game = await readGame(pin);
+    // No such game (a final screen left open until its record was erased, see erase-old-games.ts): no PIN
+    // is spent on it, and nothing is written under the old one. Before, the claim below left `forking`
+    // there, a record with no game in it.
+    if (!game || !game.state) {
+        return Promise.reject({ message: 'Game does not exist', code: 'GAME_NOT_EXIST' });
+    }
     const gameCounter = await incGameCounter();
     const forkedGamePin = generateGameName(gameCounter);
 

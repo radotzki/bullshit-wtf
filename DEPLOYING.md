@@ -2249,8 +2249,8 @@ joined from the new site. Nothing for the owner to run.
   name gets a new seat.
 - When a namesake does take a seat this way, the first player's page leaves the game for the join
   page once its signal returns: see "Seat taken by a namesake" below.
-- The browser strings stay with the game node, like nicknames: nothing deletes old games today. If
-  games are ever cleaned up, they go with them.
+- The browser strings stay with the game node, like nicknames, and go with it when the game's record
+  is erased, 30 days after its last activity (see "Old game records are erased after 30 days").
 
 **How to read it.** Cloud Logging, functions `join`:
 `textPayload:"got their seat back by name"` (one line per seat given back), against
@@ -2398,7 +2398,8 @@ who's in next time" opens its page. The other half keeps today's page, with its 
   the press opens the table again, as before.
 - **What is stored: nothing new.** The recap is built on each read from the game's own record, the one
   its final screen read. After 7 days nothing is shown, and there is no copy to erase. (The game's own
-  record is kept as before: there is still no clean-up of old games.)
+  record is kept for 30 days after its last activity, then erased: see "Old game records are erased
+  after 30 days".)
 - **What it shows.** Only what the final screen showed the table: nicknames, scores, places, the number
   each player's lies fooled, the biggest bullshitter, and one lie, the one that fooled the most. Never a
   question and never a true answer. The lie passes the nickname filter (`name-flag.ts`): a flagged lie
@@ -2724,3 +2725,93 @@ The code works with or without it.
 emulator run `.github/smoke/lone-planner.js` (a lone host on a phone and a computer, English and Hebrew,
 at two hours of the day; a test lobby; a lobby of 3 whose guest starts after the host stepped away).
 Screenshots: `docs/screenshots/lone-planner/`.
+
+## Old game records are erased after 30 days
+
+Until this release nothing ever removed a game: every record since April 2017 (about 337,000) was still
+in the database, with its nicknames, lies and each phone's anonymous id. Now a whole `games/<PIN>` is
+erased once nothing has happened in the game for 30 days. The owner decided this on 3 Dec 2026.
+
+- **Functions only. No new function, no rule change, no BigQuery change, no site change.** The sweep
+  (`functions/src/controllers/erase-old-games.ts`) runs from the `gameState` trigger, beside the sweep
+  that moves old games' private parts under `kept` (`old-games.ts`), at most once a minute for the whole
+  project and one copy at a time. A release can be undone by a plain revert; what was erased stays erased.
+- **What goes, and when.** Only `games/<PIN>`, a whole record at a time. Its age is the latest of three
+  times that only the server writes: `state.timestamp` (the last phase change), `timestamp` (when the
+  game was made) and `hostSeen` (the host's lobby page reporting in). 30 days after that (`ERASE_AFTER_MS`)
+  the record goes. The check runs twice: on those three fields read alone, then on the whole record
+  inside the transaction that removes it, so a write that lands in between keeps the game. A game with
+  no move for 6 hours is already over, so no live game and no lobby anyone waits in is ever that old.
+- **A record with no usable time** is left where it is and counted in `qHistory/gameErase/undated`,
+  and the walk goes on past it. That is a record with none of the three, or with one that is there and
+  cannot be a time: text, a count of seconds, anything before 2015 or more than a day ahead of the
+  server's clock. Nothing is read into such a record, whatever its other times say. In a sample of 3,000
+  production PINs on 3 Dec 2026 every record had both `timestamp` and `state.timestamp`, in order, so
+  this is expected to stay 0 or close. If it grows, look before deciding anything: those records stay.
+- **What stays.** Crews (`crews/<id>` keeps its members and each game's result, by PIN), the question
+  history under `qHistory` (each played question's text and answers, by PIN, readable by the server
+  alone), the daily puzzle, `seenQuestions`, the PIN counter and every BigQuery table. The sweep's own
+  notes are the one thing it writes: `qHistory/gameErase` (`next`, the cursor; `erased` and `undated`,
+  running totals; `wait`, PINs made 30 days ago or more that are not old yet).
+- **PINs are never used again.** The counter is not touched. A PIN the counter has handed out whose
+  record is gone answers `GAME_OVER` to the PIN check and to a join ("Game over", as that link said
+  while the record was there, with no recap and no rematch); a PIN past the counter still answers
+  "Wrong game PIN". A record with no `state` is no game to the PIN check: what a page left open writes
+  under an erased PIN (the rules let any phone write `revealDone`, `tick`, `presenter`,
+  `answerSelections`) makes no lobby there.
+- **The first runs** meet every game since 2017. A sweep erases at most 300 records (`ERASE_BATCH`),
+  10 at a time with half a second between, looks at no more than 1,000 PINs, and stops after 25 seconds;
+  the next goes on from the cursor. It runs in minutes when some game changes phase (a median of 125
+  such minutes a day in November 2026), so about 336,000 records drain in roughly one to two weeks.
+  An erase itself starts no sweep (the trigger skips it when a `state` is removed), so the pace follows
+  play and can never pass 300 a minute. Running it twice changes nothing: a PIN with no record is
+  passed over.
+- **When the database does not answer.** An erase that fails is noted in `wait` and tried again by the
+  next sweep, the rest of its group goes on, and the sweep ends there. A read that does not come back
+  ends the sweep with its place and counts kept. Neither rejects the trigger.
+- **Each erase wakes that game's triggers** (`tick`, `phaseTimer`, `gameState`, and `onFork`,
+  `onRevealDone`, `onSeatGone` where the record has those parts). They find no game and end: no
+  BigQuery row, no write. `onStateChange` and `onFork` used to throw on a missing game; both now return.
+  Expect about a million short trigger runs over the first weeks, a few a second while a sweep erases.
+- **Replay on a game that is gone** (a final screen left open for a month) answers `GAME_NOT_EXIST`
+  before it spends a PIN. Before, it spent one and left `forking` under the old PIN.
+- **To hold it without a release:** set `qHistory/gameErase/off` to `true` in the Firebase console
+  (Realtime Database). No sweep starts while it is there, and one that is running stops before its next
+  group of ten; remove it to go on. Any value but `false`, `0` or nothing holds it.
+- **The log line**, once per sweep that erased or counted something: `eraseOldGames {"erased":300,
+  "looked":300,"undated":0,"waiting":0,"failed":0,"ms":16000,"next":"QOMS"}`. Counts and the next PIN
+  only.
+- **What it does not reach.** The sweep passes each PIN once. What lands under a PIN after that is not
+  looked at again:
+  - A page left open for a month can still write the few marks the rules let any phone write
+    (`revealDone`, `tick`, `presenter`, and `answerSelections`, which holds the text of the answer it
+    picked). Such a stub has no time, no nickname and no seat: the PIN check and `join` treat a record
+    with no `state` as no game, so nobody is seated there. Closing it for good is a rules change
+    (those writes only where a `state` exists), not made here.
+  - The move sweep (`old-games.ts`) reads a game and then writes its parts under `kept` without a
+    transaction. If it did that to a record at the moment this sweep erased it, the parts would come
+    back with no time. The two work a month apart (on 3 Dec 2026 games three days old were already
+    moved), so this needs the move sweep to be 30 days behind.
+  - A PIN the counter handed out for a game that was never written answers `GAME_OVER` now, where it
+    answered "Wrong game PIN".
+- **What a later study loses.** Once a record is erased, these exist nowhere else:
+  - which seat had which nickname and sign-in id. `qHistory` keeps each played bank question's text and
+    every answer with the seats that wrote and picked it, and BigQuery `users` keeps each join's
+    nickname and uid by PIN, but only the game's record tied a seat to a name. After the erase a lie
+    can be tied to its game, not to its writer;
+  - each player's score and place (BigQuery has no score; a crew keeps the winners' names and each
+    member's running totals, not a game's scores), and each player's best lie as the final screen
+    showed it (`highlights`);
+  - what an About question was answered (`qHistory` keeps its prompt alone) and whom it named (`aboutQs`);
+  - the questions dealt but never played (`qids`; `question_results` has each played question's id),
+    per-answer times (`answerTimes`; `question_results` has the two spans), which seats played to the
+    end (`played`, `lastSent`, `seen`), the browser string by seat (`agents`; `users` has it by join),
+    the host key, the tables made from the final screen (`tables`), a challenge's card, the first game
+    of a sitting (`root`; `opened_games.parent_pin` and `forks` keep each Replay link), and the
+    staged-reveal and kids-holiday marks (`bigReveal`, `kidsHoliday`), which `opened_games` does not copy;
+  - a lobby that never started, whole: it has no BigQuery game row, only its joins in `users`.
+  Counts per game and per question (`opened_games`, `closed_games`, `question_results`) are in BigQuery
+  from the day each was played and do not change.
+- **Checks.** `functions/test/erase-old-games.test.js` (in `npm test`), and on the emulators, with the
+  repository's rules and the real triggers: `node functions/test/erase-old-games-emulator.js`.
+
