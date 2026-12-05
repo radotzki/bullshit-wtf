@@ -13,6 +13,9 @@
 //                         tag; question_results rows say trio true and count decoy_picks.
 //   en-trio-off, he-trio-off  three phones in the other half: no chips, no card line, house lies as
 //                         today (five answers a phone), trio false on every row.
+// About questions (a question about one player, see about.ts) play as today in both halves, as in pair
+// games: no chooser, no decoys. The checks above are for bank questions; on an About question they check
+// that nothing changed.
 //
 // Nothing reaches production: see emulator-game.js, whose emulators and phones this run uses.
 // From the repository root, with game/ and functions/ built and the root's npm ci done:
@@ -117,10 +120,13 @@ async function act(phone, game, sitting) {
         const input = page.locator('form input.input');
         if (!(await visible(input))) return;
         const index = await q();
+        if (await db('GET', `games/${game.pin}/state/about/pid`)) seen.about.add(index);
         if (phone.lies[phone.lies.length - 1] === index) return;
         // The chooser loads a moment after the form: give it that moment.
         await sleep(1200);
         const chips = page.locator('.decoy-chip');
+        // In the decoy half the chooser needs a few reads first: on a busy machine, wait for it a while.
+        if (sitting.pair && !seen.about.has(index)) await chips.first().waitFor({ timeout: 8000 }).catch(() => { });
         const n = await chips.count();
         const label = n ? (await page.locator('.decoy-label').first().innerText()).trim() : null;
         seen.chips.push({ phone: phone.name, q: index, chips: n, label });
@@ -240,7 +246,7 @@ async function sitting(base, s) {
     await phones[1].page.setViewportSize({ width: 320, height: 640 });
     const screen = await newPhone(browser, base, 'big screen', 'screen');
     const all = phones.concat(screen);
-    const game = { seen: { intro: [], chips: [], nudges: [], answers: [], flash: [], results: [] } };
+    const game = { seen: { intro: [], chips: [], nudges: [], answers: [], flash: [], results: [], about: new Set() } };
     try {
         const host = phones[0];
         game.pin = await oneAtATime(async () => {
@@ -290,9 +296,13 @@ async function sitting(base, s) {
         screen.problems.forEach((x) => problems.push(`${s.key} big screen: ${x}`));
         const summary = { key: s.key, pin: game.pin, trio: g.trio, scores: Object.values(g.players).map((p) => `${p.nickname}: ${p.score}`),
             rows: rows.map((r) => ({ q: r.q_index, lies: r.lies, picks: r.picks, friend_fooled: r.friend_fooled, decoy_picks: r.decoy_picks, truth_picks: r.truth_picks, house_picks: r.house_picks, trio: r.trio })),
-            chips: seen.chips.map((c) => `${c.phone} q${c.q}: ${c.chips} (${c.label})`), answersListed: seen.answers.map((a) => a.buttons),
+            aboutQuestions: [...seen.about], chips: seen.chips.map((c) => `${c.phone} q${c.q}: ${c.chips} (${c.label})`), answersListed: seen.answers.map((a) => a.buttons),
             bigScreen: seen.screenAnswers, flash: [...new Set(seen.flash)], results: seen.results, problems };
 
+        const bank = (x) => !seen.about.has(x.q);
+        const banks = 5 - seen.about.size;
+        check(seen.chips.filter((c) => !bank(c)).every((c) => c.chips === 0), `decoy chips on an About question: ${JSON.stringify(seen.chips)}`);
+        check(seen.answers.filter((a) => !bank(a)).every((a) => a.buttons >= 3 && !a.ownShown.length), `an About question's answers: ${JSON.stringify(seen.answers)}`);
         if (s.half) {
             const intro0 = seen.intro.filter((i) => i.q === 0);
             check(intro0.length >= 1 && intro0.every((i) => i.text === words.trioIntro), `the first card's line: ${JSON.stringify(intro0)}`);
@@ -300,22 +310,22 @@ async function sitting(base, s) {
             // The other two, in the order the phone reads the players (friendName), joined with "or".
             const order = Object.keys(g.players);
             const othersOf = (name) => order.map((k) => g.players[k].nickname).filter((n) => n !== name).join(words.or);
-            check(seen.chips.length === 15 && seen.chips.every((c) => c.chips >= 1 && c.label === (c.chips > 1 ? words.label(othersOf(c.phone)) : words.single)),
+            check(seen.chips.filter(bank).length === 3 * banks && seen.chips.filter(bank).every((c) => c.chips >= 1 && c.label === (c.chips > 1 ? words.label(othersOf(c.phone)) : words.single)),
                 `the chooser on the writing screen: ${JSON.stringify(seen.chips)}`);
-            check(seen.answers.length === 15 && seen.answers.every((a) => a.buttons === 5 && !a.ownShown.length),
+            check(seen.answers.filter(bank).length === 3 * banks && seen.answers.filter(bank).every((a) => a.buttons === 5 && !a.ownShown.length),
                 `the answers each phone listed: ${JSON.stringify(seen.answers)}`);
             check(seen.screenAnswers === 7, `the big screen listed ${seen.screenAnswers} answers, not the 7 on the table`);
             check(!!seen.screenTag, 'the big screen never showed the DECOY tag');
-            check(rows.every((r) => r.house_picks === 0), 'a house lie was picked in the decoy half');
-            const decoyPicks = rows.reduce((n, r) => n + (r.decoy_picks || 0), 0);
-            check(decoyPicks >= 5, `${decoyPicks} decoy picks over 5 questions (the host falls for one each time)`);
-            check(Object.keys(phones[0].chosen).length === 5, `the host chose ${Object.keys(phones[0].chosen).length} decoys`);
+            check(rows.filter((r) => !seen.about.has(r.q_index)).every((r) => r.house_picks === 0), 'a house lie was picked on a bank question in the decoy half');
+            const decoyPicks = rows.filter((r) => !seen.about.has(r.q_index)).reduce((n, r) => n + (r.decoy_picks || 0), 0);
+            check(decoyPicks >= banks, `${decoyPicks} decoy picks over ${banks} bank questions (the host falls for one each time)`);
+            check(Object.keys(phones[0].chosen).filter((q) => !seen.about.has(Number(q))).length === banks, `the host chose decoys on ${JSON.stringify(phones[0].chosen)}`);
             return summary;
         }
         check(seen.intro.length === 0, `the card's decoy line in a game not in the decoy half: ${JSON.stringify(seen.intro)}`);
         check(seen.chips.every((c) => c.chips === 0), `decoy chips in a game not in the decoy half: ${JSON.stringify(seen.chips)}`);
         check(rows.every((r) => !r.decoy_picks), 'decoy picks in a game not in the decoy half');
-        check(seen.answers.every((a) => a.buttons === 5), `not five answers a phone, as today: ${JSON.stringify(seen.answers)}`);
+        check(seen.answers.filter(bank).every((a) => a.buttons === 5), `not five answers a phone, as today: ${JSON.stringify(seen.answers)}`);
         return summary;
     } catch (e) {
         problems.push(`${s.key}: ${e.stack || e}`);

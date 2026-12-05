@@ -102,9 +102,12 @@ for (let i = 0; PINS.true.length < 40 || PINS.false.length < 40; i++) {
     PINS[trioHalf(pin)].push(pin);
 }
 
-/** A game in the lobby, its PIN in the trio test's `half`. `house`: the house lies each question carries. */
-function newGame(half, playerIds = ['p1', 'p2', 'p3'], extra = {}, house = HOUSE) {
-    const pin = PINS[half].shift();
+/**
+ * A game in the lobby, its PIN in the trio test's `half` (the first one `which` accepts). `house`: the
+ * house lies each question carries.
+ */
+function newGame(half, playerIds = ['p1', 'p2', 'p3'], extra = {}, house = HOUSE, which = () => true) {
+    const pin = PINS[half].splice(Math.max(0, PINS[half].findIndex(which)), 1)[0];
     db.questions = db.questions || {};
     const qids = {};
     for (let i = 0; i < TOTAL_Q; i++) {
@@ -387,8 +390,9 @@ test('a Replay of three draws its half from its own PIN, not its parent\'s', asy
 });
 
 test('two players: not in the trio test, the pair game as before', async () => {
+    // Both halves of the trio bit, and both sides of the pair bit (which decides the pair game until #253).
     for (const half of [true, false]) {
-        const pin = newGame(half, ['p1', 'p2']);
+        const pin = newGame(half, ['p1', 'p2'], {}, HOUSE, p => pairBit(p) === half);
         await next(pin);
         assert.strictEqual(game(pin).trio, undefined, 'no trio value');
         await toQuestion(pin);

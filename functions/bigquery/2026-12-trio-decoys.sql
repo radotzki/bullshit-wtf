@@ -20,6 +20,8 @@ ALTER TABLE `bullshit-wtf-prod.analytics.question_results`
 -- The half is drawn by game: a game's half follows from its PIN alone, Replays included:
 --   MOD(TO_CODE_POINTS(SHA256(CONCAT('trio:', UPPER(id))))[OFFSET(0)], 2) = 1
 -- Read the column all the same. Test games (?via=test) are left out by their mark (2026-11-test-mark.sql).
+-- About questions (about IS NOT NULL, see 2026-11-about-us.sql) play as today in both halves, with no
+-- decoys, so the read counts bank questions only.
 
 -- Win: rounds that fool someone, by half and language (rows with 2+ picks); 15 points or more higher in
 -- the decoy half. Guards: truth share of picks at most 65% in the decoy half; lies per player down no
@@ -30,6 +32,6 @@ ALTER TABLE `bullshit-wtf-prod.analytics.question_results`
 --   SAFE_DIVIDE(SUM(q.lies), SUM(q.players)) AS lies_per_player
 -- FROM `bullshit-wtf-prod.analytics.question_results` q
 -- JOIN `bullshit-wtf-prod.analytics.opened_games` o ON o.id = q.id
--- WHERE q.trio IS NOT NULL AND q.picks >= 2 AND q.time >= TIMESTAMP('<release time>')
+-- WHERE q.trio IS NOT NULL AND q.about IS NULL AND q.picks >= 2 AND q.time >= TIMESTAMP('<release time>')
 --   AND NOT REGEXP_CONTAINS(IFNULL(o.campaign, ''), r'^test(-|$)')
 -- GROUP BY q.trio, q.locale ORDER BY q.locale, q.trio;
