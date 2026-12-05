@@ -96,18 +96,19 @@
         </div>
 
         <div class="controls-wrapper" *ngIf="gameOver && !(recapShown && recap)">
-            <div class="controls game-over">
+            <!-- An old invite link (leadWithOwn): no typo to fix, so the ask is shown first (the scss moves TRY ANOTHER PIN under it). -->
+            <div class="controls game-over" [class.lead-own]="leadWithOwn">
                 <p class="game-over-title">{{ t.gameOverTitle }}</p>
-                <p class="game-over-text">{{ t.gameOverText(gameOver.pin) }}</p>
+                <p class="game-over-text">{{ leadWithOwn ? t.gameOverLinkText(gameOver.pin) : t.gameOverText(gameOver.pin) }}</p>
                 <p class="game-over-text" *ngIf="gameOver.rematch">{{ t.rematchText(gameOver.rematch) }}</p>
                 <p class="game-over-text" *ngIf="gameOver.justEnded">{{ t.justEnded }}</p>
                 <div class="field" *ngIf="gameOver.rematch">
                     <button class="button is-primary is-medium is-fullwidth join-rematch" type="button"
                         (click)="joinRematch()">{{ t.joinRematch(gameOver.rematch) }}</button>
                 </div>
-                <div class="field">
+                <div class="field try-again-field">
                     <button class="button is-medium is-fullwidth try-again" type="button"
-                        [class.is-primary]="!gameOver.rematch" (click)="tryAnotherPin()">{{ t.tryAnother }}</button>
+                        [class.is-primary]="!gameOver.rematch && !leadWithOwn" (click)="tryAnotherPin()">{{ t.tryAnother }}</button>
                 </div>
                 <!-- A late joiner has no game: ask them to start one. -->
                 <app-host-ask [locale]="t.lang" place="game-over"></app-host-ask>

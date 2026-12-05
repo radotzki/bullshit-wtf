@@ -21,6 +21,22 @@
     .game-over-text {
         margin-bottom: 1rem;
     }
+
+    // An old invite link: "Start your own game" first, right under the line, and TRY ANOTHER PIN under
+    // it. Moved by order, so the template keeps one ask in its place (open pull requests edit that line).
+    &.lead-own {
+        display: flex;
+        flex-direction: column;
+
+        app-host-ask {
+            margin-top: -1.5rem;
+        }
+
+        .try-again-field {
+            order: 1;
+            margin: 1rem 0 0;
+        }
+    }
 }
 
 // The night after: a finished game's recap, on a phone first (320 px and up).
