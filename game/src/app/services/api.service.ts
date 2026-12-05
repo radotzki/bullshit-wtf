@@ -8,6 +8,7 @@ import { About, CrewNight, aboutOf, aboutMissedOf, sentMark } from './../game-mo
 import { SessionService } from './session.service';
 import { answersList } from './answers-list';
 import { newHostKey, rememberHostKey, hostKeyFor } from './host-key';
+import { rememberRematch } from './rematch-lobby';
 import { newGameArrival } from './arrival';
 import { startReconnectNudge, pageVisible } from './reconnect-nudge';
 import { clockSync } from './clock-sync';
@@ -433,6 +434,31 @@ export class ApiService {
     getGamePack(pin: string): Promise<string> {
         pin = pin.toUpperCase();
         return this.get<string>(this.gamesRef.child(pin).child('pack')).catch(() => null);
+    }
+
+    /** The same, live: a rematch's host can change it in the lobby (rematchSettings). */
+    getGamePackObservable(pin: string) {
+        pin = pin.toUpperCase();
+        return this.observe<string>(this.gamesRef.child(pin).child('pack'));
+    }
+
+    /** The number of questions, live: a rematch's host can change it in the lobby (rematchSettings). */
+    getTotalQuestionsObservable(pin: string) {
+        pin = pin.toUpperCase();
+        return this.observe<number>(this.gamesRef.child(pin).child('totalQ'));
+    }
+
+    /**
+     * A rematch's host changes its length and pack in the lobby, before START (functions:
+     * rematch-settings.ts, through `fork`). Only the browser with the lobby's host key; the server
+     * refuses any other (NOT_HOST), and a lobby that started meanwhile (GAME_STARTED).
+     */
+    rematchSettings(pin: string, count: number, pack: string | null, kidsHoliday?: string) {
+        pin = pin.toUpperCase();
+        const hostKey = hostKeyFor(pin) || null;
+        return this.post<{ changed: boolean; totalQ: number; pack: string | null }>(`fork`, {
+            pin, hostKey, settings: true, count, pack: pack || null, ...(kidsHoliday ? { kidsHoliday } : {}),
+        });
     }
 
     /** Each player's best lie of the game (games/$pin/highlights), for the final screen. */
@@ -883,6 +909,8 @@ export class ApiService {
         // too), or says it is a guest there (host: false) and keeps no key.
         if (hostKey && resp && resp.pin && resp.host !== false) {
             rememberHostKey(resp.pin, resp.hostKey || hostKey);
+            // Its lobby offers this phone the length and pack controls (rematch-lobby.ts).
+            rememberRematch(resp.pin);
         }
         return resp;
     }
@@ -906,6 +934,7 @@ export class ApiService {
                 ...(campaign ? { campaign } : {}) });
         if (resp && resp.pin && resp.host !== false) {
             rememberHostKey(resp.pin, resp.hostKey || hostKey);
+            rememberRematch(resp.pin);
         }
         return resp;
     }
@@ -987,6 +1016,7 @@ export class ApiService {
             `crewRematch`, { crew, uid, hostKey, serverStart: true, stagedReveal: true, aboutUs: true });
         if (resp && resp.created) {
             rememberHostKey(resp.pin, hostKey);
+            rememberRematch(resp.pin);
         }
         return resp;
     }

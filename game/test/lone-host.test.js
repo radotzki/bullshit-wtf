@@ -173,7 +173,8 @@ test('a seasonal banner costs a computer host no height: a chip on the count\'s 
     // The chip sits inside the lobby's status, beside the count, never on the big screen.
     const status = html.slice(html.indexOf('class="lobby-status"'), html.indexOf('class="pack-banner"'));
     assert.match(status, /class="lobby-count-row"/);
-    assert.match(status, /\*ngIf="packBanner && !presenter" class="pack-chip"/);
+    // A rematch's host has the line with its length and pack in the banner's place (rematch-settings.ts).
+    assert.match(status, /\*ngIf="packBanner && !presenter && !settingsShown" class="pack-chip"/);
     // The words are the same as the line's, whatever the season (packBanner in lobby-host.ts).
     assert.match(status, /\{\{ packIcon \}\} \{\{ packBanner \}\}/);
     // On a computer the line is hidden and the chip shown, in px; on a phone the chip is hidden.

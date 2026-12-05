@@ -22,6 +22,7 @@ const stand = {
     'seat-gone': controller(['onSeatGone']),
     'join': controller(['join']),
     'fork': controller(['fork']),
+    'rematch-settings': controller(['rematchSettings']),
     'same-table': controller(['sameTable']),
     'start': controller(['startGame', 'hostHere', 'hostToBigScreen']),
     'validate-game-name': controller(['validateGameName']),

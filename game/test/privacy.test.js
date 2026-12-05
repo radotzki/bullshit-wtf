@@ -157,9 +157,12 @@ test('the portal offers no kids\' questions: not on its home, not on its create 
         const p = portal.portalHomeStrings(lang);
         assert.doesNotMatch(p.options, /kids|ילדים/i, lang);
     }
-    const html = fs.readFileSync(path.join(root, 'src', 'app', 'pages', 'create-game', 'create-game.component.html'), 'utf8');
-    const box = /<ng-container \*ngIf="!portal">\s*<label>\{\{ t\.players \}\}<\/label>[\s\S]*?name="kids"[\s\S]*?kidsNote[\s\S]*?<\/ng-container>/;
+    // The kids box is in the create page's shared controls (components/game-settings), shown only with showKids.
+    const html = fs.readFileSync(path.join(root, 'src', 'app', 'components', 'game-settings', 'game-settings.component.html'), 'utf8');
+    const box = /<ng-container \*ngIf="showKids">\s*<label>\{\{ t\.players \}\}<\/label>[\s\S]*?name="kids"[\s\S]*?kidsNote[\s\S]*?<\/ng-container>/;
     assert.match(html, box);
+    const page = fs.readFileSync(path.join(root, 'src', 'app', 'pages', 'create-game', 'create-game.component.html'), 'utf8');
+    assert.match(page, /<div class="controls" appGameSettings [^>]*\[showKids\]="!portal"/);
     const cmp = fs.readFileSync(path.join(root, 'src', 'app', 'pages', 'create-game', 'create-game.component.ts'), 'utf8');
     assert.match(cmp, /readonly portal = inPortal\(\);/);
     assert.match(cmp, /this\.kids = !this\.portal && params\.pack === KIDS_PACK;/);

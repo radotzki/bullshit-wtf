@@ -20,6 +20,10 @@ import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './
 import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
     INVITE_PRESSED_KEY, deviceSeen, DEVICE_SEEN_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
+import { rematchSettingsShown, rematchSettingsStrings, RematchSettingsStrings, lobbySettings, LobbySettings, settingsAsk,
+    settingsSummary, packLabelOf, kidsSeasonLineOf } from './rematch-settings';
+import { isRematchLobby } from './../../services/rematch-lobby';
+import { createStrings, CreateStrings } from './../create-game/create-strings';
 
 /** A value from the browser's storage, or null where storage is closed (private mode). */
 function stored(storage: () => Storage, key: string): string | null {
@@ -74,6 +78,23 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     myNickname: string = null;
     /** The planTable function could not be reached: no card in this lobby from now on. */
     private planOff = false;
+    /**
+     * A rematch's host (rematch-settings.ts): the line with the lobby's length and pack, and the create
+     * page's controls to change them before START. `settings` holds the controls' values while open.
+     */
+    settingsShown = false;
+    settingsOpen = false;
+    settingsSaving = false;
+    settingsError: string = null;
+    settings: LobbySettings = null;
+    settingsLine = '';
+    s: RematchSettingsStrings = rematchSettingsStrings('en');
+    createWords: CreateStrings = createStrings('en');
+    readonly portal = inPortal();
+    private gamePack: string = null;
+    private totalQ: number = null;
+    private packSubscriber: Subscription;
+    private totalQSubscriber: Subscription;
 
     private hasPresenter: boolean;
     private creator: string = null;
@@ -98,7 +119,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     nameToast: string = null;
     private toastTimer: any;
     private arrivedAt = Date.now();
-    private hostLoaded = false;
+    hostLoaded = false;
     private graceTimer: any;
     /** Server time the host's lobby page last reported in, and how far this clock is ahead of the server's. */
     private hostSeen: number = null;
@@ -158,6 +179,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             });
         this.loadHost();
         this.watchHost();
+        this.watchSettings();
         this.runWords = runStrings(this.apiService.knownGameLocale(this.pin));
         this.soloFailed = soloStartFailedFor(this.pin);
         this.stopSoloWatch = onSoloStartFailed(pin => this.soloFailed = this.soloFailed || pin === String(this.pin).toUpperCase());
@@ -318,8 +340,9 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             this.t = gameStrings(this.locale);
             this.runWords = runStrings(this.locale);
             this.b = bigScreenStrings(this.locale);
-            this.packBanner = packBanner(pack, this.locale);
-            this.packIcon = packIcon(pack);
+            this.s = rematchSettingsStrings(this.locale);
+            this.createWords = createStrings(this.locale);
+            this.showPack(pack);
             this.showNameToast();
             this.myUid = typeof myUid === 'string' && myUid ? myUid : null;
             this.hostLoaded = true;
@@ -330,6 +353,96 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             reportError(err, 'lobbyHost', { pin: this.pin });
             this.showStartButton = true;
         });
+    }
+
+    /**
+     * The lobby's pack, live: a rematch's host can change it here (rematch-settings.ts), and every phone's
+     * banner follows. The rematch's host also gets its length, for the line above the controls.
+     */
+    private watchSettings() {
+        this.packSubscriber = this.apiService.getGamePackObservable(this.pin)
+            .subscribe(pack => {
+                if (this.hostLoaded) {
+                    this.showPack(pack);
+                } else {
+                    this.gamePack = pack || null;
+                }
+            }, () => null);
+        this.settingsShown = rematchSettingsShown({
+            rematch: isRematchLobby(this.pin),
+            holdsHostKey: this.apiService.holdsHostKey(this.pin),
+            isPresenter: this.presenter,
+        });
+        if (!this.settingsShown) {
+            return;
+        }
+        this.totalQSubscriber = this.apiService.getTotalQuestionsObservable(this.pin).subscribe(n => {
+            this.totalQ = typeof n === 'number' ? n : null;
+            this.settingsLine = settingsSummary(this.totalQ, this.gamePack, this.locale);
+        }, () => null);
+    }
+
+    private showPack(pack: string) {
+        this.gamePack = pack || null;
+        this.packBanner = packBanner(pack, this.locale);
+        this.packIcon = packIcon(pack);
+        this.settingsLine = settingsSummary(this.totalQ, this.gamePack, this.locale);
+    }
+
+    /** CHANGE: the create page's controls, set to the lobby's length and pack. */
+    openSettings() {
+        this.settings = lobbySettings(this.gamePack, this.totalQ, this.locale);
+        this.settingsError = null;
+        this.settingsOpen = true;
+    }
+
+    closeSettings() {
+        if (!this.settingsSaving) {
+            this.settingsOpen = false;
+            this.settingsError = null;
+        }
+    }
+
+    /** The pack on offer under "Special" in the open controls, by name, and the kids line, as on the create page. */
+    get settingsPackLabel(): string {
+        return this.settings ? packLabelOf(this.settings.offered, this.locale) : '';
+    }
+
+    get settingsPackIcon(): string {
+        return this.settings && this.settings.offered ? packIcon(this.settings.offered) : '';
+    }
+
+    get settingsKidsLine(): string {
+        return kidsSeasonLineOf(this.createWords, this.locale);
+    }
+
+    /** SAVE: the server changes the lobby's length and pack (it checks the host key and that START hasn't come). */
+    saveSettings() {
+        if (this.settingsSaving || !this.settings) {
+            return;
+        }
+        const ask = settingsAsk(this.settings, this.locale);
+        this.settingsSaving = true;
+        this.settingsError = null;
+        this.apiService.rematchSettings(this.pin, ask.count, ask.pack, ask.kidsHoliday)
+            .then(r => {
+                this.settingsSaving = false;
+                this.settingsOpen = false;
+                if (r && typeof r.totalQ === 'number') {
+                    this.totalQ = r.totalQ;
+                    this.showPack(r.pack);
+                }
+            })
+            .catch(err => {
+                this.settingsSaving = false;
+                if (err && err.code === 'GAME_STARTED') {
+                    // START came first: the game is under way with the settings it had, and this page moves on.
+                    this.settingsOpen = false;
+                    return;
+                }
+                reportError(err, 'rematchSettings', { pin: this.pin });
+                this.settingsError = this.s.error;
+            });
     }
 
     private showNameToast() {
@@ -529,6 +642,12 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         if (this.hasHostSubscriber) {
             this.hasHostSubscriber.unsubscribe();
         }
+        if (this.packSubscriber) {
+            this.packSubscriber.unsubscribe();
+        }
+        if (this.totalQSubscriber) {
+            this.totalQSubscriber.unsubscribe();
+        }
 
         if (this.sound) {
             fadeOutAndUnload(this.sound);
@@ -548,6 +667,10 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     }
 
     startGame() {
+        // The host's own SAVE is on its way: START waits for it, so the game starts with what was saved.
+        if (this.settingsSaving) {
+            return;
+        }
         this.loading = true;
         this.errorMsg = '';
 

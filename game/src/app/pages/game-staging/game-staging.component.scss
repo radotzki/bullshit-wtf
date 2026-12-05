@@ -303,3 +303,75 @@
         white-space: normal;
     }
 }
+
+// A rematch's host: the lobby's length and pack, and the create page's controls to change them before
+// START (rematch-settings.ts). In the banner's place and colours; open, the create page's white card.
+.rematch-settings {
+    max-width: 30rem;
+    margin: 8px auto 0;
+    padding: 0 16px;
+
+    .rematch-settings-line {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #1f3b73;
+        color: #f3d467;
+        // In px: the page's rem is a headline's size on a computer.
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .rematch-settings-now strong {
+        color: inherit;
+    }
+
+    .rematch-settings-change {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .04em;
+    }
+
+    // Framed, so the controls read as one card on the lobby's white page.
+    .rematch-settings-form {
+        padding: 12px 18px;
+        border: 2px solid #1f3b73;
+        border-radius: 10px;
+        background: #fff;
+        color: #363636;
+        font-size: 18px;
+        letter-spacing: 1px;
+        text-align: start;
+    }
+
+    &[dir="rtl"] .rematch-settings-form {
+        letter-spacing: 0;
+    }
+
+    .rematch-settings-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    // In px, like the line above: the page's rem is a headline's size on a computer.
+    .rematch-settings-save, .rematch-settings-cancel {
+        font-size: 17px;
+    }
+
+    .rematch-settings-save {
+        flex: 1 1 auto;
+        font-weight: 700;
+    }
+
+    .rematch-settings-error {
+        margin: 6px 0;
+        padding: 8px 12px;
+        font-size: 15px;
+    }
+}

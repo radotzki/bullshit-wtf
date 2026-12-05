@@ -1,0 +1,19 @@
+// The create page's own look for its controls, moved here with them (from create-game.component.scss).
+// Bulma 0.9 gives .control a fixed 1rem font size; keep the larger form text.
+.control {
+    font-size: inherit;
+}
+
+.radio.vertical, .checkbox.vertical {
+    display: block;
+    margin-left: 0;
+}
+
+// Under "Kids are playing" while it is on: what the switch does, and what comes after the 50.
+.kids-note {
+    font-size: 0.7em;
+    letter-spacing: 0;
+    line-height: 1.35;
+    margin: -0.25em 0 0.75em;
+    opacity: 0.85;
+}
