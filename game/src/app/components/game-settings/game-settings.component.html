@@ -1,5 +1,7 @@
 <!-- The game's length, "Kids are playing" and the season's pack: the create page's controls, also in a
      rematch's lobby for its host (game-settings.component.ts). One set on a page, so the names stay. -->
+<ng-content select="[appSettingsFirst]"></ng-content>
+
 <label>{{ t.length }}</label>
 <p class="control">
     <label class="radio vertical">
@@ -35,3 +37,5 @@
         </label>
     </p>
 </ng-container>
+
+<ng-content></ng-content>

@@ -9,7 +9,11 @@
         </div>
 
         <div class="create-game-controls-wrapper">
-            <div class="controls">
+            <!-- Length, "Kids are playing" and the season's pack: one set of controls, also in a rematch's lobby
+                 (components/game-settings). The language comes first, the error last. -->
+            <div class="controls" appGameSettings [t]="t" [(length)]="length" [(kids)]="kids" [showKids]="!portal"
+                [pack]="pack" [(usePack)]="usePack" [packIcon]="packIcon" [packLabel]="packLabel" [kidsSeasonLine]="kidsSeasonLine">
+                <ng-container ngProjectAs="[appSettingsFirst]">
                 <label>{{ t.language }}</label>
                 <p class="control">
                     <label class="radio vertical">
@@ -19,11 +23,7 @@
                         <input type="radio" name="locale" [value]="'he'" [(ngModel)]="locale"> {{ t.hebrew }}
                     </label>
                 </p>
-
-                <!-- Length, "Kids are playing" and the season's pack: one set of controls, also in a rematch's lobby. -->
-                <app-game-settings [t]="t" [(length)]="length" [(kids)]="kids" [showKids]="!portal"
-                    [pack]="pack" [(usePack)]="usePack" [packIcon]="packIcon" [packLabel]="packLabel"
-                    [kidsSeasonLine]="kidsSeasonLine"></app-game-settings>
+                </ng-container>
 
                 <div class="notification is-danger" *ngIf="errorMsg"> {{errorMsg}} </div>
             </div>

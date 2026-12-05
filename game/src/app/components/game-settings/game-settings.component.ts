@@ -6,11 +6,16 @@ import { CreateStrings, createStrings } from '../../pages/create-game/create-str
  * as they were on that page; a rematch's lobby shows the same ones to its host before START
  * (game-staging: rematch-settings.ts), so the two never drift apart. The page that holds them keeps the
  * values and decides what they mean (chosenPack in game-model); this only shows and reports them.
+ *
+ * It sits on the page's own controls box (an attribute, not an element of its own), so its labels stay
+ * that box's children, as the page's styles expect (new-look.scss: `.controls > label`). What the page
+ * puts inside the box comes first if marked appSettingsFirst (the create page's language), else last.
  */
 @Component({
     standalone: false,
     changeDetection: ChangeDetectionStrategy.Eager,
-    selector: 'app-game-settings',
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: '[appGameSettings]',
     templateUrl: './game-settings.component.html',
     styleUrls: ['./game-settings.component.scss']
 })

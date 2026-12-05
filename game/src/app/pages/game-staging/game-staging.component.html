@@ -46,9 +46,9 @@
             <button class="button is-small rematch-settings-change" [disabled]="loading" (click)="openSettings()"> {{ s.change }} </button>
         </div>
         <div *ngIf="settingsOpen" class="rematch-settings-form">
-            <app-game-settings [t]="createWords" [(length)]="settings.length" [(kids)]="settings.kids" [showKids]="!portal"
-                [pack]="settings.offered" [(usePack)]="settings.usePack" [packIcon]="settingsPackIcon" [packLabel]="settingsPackLabel"
-                [kidsSeasonLine]="settingsKidsLine"></app-game-settings>
+            <div class="rematch-settings-controls" appGameSettings [t]="createWords" [(length)]="settings.length" [(kids)]="settings.kids"
+                [showKids]="!portal" [pack]="settings.offered" [(usePack)]="settings.usePack" [packIcon]="settingsPackIcon"
+                [packLabel]="settingsPackLabel" [kidsSeasonLine]="settingsKidsLine"></div>
             <div class="notification is-danger rematch-settings-error" *ngIf="settingsError"> {{ settingsError }} </div>
             <div class="rematch-settings-actions">
                 <button class="button is-primary rematch-settings-save" [class.is-loading]="settingsSaving" (click)="saveSettings()"> {{ s.save }} </button>

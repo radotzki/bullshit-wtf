@@ -1,8 +1,4 @@
 // The create page's own look for its controls, moved here with them (from create-game.component.scss).
-:host {
-    display: block;
-}
-
 // Bulma 0.9 gives .control a fixed 1rem font size; keep the larger form text.
 .control {
     font-size: inherit;

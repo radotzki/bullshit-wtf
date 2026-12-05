@@ -162,7 +162,7 @@ test('the portal offers no kids\' questions: not on its home, not on its create 
     const box = /<ng-container \*ngIf="showKids">\s*<label>\{\{ t\.players \}\}<\/label>[\s\S]*?name="kids"[\s\S]*?kidsNote[\s\S]*?<\/ng-container>/;
     assert.match(html, box);
     const page = fs.readFileSync(path.join(root, 'src', 'app', 'pages', 'create-game', 'create-game.component.html'), 'utf8');
-    assert.match(page, /<app-game-settings [^>]*\[showKids\]="!portal"/);
+    assert.match(page, /<div class="controls" appGameSettings [^>]*\[showKids\]="!portal"/);
     const cmp = fs.readFileSync(path.join(root, 'src', 'app', 'pages', 'create-game', 'create-game.component.ts'), 'utf8');
     assert.match(cmp, /readonly portal = inPortal\(\);/);
     assert.match(cmp, /this\.kids = !this\.portal && params\.pack === KIDS_PACK;/);

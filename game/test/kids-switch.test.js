@@ -51,7 +51,7 @@ test('with a seasonal pack on offer, the kids line says the game has none of its
 test('the form: a checkbox bound to kids, its line only while it is on, Special only while it is off', () => {
     assert.match(html, /<input type="checkbox" name="kids" \[\(ngModel\)\]="kids" \(ngModelChange\)="kidsChange\.emit\(\$event\)"> \{\{ t\.kids \}\}/);
     // The page binds both ways, so its kids, length and pack are the ones it sends.
-    assert.match(page, /<app-game-settings [^>]*\[\(length\)\]="length" \[\(kids\)\]="kids"[^>]*\[\(usePack\)\]="usePack"/);
+    assert.match(page, /<div class="controls" appGameSettings [^>]*\[\(length\)\]="length" \[\(kids\)\]="kids"[^>]*\[\(usePack\)\]="usePack"/);
     assert.match(html, /<p class="kids-note" \*ngIf="kids">\{\{ t\.kidsNote \}\}<\/p>/);
     assert.match(html, /<ng-container \*ngIf="pack && !kids">\s*<label>\{\{ t\.special \}\}<\/label>/);
     // Under the length, above Special.

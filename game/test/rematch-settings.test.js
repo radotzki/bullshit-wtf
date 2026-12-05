@@ -142,7 +142,7 @@ test('the lobby: the create page\'s controls, for the host, in the banner\'s pla
     const html = read(dir, 'game-staging.component.html');
     const cmp = read(dir, 'game-staging.component.ts');
     assert.match(html, /<div \*ngIf="settingsShown && hostLoaded" class="rematch-settings"/);
-    assert.match(html, /<app-game-settings \[t\]="createWords" \[\(length\)\]="settings\.length" \[\(kids\)\]="settings\.kids" \[showKids\]="!portal"/);
+    assert.match(html, /<div class="rematch-settings-controls" appGameSettings \[t\]="createWords" \[\(length\)\]="settings\.length" \[\(kids\)\]="settings\.kids"\s*\[showKids\]="!portal"/);
     assert.match(html, /<div \*ngIf="packBanner && !settingsShown" class="pack-banner"/);
     assert.match(html, /\[attr\.dir\]="locale === 'he' \? 'rtl' : null"\s*\[attr\.lang\]="locale === 'he' \? 'he' : null"/);
     // Who sees it.
@@ -157,7 +157,12 @@ test('the lobby: the create page\'s controls, for the host, in the banner\'s pla
 
 test('the create page and the lobby show one set of controls: the create page binds them both ways', () => {
     const create = read(app, 'pages', 'create-game', 'create-game.component.html');
-    assert.match(create, /<app-game-settings \[t\]="t" \[\(length\)\]="length" \[\(kids\)\]="kids" \[showKids\]="!portal"\s*\[pack\]="pack" \[\(usePack\)\]="usePack"/);
+    assert.match(create, /<div class="controls" appGameSettings \[t\]="t" \[\(length\)\]="length" \[\(kids\)\]="kids" \[showKids\]="!portal"\s*\[pack\]="pack" \[\(usePack\)\]="usePack"/);
+    // On the page's own box, so the labels stay its children (new-look.scss: .controls > label); the language first.
+    assert.match(create, /<ng-container ngProjectAs="\[appSettingsFirst\]">\s*<label>\{\{ t\.language \}\}<\/label>/);
+    const settings = read(app, 'components', 'game-settings', 'game-settings.component.html');
+    assert.ok(settings.indexOf('<ng-content select="[appSettingsFirst]"></ng-content>') < settings.indexOf('name="length"'));
+    assert.ok(settings.indexOf('name="usePack"') < settings.lastIndexOf('<ng-content></ng-content>'));
     const module = read(app, 'app.module.ts');
     assert.match(module, /GameSettingsComponent,\n    \],/);
 });
