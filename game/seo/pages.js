@@ -56,12 +56,13 @@ const he = {
     // The day this language's menu (nav) or footer last changed. Every page shows them, so it is the
     // sitemap's <lastmod> for every page of this language, unless the page's own `updated` is later.
     // Change it when you change the menu or the footer.
-    updated: '2026-11-19',
+    updated: '2026-12-14',
     dir: 'rtl',
     start: { href: '/create-game?lang=he', label: 'פותחים משחק' },
     join: { href: '/join-game', label: 'מצטרפים עם קוד' },
     nav: [
         { href: '/he/how-to-play', label: 'איך משחקים' },
+        { href: '/he/imposter-game', label: 'משחק המתחזה' },
         { href: '/he/party-game-phone', label: 'משחק חברה בטלפון' },
         { href: '/he/hanukkah', label: 'משחק לחנוכה' },
         { href: '/he/purim', label: 'משחק לפורים' },
@@ -165,6 +166,9 @@ module.exports = [
     },
     // How to play the classic card game Bullshit, for those who search for it (seo/pages-card-game.js).
     ...require('./pages-card-game').pages(en, he),
+    // The imposter game, a second game on the same site: what it is and how to play (seo/pages-spy-*.js).
+    ...require('./pages-spy-en').pages(en),
+    ...require('./pages-spy-he').pages(he),
     {
         path: '/he/how-to-play', twin: '/how-to-play', site: he, tag: 'seo-he-how',
         image: '/assets/og-how-he.png',
@@ -285,7 +289,7 @@ module.exports = [
         title: 'משחק לחנוכה למשפחה ולמבוגרים: חידון מצחיק בטלפון | בולשיט',
         description: 'חידון חנוכה מצחיק לכל המשפחה, גם למבוגרים: כל אחד ממציא תשובה מהטלפון, וכולם מחפשים את האמת. שאלות חנוכה, עד 12 שחקנים, גם בשיחת וידאו. חינם.',
         h1: 'משחק לחנוכה לכל המשפחה, גם למבוגרים: חידון שבו ממציאים את התשובות',
-        updated: '2026-11-24',
+        updated: '2026-12-14',
         body: `
 <p>בחנוכה יש שמונה לילות, ורובם נגמרים עם המשפחה סביב השולחן. בולשיט נותן לשולחן הזה משחק: כל אחד מהטלפון שלו, גם סבא וסבתא, ובלי שום דבר לסדר או לאסוף אחר כך.</p>
 <!--start-->
