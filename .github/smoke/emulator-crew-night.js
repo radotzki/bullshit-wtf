@@ -16,6 +16,12 @@
 //   5. The night comes (the run moves the stored time to an hour from now, in place of waiting):
 //      every phone shows IT'S GAME NIGHT and one button. The first tap opens the lobby, the others
 //      land in the same one. The game is the crew's, in its language, and a test game.
+//   5b. The host presses START. A friend who opens the link now is told the game is on ("They're already
+//      playing"), and JOIN NOW sits them down in that game at 0 points: no lobby of their own (Product's
+//      play-through of 3 December, section 2).
+//   5c. The page names only the lobby its button leads to: a lonely lobby opened during the game (as the
+//      old page made) is not named once the game ends; the press opens the next lobby, and the page then
+//      names that one, and its button leads there.
 //   6. The home page of a phone that remembers the crew leads with TONIGHT.
 //   7. The night passes unplayed: the page offers PICK A NIGHT. Played: the plain page again.
 //   8. Counting: a test crew's presses send no row. A crew that is not a test sends `in-new`.
@@ -31,22 +37,24 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 const { serve, fileIn } = require('./smoke');
-const { ROOT, DIST, LOCALE, HOST, DB, PROJECT, log, sleep, up, startEmulators, stopEmulators, db, seed, newPhone, visible } = require('./emulator-game');
+const { ROOT, DIST, LOCALE, HOST, DB, PROJECT, log, sleep, up, startEmulators, stopEmulators, db, seed, newPhone, visible, act } = require('./emulator-game');
 
 const he = LOCALE === 'he';
-const NAMES = he ? { a: 'דנה', b: 'אבי', c: 'נועה', friend: 'מאיה' } : { a: 'Dana', b: 'Avi', c: 'Noa', friend: 'Maya' };
+const NAMES = he ? { a: 'דנה', b: 'אבי', c: 'נועה', friend: 'מאיה', late: 'ליאור' } : { a: 'Dana', b: 'Avi', c: 'Noa', friend: 'Maya', late: 'Lior' };
 const WORDS = he
     ? {
         gameNight: 'ערב המשחק', whosIn: 'מי בפנים?', imIn: 'אני בפנים', youreIn: 'נרשמת. נתראה ב', holds: `התואר אצל ${NAMES.a}`,
         whatIsIt: 'בולשיט הוא משחק חברתי בטלפונים', itsGameNight: 'הערב משחקים!', openLobby: 'פותחים משחק', join: 'הצטרפו למשחק החוזר',
         inCount: (n) => `${n} בפנים:`, passed: 'הערב הזה עבר. קובעים חדש?', pick: 'קובעים ערב', nudge: 'כבר בפנים לבולשיט', missing: 'מי חסר?',
         refused: 'השם הזה לא עובר אצלנו', days: (d) => (d === 1 ? 'מחר' : d === 2 ? 'בעוד יומיים' : `בעוד ${d} ימים`),
+        playingTitle: 'הם כבר משחקים.', joinNow: 'להצטרף עכשיו', playing: (n, pin) => `${n} שחקנים במשחק, קוד ${pin}`,
     }
     : {
         gameNight: 'GAME NIGHT', whosIn: "WHO'S IN?", imIn: "I'M IN", youreIn: "You're in. See you ", holds: `${NAMES.a} holds the title`,
         whatIsIt: 'Bullshit is a party game on your phones', itsGameNight: "IT'S GAME NIGHT", openLobby: 'OPEN THE LOBBY', join: 'JOIN THE REMATCH',
         inCount: (n) => `${n} in:`, passed: 'That night has passed. Pick a new one?', pick: 'PICK A NIGHT', nudge: 'of us are in for Bullshit on', missing: "Who's missing?",
         refused: "That name's not allowed", days: (d) => (d === 1 ? 'tomorrow' : `in ${d} days`),
+        playingTitle: "They're already playing.", joinNow: 'JOIN NOW', playing: (n, pin) => `${n} players in the game, PIN ${pin}`,
     };
 const key = (name) => name.trim().toLowerCase();
 
@@ -116,7 +124,8 @@ async function main() {
         const b = await newPhone(browser, base, NAMES.b, 'player');
         const friend = await newPhone(browser, base, NAMES.friend, 'player');
         const stranger = await newPhone(browser, base, 'stranger', 'player');
-        const phones = [a, b, friend, stranger];
+        const late = await newPhone(browser, base, NAMES.late, 'player');
+        const phones = [a, b, friend, stranger, late];
         const shares = [];
         for (const p of phones) {
             // The count rows (onShare) are caught here and never sent on: the run only reads them.
@@ -261,11 +270,88 @@ async function main() {
         check(Object.keys(players || {}).length === 3, `all three are in the lobby: ${Object.values(players || {}).map((p) => p.nickname).join(', ')}`);
         await shot(friend, '5-lobby');
 
+        // 5b. The host presses START; a friend who comes late joins the game under way.
+        const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+        const crewGames = async () => Object.values((await db('GET', 'games')) || {}).filter((g) => g && g.crew === crew.id).length;
+        const host = { name: NAMES.a, role: 'host', page: home, lies: [], picks: [] };
+        await until('the host starts the game', async () => {
+            await act(host, { pin, everyoneIn: true }).catch(() => { });
+            const st = await db('GET', `games/${pin}/state`);
+            return st && st.id > 0;
+        }, 30000);
+        const gamesBefore = await crewGames();
+        await late.page.goto(link);
+        await until('the late friend is told the game is on', () => visible(late.page.locator('.playing-now')));
+        t = await text(late);
+        const button = (await late.page.locator('button.open-lobby').innerText().catch(() => '')).trim();
+        check(t.includes(WORDS.playingTitle) && button === WORDS.joinNow && t.includes(WORDS.playing(3, pin)),
+            `the late friend reads "${WORDS.playingTitle}", "${WORDS.joinNow}", "${WORDS.playing(3, pin)}" (button: "${button}")`);
+        check(!t.includes(WORDS.openLobby), `no "${WORDS.openLobby}" while the game is on`);
+        check(await fits(late.page), 'the late friend\'s page does not scroll sideways at 390 px');
+        check((await late.page.locator('.crew-box').getAttribute('dir')) === (he ? 'rtl' : 'ltr'), `the page runs ${he ? 'right to left' : 'left to right'}`);
+        await shot(late, '5b-late-friend-game-on');
+        // On a computer's window too.
+        await late.page.setViewportSize({ width: 1366, height: 650 });
+        check(await visible(late.page.locator('.playing-now')) && await fits(late.page), 'the same on a computer (1366x650), with no sideways scroll');
+        await shot(late, '5b-late-friend-game-on-computer');
+        await late.page.setViewportSize({ width: 390, height: 800 });
+        await late.page.locator('button.open-lobby').click();
+        await late.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 });
+        check(new URL(late.page.url()).pathname.split('/').pop().toUpperCase() === pin, `JOIN NOW leads to the game under way, ${pin}`);
+        check((await crewGames()) === gamesBefore, 'no lobby of their own was made');
+        const lateInput = late.page.locator('input[name="nickname"]');
+        await until('the late friend gets the name box', () => visible(lateInput));
+        await lateInput.fill(NAMES.late);
+        await late.page.locator('form button[type="submit"]').first().click();
+        const lateAt = await until('the late friend is in the game', async () => {
+            const screen = new URL(late.page.url()).pathname.replace(/^\/he(?=\/|$)/, '').split('/')[1];
+            return screen && screen !== 'join-game' ? screen : null;
+        }, 30000);
+        const seats = Object.values((await db('GET', `games/${pin}/players`)) || {});
+        const lateSeat = seats.find((p) => p.nickname === NAMES.late);
+        check(seats.length === 4 && !!lateSeat && !lateSeat.score && !lateSeat.host,
+            `the late friend sits down in ${pin} as a guest at 0 points, on "${lateAt}": ${seats.map((p) => p.nickname).join(', ')}`);
+        await shot(late, '5b-late-friend-in-the-game');
+
+        // 5c. The page names only the lobby its button leads to. A lonely lobby opened during the game (what
+        // the old page made of a late friend's press) waits on when the game ends.
+        const lone = 'LONE';
+        await db('PUT', `games/${lone}`, {
+            state: { id: 0, timestamp: Date.now() }, timestamp: Date.now(), crew: crew.id, locale: LOCALE, totalQ: 5, campaign: 'test',
+            players: { p1: { nickname: 'Alone', score: 0 } },
+        });
+        await db('PUT', `crews/${crew.id}/rematch`, { pin: lone, time: Date.now() });
+        await sleep(1000);
+        await db('PUT', `games/${pin}/state`, { id: 6, timestamp: Date.now() });
+        await until('the game is recorded on the crew', async () => !!((await db('GET', `crews/${crew.id}/games`)) || {})[pin], 30000);
+        await late.page.goto(link);
+        await until('after the game the page offers the lobby button', () => visible(late.page.locator('button.open-lobby')));
+        await sleep(1500);
+        t = await text(late);
+        const after = (await late.page.locator('button.open-lobby').innerText().catch(() => '')).trim();
+        check(!t.includes(lone) && after === WORDS.openLobby, `the lonely lobby is not named: "${after}"`);
+        await shot(late, '5c-after-the-game');
+        await late.page.locator('button.open-lobby').click();
+        await late.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 });
+        const next = new URL(late.page.url()).pathname.split('/').pop().toUpperCase();
+        check(next !== lone && next !== pin, `the press opens the next lobby, ${next}`);
+        check((await db('GET', `games/${pin}/fork`)) === next, 'the final screens follow it');
+        await b.page.goto(link);
+        await until(`the page names ${next}`, async () => (await text(b)).includes(next));
+        t = await text(b);
+        check(t.includes(WORDS.join) && t.includes(next) && !t.includes(lone), `${NAMES.b}'s page names ${next}: "${WORDS.join}"`);
+        await shot(b, '5c-page-names-the-next-lobby');
+        await b.page.locator('button.open-lobby').click();
+        await b.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 });
+        check(new URL(b.page.url()).pathname.split('/').pop().toUpperCase() === next, `its button leads to the lobby it names, ${next}`);
+
         // 7. The night passes. Nobody played: PICK A NIGHT. Played: the plain page.
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 2);
         yesterday.setHours(21, 0, 0, 0);
         await db('PUT', `crews/${crew.id}/night/time`, yesterday.getTime());
+        // The game of 5b counted for the crew: for an unplayed night, its last game is last week's again.
+        await db('PUT', `crews/${crew.id}/lastPlayed`, crew.lastPlayed);
         await stranger.page.goto(link);
         await until('after an unplayed night the page offers PICK A NIGHT', () => visible(stranger.page.locator('button.pick-night')));
         t = await text(stranger);

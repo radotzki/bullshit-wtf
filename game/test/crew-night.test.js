@@ -186,3 +186,77 @@ test('a full night says so, in both languages; other failures keep their words',
     assert.strictEqual(inErrorText({ code: 'NO_NIGHT' }, he), 'משהו השתבש. נסו שוב.');
     assert.strictEqual(inErrorText(undefined, en), 'That did not go through. Try again.');
 });
+
+// The crew's lobby as the page shows it (crewLobby): the button goes where the page says, as crewRematch
+// in functions/ decides it. Product's play-through of 3 December, section 2.
+const MIN = 60 * 1000;
+const STAGING = 0, ROUND_INTRO = 1, SHOW_QUESTION = 2, SCORE_BOARD = 5, FINAL = 6;
+const MAX = 12;
+
+test('a friend who comes after START is told the game is on, and the button joins it', () => {
+    const now = at(2026, 12, 4, 21, 30);
+    const lobby = { pin: 'JWGM', time: now - 5 * MIN };
+    const lastEnd = at(2026, 11, 27, 22); // last week's game
+    // The host opened the lobby: waiting, so JOIN THE REMATCH and its PIN.
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, STAGING, 1, now, MAX), 'open');
+    // START was pressed: every step of the game up to the final scores is "playing".
+    for (const step of [ROUND_INTRO, SHOW_QUESTION, 3, 4, SCORE_BOARD]) {
+        assert.strictEqual(n.crewLobby(lobby, lastEnd, step, 3, now, MAX), 'playing', `step ${step}`);
+    }
+    // Before this, the page showed OPEN THE LOBBY here, and the press made a lobby of one.
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, FINAL, 3, now, MAX), 'none', 'final scores: the game is over');
+    // A full game takes nobody else: the page offers a new lobby, as the server does.
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, SHOW_QUESTION, MAX, now, MAX), 'none');
+    // Until the game's step is read, the page says nothing about it.
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, undefined, 0, now, MAX), 'none');
+    assert.strictEqual(n.crewLobby(null, lastEnd, STAGING, 0, now, MAX), 'none');
+    assert.strictEqual(n.crewLobby({ time: now }, lastEnd, STAGING, 0, now, MAX), 'none');
+});
+
+test('the page names a lobby only when the button leads to it', () => {
+    // The play-through: the late friend's own lobby JWHW was opened while the table played; once the table's
+    // game ended, the page said "1 player in the lobby, PIN JWHW", but a press opened JWHX (the server
+    // replaces a lobby opened before the crew's latest game ended, so the final screens follow the new one).
+    const started = at(2026, 12, 3, 22, 40);
+    const lonely = { pin: 'JWHW', time: started + 20 * 1000 };
+    const ended = started + 80 * 1000;
+    const now = ended + 30 * 1000;
+    assert.strictEqual(n.latestGameEnd({ JWHV: { time: ended }, JWGA: { time: ended - 3 * HOUR } }), ended);
+    assert.strictEqual(n.crewLobby(lonely, n.latestGameEnd({ JWHV: { time: ended } }), STAGING, 1, now, MAX), 'none',
+        'the lonely lobby is not named: the page says OPEN THE LOBBY, which is where the press goes');
+    // The lobby the press opens (JWHX), or a Replay's, comes after the game: named, and joined.
+    const next = { pin: 'JWHX', time: ended + 10 * 1000 };
+    assert.strictEqual(n.crewLobby(next, ended, STAGING, 2, now, MAX), 'open');
+    // A lobby opened the moment the game ended counts as after it, as on the server.
+    assert.strictEqual(n.crewLobby({ pin: 'JWHX', time: ended }, ended, STAGING, 2, now, MAX), 'open');
+    // A lobby three hours old is not reused by the server: not named either.
+    const stale = { pin: 'JWAA', time: now - n.REMATCH_REUSE_MS };
+    assert.strictEqual(n.crewLobby(stale, 0, STAGING, 1, now, MAX), 'none');
+    assert.strictEqual(n.crewLobby({ pin: 'JWAA', time: now - n.REMATCH_REUSE_MS + MIN }, 0, STAGING, 1, now, MAX), 'open');
+    // A crew with no games yet (a planned table's first night) has nothing to compare with.
+    assert.strictEqual(n.latestGameEnd(undefined), 0);
+    assert.strictEqual(n.latestGameEnd({}), 0);
+    assert.strictEqual(n.crewLobby({ pin: 'JWGM', time: now - MIN }, 0, ROUND_INTRO, 3, now, MAX), 'playing');
+});
+
+test('the words for a game under way, in English and Hebrew', () => {
+    const en = crewStrings('en');
+    const he = crewStrings('he');
+    assert.strictEqual(en.playingTitle, 'They\'re already playing.');
+    assert.strictEqual(en.playingText, 'You can join now, in the middle of the game. You start at 0 points.');
+    assert.strictEqual(en.joinNow, 'JOIN NOW');
+    assert.strictEqual(en.playing(3, 'JWGM'), '3 players in the game, PIN JWGM');
+    assert.strictEqual(en.playing(1, 'JWGM'), '1 player in the game, PIN JWGM');
+    assert.strictEqual(he.playingTitle, 'הם כבר משחקים.');
+    assert.strictEqual(he.playingText, 'אפשר להצטרף עכשיו, באמצע המשחק. מתחילים מאפס נקודות.');
+    assert.strictEqual(he.joinNow, 'להצטרף עכשיו');
+    assert.strictEqual(he.playing(3, 'JWGM'), '3 שחקנים במשחק, קוד JWGM');
+    assert.strictEqual(he.playing(1, 'JWGM'), 'שחקן אחד במשחק, קוד JWGM');
+});
+
+test('the page and the server keep the same reuse window', () => {
+    const server = fs.readFileSync(path.join(__dirname, '..', '..', 'functions', 'src', 'controllers', 'crew.ts'), 'utf8');
+    const m = server.match(/export const REMATCH_REUSE_MS = ([\d\s*]+);/);
+    assert.ok(m, 'functions/ still has REMATCH_REUSE_MS');
+    assert.strictEqual(m[1].split('*').reduce((a, b) => a * Number(b.trim()), 1), n.REMATCH_REUSE_MS);
+});

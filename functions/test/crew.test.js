@@ -203,8 +203,14 @@ test('Rematch makes one crew game with fresh questions, and later taps join the 
     assert.deepStrictEqual(again.body, { pin: r.body.pin, created: false });
     assert.strictEqual('hostKey' in g, false, 'a later tap does not take over the waiting lobby');
 
-    // once that game starts, the next tap makes a new game
+    // once that game starts, the next tap joins it in the middle (a friend who comes late), as a guest
     db.games[r.body.pin].state = { id: RoundIntro, timestamp: Date.now() };
+    const late = await call('crewRematch', { crew: body.id, uid: 'u4', hostKey: 'D'.repeat(24) });
+    assert.deepStrictEqual(late.body, { pin: r.body.pin, created: false, playing: true });
+    assert.strictEqual('hostKey' in g, false, 'a late friend does not take over the game');
+
+    // once it is over, the next tap makes a new game
+    db.games[r.body.pin].state = { id: ScoreBoardFinal, timestamp: Date.now() };
     const third = await call('crewRematch', { crew: body.id, hostKey: 'C'.repeat(24), serverStart: true });
     assert.strictEqual(third.body.created, true);
     assert.strictEqual(db.games[third.body.pin].hostKey, 'C'.repeat(24), 'a rematch without a uid still marks its host');
@@ -214,6 +220,81 @@ test('Rematch makes one crew game with fresh questions, and later taps join the 
 
     assert.strictEqual((await call('crewRematch', { crew: 'nope99' })).body.code, 'CREW_NOT_EXIST');
     assert.strictEqual((await call('crewRematch', { crew: '../x' })).body.code, 'CREW_NOT_EXIST');
+});
+
+test('a friend who opens the crew page after START joins the game under way, not a lobby of their own', async () => {
+    // Product's play-through of 3 December, section 2: the late friend pressed OPEN THE LOBBY 15 to 26 s
+    // after START and sat alone in a new lobby, while the others played.
+    seedQuestions();
+    const first = await playGame([['Dana', 'u1', 3000], ['Avi', 'u2', 1500]]);
+    const { body } = await call('createCrew', { pin: first, name: 'Late friend' });
+    const opened = await call('crewRematch', { crew: body.id, uid: 'u1', hostKey: 'A'.repeat(24), serverStart: true });
+    assert.strictEqual(opened.body.created, true);
+    const pin = opened.body.pin;
+    await join(pin, 'Dana', 'u1');
+    await join(pin, 'Avi', 'u2');
+    db.games[pin].state = { id: RoundIntro, timestamp: Date.now() };
+    const games = Object.keys(db.games).length;
+
+    const late = await call('crewRematch', { crew: body.id, uid: 'u3', hostKey: 'L'.repeat(24), serverStart: true });
+    assert.deepStrictEqual(late.body, { pin, created: false, playing: true }, 'the press goes to the game under way');
+    assert.strictEqual(Object.keys(db.games).length, games, 'no lobby of their own is made');
+    assert.strictEqual(db.crews[body.id].rematch.pin, pin, 'the crew\'s lobby is still the game under way');
+    // the join page lets a latecomer sit down at 0 points
+    const seat = await join(pin, 'Maya', 'u3');
+    assert.strictEqual(db.games[pin].players[seat.pid].score, 0);
+    assert.strictEqual(Object.keys(db.games[pin].players).length, 3);
+    assert.ok(!db.games[pin].players[seat.pid].host, 'the late friend is a guest');
+    assert.strictEqual(db.games[pin].hostKey, 'A'.repeat(24), 'the host key stays the host\'s');
+
+    // when the game ends, it counts for the late friend too, and the next press opens the next game,
+    // which the final screens follow
+    await playGame([['Dana', 'u1', 3000], ['Avi', 'u2', 1500], ['Maya', 'u3', 900]], pin);
+    assert.strictEqual(db.crews[body.id].members.maya.games, 1);
+    const next = await call('crewRematch', { crew: body.id, uid: 'u3' });
+    assert.strictEqual(next.body.created, true);
+    assert.notStrictEqual(next.body.pin, pin);
+    assert.strictEqual(db.games[pin].fork, next.body.pin, 'the final screens follow the next game');
+});
+
+test('a game under way is not joined when it is full, dead, or older than the crew\'s latest game', async () => {
+    seedQuestions();
+    const first = await playGame([['Dana', 'u1', 3000], ['Avi', 'u2', 1500]]);
+    const { body } = await call('createCrew', { pin: first, name: 'Edges' });
+    // The crew's latest game ended two hours ago.
+    const ended = (t) => { db.games[first].state.timestamp = t; db.crews[body.id].games[first].time = t; };
+    ended(Date.now() - 2 * 3600 * 1000);
+    const pin = (await call('crewRematch', { crew: body.id, uid: 'u1' })).body.pin;
+
+    // full: twelve seats taken, so a new lobby (as before)
+    for (let i = 0; i < model.MAX_PLAYERS; i++) db.games[pin].players = Object.assign(db.games[pin].players || {}, { ['p' + i]: { nickname: 'P' + i, score: 0 } });
+    db.games[pin].state = { id: RoundIntro, timestamp: Date.now() };
+    assert.strictEqual(await crew.crewGamePlaying(pin), false);
+    const full = await call('crewRematch', { crew: body.id, uid: 'u3' });
+    assert.strictEqual(full.body.created, true);
+    assert.ok(!full.body.playing);
+    assert.notStrictEqual(full.body.pin, pin);
+
+    // dead: nothing moved it on for longer than STALE_MS
+    const pin2 = full.body.pin;
+    const long = Date.now() - 7 * 3600 * 1000;
+    db.games[pin2].state = { id: RoundIntro, timestamp: long };
+    db.games[pin2].timestamp = long;
+    db.crews[body.id].rematch.time = Date.now() - 60 * 1000;
+    assert.strictEqual(await crew.crewGamePlaying(pin2), false);
+    const dead = await call('crewRematch', { crew: body.id, uid: 'u3' });
+    assert.strictEqual(dead.body.created, true);
+    assert.notStrictEqual(dead.body.pin, pin2);
+
+    // opened before the crew's latest game ended: not the crew's game any more
+    const pin3 = dead.body.pin;
+    db.games[pin3].state = { id: RoundIntro, timestamp: Date.now() };
+    db.crews[body.id].rematch.time = Date.now() - 10 * 60 * 1000;
+    assert.strictEqual(await crew.crewGamePlaying(pin3), true, 'the game itself is under way');
+    ended(Date.now() - 60 * 1000);
+    const older = await call('crewRematch', { crew: body.id, uid: 'u3' });
+    assert.strictEqual(older.body.created, true);
+    assert.notStrictEqual(older.body.pin, pin3);
 });
 
 test('a rematch with under half the crew does not count, and newcomers to a counted game join the crew', async () => {

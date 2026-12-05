@@ -16,6 +16,12 @@ export interface CrewStrings {
     joinRematch: string;
     lobby: (players: number, pin: string) => string;
     rematchHint: string;
+    // The crew's game is under way when a friend opens the link: the page says so, and JOIN NOW joins it.
+    playingTitle: string;
+    playingText: string;
+    joinNow: string;
+    /** "3 players in the game, PIN JWGM": the game under way, for a friend on a call who asks which game. */
+    playing: (players: number, pin: string) => string;
     /** Shown in place of the server's (English, technical) message when a rematch fails; null keeps it. */
     rematchFailed: string | null;
     sendToCrew: string;
@@ -74,6 +80,10 @@ const en: CrewStrings = {
     joinRematch: 'JOIN THE REMATCH',
     lobby: (n, pin) => `${n === 1 ? '1 player' : n + ' players'} in the lobby, PIN ${pin}`,
     rematchHint: 'Starts a new game for the crew. Send the link so everyone joins.',
+    playingTitle: 'They\'re already playing.',
+    playingText: 'You can join now, in the middle of the game. You start at 0 points.',
+    joinNow: 'JOIN NOW',
+    playing: (n, pin) => `${n === 1 ? '1 player' : n + ' players'} in the game, PIN ${pin}`,
     rematchFailed: null,
     sendToCrew: 'SEND TO THE CREW',
     whatsapp: 'WHATSAPP',
@@ -124,6 +134,10 @@ const he: CrewStrings = {
     joinRematch: 'הצטרפו למשחק החוזר',
     lobby: (n, pin) => `${n === 1 ? 'שחקן אחד' : n + ' שחקנים'} כבר בפנים, קוד ${pin}`,
     rematchHint: 'פותח משחק חדש לחבורה. שלחו את הקישור כדי שכולם יצטרפו.',
+    playingTitle: 'הם כבר משחקים.',
+    playingText: 'אפשר להצטרף עכשיו, באמצע המשחק. מתחילים מאפס נקודות.',
+    joinNow: 'להצטרף עכשיו',
+    playing: (n, pin) => `${n === 1 ? 'שחקן אחד' : n + ' שחקנים'} במשחק, קוד ${pin}`,
     rematchFailed: 'משהו השתבש בפתיחת המשחק. נסו שוב.',
     sendToCrew: 'שליחה לחבורה',
     whatsapp: 'וואטסאפ',

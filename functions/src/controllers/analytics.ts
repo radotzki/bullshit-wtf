@@ -129,6 +129,7 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //     nudge              pressed ASK WHO ELSE IS IN (opens WhatsApp)
 //     open-lobby         pressed OPEN THE LOBBY on the night, and that press opened the lobby (one row a lobby)
 //     join-lobby         pressed it when another phone had already opened the lobby: this phone joined it
+//     join-playing       pressed JOIN NOW on the night: the crew's game was under way, and this phone joined it
 //   crew-save   a crew saved on the final screen (a save, not a send; the crew id comes with it):
 //     repeat-offer       from the offer above SHARE RESULTS, shown when the same group plays again
 //     bottom             from SAVE THIS CREW at the bottom of the screen
@@ -239,7 +240,7 @@ export const LOBBY_PLAN = 'lobby-plan';
 export const SHARE_METHODS: { [contentType: string]: string[] } = {
     'crew-night': ['whatsapp', 'calendar-share', 'calendar-download', 'google-calendar',
         'weekly-share', 'weekly-download', 'weekly-google', 'in', 'in-new', 'out', 'nudge', 'open-lobby',
-        'join-lobby'],
+        'join-lobby', 'join-playing'],
     'crew-save': ['repeat-offer', 'bottom', 'next-week'],
     'next-week': ['seen-card', 'seen-control', 'open', 'whatsapp', 'native', 'copy', 'calendar', 'in', 'change',
         'tell'],

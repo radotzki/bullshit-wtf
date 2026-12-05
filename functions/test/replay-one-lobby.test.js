@@ -166,10 +166,15 @@ test('a crew lobby left from before this game is not its Replay', async () => {
     assert.strictEqual(await crewPage(g, 1), r);
 });
 
-test('a started crew lobby is not reused', async () => {
+test('a started crew lobby is joined in the middle, not replaced by a lobby of one; once over, it is replaced', async () => {
     const g = await finishedGame(true);
     const c = await crewPage(g, 1);
     db.games[c].state = { id: RoundIntro, timestamp: Date.now() };
+    // A friend who comes late joins the game under way (Product's play-through of 3 December, section 2).
+    const late = await crew.crewRematch(g.crew, 'u9', 'L'.repeat(24), true);
+    assert.deepStrictEqual(late, { pin: c, created: false, playing: true });
+    // Once that game is over, the next press opens the next game.
+    db.games[c].state = { id: ScoreBoardFinal, timestamp: Date.now() };
     const again = await crewPage(g, 2);
     assert.notStrictEqual(again, c);
     assert.ok(staging(again));

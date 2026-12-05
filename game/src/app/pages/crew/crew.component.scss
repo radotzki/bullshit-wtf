@@ -308,6 +308,22 @@
         font-weight: 600;
     }
 
+    // The crew's game is under way: said above JOIN NOW, as the join page says it (night-after's recap).
+    .playing-now {
+        text-align: center;
+        margin: 6px 0 10px;
+
+        .playing-title {
+            font-weight: 700;
+            color: #4a4a4a;
+        }
+
+        .playing-text {
+            color: #4a4a4a;
+            font-size: .95em;
+        }
+    }
+
     .crew-box.is-rtl .standings .name {
         text-align: right;
     }

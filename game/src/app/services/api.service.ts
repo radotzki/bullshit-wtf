@@ -983,7 +983,8 @@ export class ApiService {
     async crewRematch(crew: string) {
         const { uid } = await this.uidWithin(SIGN_IN_WAIT_MS);
         const hostKey = newHostKey();
-        const resp = await this.post<{ pin: string; created: boolean }>(
+        // `playing`: the crew's game was already under way, and the press joins it in the middle.
+        const resp = await this.post<{ pin: string; created: boolean; playing?: boolean }>(
             `crewRematch`, { crew, uid, hostKey, serverStart: true, stagedReveal: true, aboutUs: true });
         if (resp && resp.created) {
             rememberHostKey(resp.pin, hostKey);

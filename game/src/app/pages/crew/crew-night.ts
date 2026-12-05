@@ -133,3 +133,58 @@ export function tonightTime(time: number | undefined | null, now: number, lastPl
     const pad = (n: number) => (n < 10 ? '0' : '') + n;
     return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+// The crew's lobby (crew.rematch) as the page shows it. The page must name the lobby its button leads
+// to, so it goes by the rules crewRematch (functions/src/controllers/crew.ts) goes by when the button
+// is pressed. Before this, the page named any lobby still waiting, while the press made a new one when
+// that lobby was opened before the crew's latest game ended: the page said "1 player in the lobby, PIN
+// JWHW" and the button opened JWHX (Product's play-through of 3 December, section 2).
+
+/** A crew lobby older than this is not reused: a press opens a new one (REMATCH_REUSE_MS in functions/). */
+export const REMATCH_REUSE_MS = 3 * HOUR_MS;
+
+/** The game's steps, as GameState in game-model.ts numbers them. */
+const STAGING = 0;
+const FINAL = 6;
+
+/**
+ *   none     no lobby a press would go to: OPEN THE LOBBY (or REMATCH) opens a new one
+ *   open     a lobby waiting to start: JOIN THE REMATCH, "3 players in the lobby, PIN X", and a press goes there
+ *   playing  the crew's game is under way: the page says so, and JOIN NOW sits the friend down in it
+ *            (a latecomer starts at 0 points, as on the join page)
+ */
+export type CrewLobby = 'none' | 'open' | 'playing';
+
+/** When the crew's latest recorded game ended (its record's time), 0 if it has none. */
+export function latestGameEnd(games: { [pin: string]: { time?: number } } | undefined | null): number {
+    let end = 0;
+    Object.keys(games || {}).forEach(p => {
+        const t = games[p] && Number(games[p].time);
+        if (t && t > end) {
+            end = t;
+        }
+    });
+    return end;
+}
+
+/**
+ * What the crew's stored lobby is to this page. `rematch` is crew.rematch, `lastEnd` latestGameEnd of the
+ * crew's games, `state` the lobby game's step (undefined until read), `players` its seats.
+ * As crewRematch: a lobby older than REMATCH_REUSE_MS, or opened before the crew's latest game ended,
+ * is not the crew's lobby any more (the press makes a new one, which the final screens follow); a lobby
+ * waiting to start is joined; and a game under way, with a seat free, is joined in the middle.
+ */
+export function crewLobby(rematch: { pin?: string; time?: number } | undefined | null, lastEnd: number,
+    state: number | undefined | null, players: number, now: number, maxPlayers: number): CrewLobby {
+    if (!rematch || !rematch.pin || typeof state !== 'number') {
+        return 'none';
+    }
+    const time = Number(rematch.time) || 0;
+    if (now - time >= REMATCH_REUSE_MS || time < (lastEnd || 0)) {
+        return 'none';
+    }
+    if (state === STAGING) {
+        return 'open';
+    }
+    return state > STAGING && state < FINAL && players < maxPlayers ? 'playing' : 'none';
+}
