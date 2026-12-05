@@ -52,7 +52,7 @@ test('WhatsApp gets a short message, then the link on its own line', () => {
             assert.ok(message.length <= 140, `${lang} message is short: ${message.length}`);
         }
     }
-    // On a plain day: on a Hanukkah night the line names the night (the tests below), and these ran on 5 Dec.
+    // On a plain day: during Hanukkah (from 4 December 2026) the Hebrew line is the night's own, below.
     assert.match(line.tonightStrings('he', plainDay).message, /[֐-׿]/);
     assert.strictEqual(line.tonightStrings('en', plainDay).line, 'Not now? Send it to your group for tonight');
     assert.match(line.tonightStrings('he', plainDay).line, /^לא עכשיו\? שלחו לקבוצה/);
