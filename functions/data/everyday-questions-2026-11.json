@@ -1098,5 +1098,555 @@
         ],
         "citation": "https://en.wikipedia.org/wiki/Independence_Hall_(Israel)",
         "lang": "he"
+    },
+    "everyday-26-he-51": {
+        "questionText": "המילה 'קומזיץ' באה מיידיש, ופירושה $blank$",
+        "realAnswer": "בוא שב",
+        "fakeAnswers": [
+            "אש קטנה",
+            "שיר בלילה",
+            "תפוח אדמה שרוף"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Kumzits",
+        "lang": "he"
+    },
+    "everyday-26-he-52": {
+        "questionText": "ג'ין סימונס, הבסיסט של להקת קיס, נולד ב$blank$",
+        "realAnswer": "חיפה",
+        "fakeAnswers": [
+            "ניו יורק",
+            "בודפשט",
+            "ירושלים"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Gene_Simmons",
+        "lang": "he"
+    },
+    "everyday-26-he-53": {
+        "questionText": "הפלסטר הומצא בידי עובד של ג'ונסון אנד ג'ונסון בשביל $blank$",
+        "realAnswer": "אשתו שנחתכה במטבח",
+        "fakeAnswers": [
+            "הכלב שלו",
+            "הבוס שלו",
+            "קבוצת הבייסבול של העיר"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Band-Aid",
+        "lang": "he"
+    },
+    "everyday-26-he-54": {
+        "questionText": "פעמיים בשנה מוציאים את כל הפתקים מהכותל המערבי ו$blank$",
+        "realAnswer": "קוברים אותם בהר הזיתים",
+        "fakeAnswers": [
+            "שומרים אותם בארכיון",
+            "שולחים אותם לספרייה הלאומית",
+            "ממחזרים אותם לנייר"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Placing_notes_in_the_Western_Wall",
+        "lang": "he"
+    },
+    "everyday-26-he-55": {
+        "questionText": "המילה 'אימוג'י' באה מיפנית, ופירושה $blank$",
+        "realAnswer": "תמונה ואות",
+        "fakeAnswers": [
+            "רגש קטן",
+            "פרצוף מצחיק",
+            "הודעה שמחה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Emoji",
+        "lang": "he"
+    },
+    "everyday-26-he-56": {
+        "questionText": "את מנהרת הטמפלרים בעכו גילו ב־1994, אחרי שתושבים התלוננו על $blank$",
+        "realAnswer": "ביוב סתום",
+        "fakeAnswers": [
+            "רעשים מוזרים בלילה",
+            "סדקים בקירות",
+            "עכברים במרתף"
+        ],
+        "citation": "https://www.israel-in-photos.com/templar-tunnel.html",
+        "lang": "he"
+    },
+    "everyday-26-he-57": {
+        "questionText": "המרשמלו נקרא על שם $blank$",
+        "realAnswer": "צמח שגדל בביצות",
+        "fakeAnswers": [
+            "ממציא בשם מרשל",
+            "ענן קטן",
+            "סוס לבן"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Marshmallow",
+        "lang": "he"
+    },
+    "everyday-26-he-58": {
+        "questionText": "גולדה מאיר נולדה בשם גולדה $blank$",
+        "realAnswer": "מבוביץ'",
+        "fakeAnswers": [
+            "גולדברג",
+            "מירסקי",
+            "ברודסקי"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Golda_Meir",
+        "lang": "he"
+    },
+    "everyday-26-he-59": {
+        "questionText": "נעלי קרוקס עוצבו במקור בשביל $blank$",
+        "realAnswer": "שייט בסירות",
+        "fakeAnswers": [
+            "אסטרונאוטים",
+            "חיילים בג'ונגל",
+            "רקדני בלט"
+        ],
+        "citation": "https://www.encyclopedia.com/books/politics-and-business-magazines/crocs-inc",
+        "lang": "he"
+    },
+    "everyday-26-he-60": {
+        "questionText": "המנגינה של 'הבה נגילה' מיוחסת לניגון של חסידי $blank$",
+        "realAnswer": "סדיגורה",
+        "fakeAnswers": [
+            "חב\"ד",
+            "ברסלב",
+            "גור"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Hava_Nagila",
+        "lang": "he"
+    },
+    "everyday-26-he-61": {
+        "questionText": "אחד מממציאי הברקוד קיבל את הרעיון כשצייר נקודות וקווים של קוד מורס ב$blank$",
+        "realAnswer": "חול בחוף הים",
+        "fakeAnswers": [
+            "קצף של קפה",
+            "אדים על חלון",
+            "מפית במסעדה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Barcode",
+        "lang": "he"
+    },
+    "everyday-26-he-62": {
+        "questionText": "הסניף הראשון של מקדונלד'ס בישראל נפתח ב־1993 ב$blank$",
+        "realAnswer": "רמת גן",
+        "fakeAnswers": [
+            "רעננה",
+            "באר שבע",
+            "חיפה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/McDonald%27s_Israel",
+        "lang": "he"
+    },
+    "everyday-26-he-63": {
+        "questionText": "המילה 'שמפו' באה מהינדי, ושם פירושה $blank$",
+        "realAnswer": "לעסות",
+        "fakeAnswers": [
+            "לשטוף",
+            "קצף",
+            "שיער רך"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Shampoo",
+        "lang": "he"
+    },
+    "everyday-26-he-64": {
+        "questionText": "רשת הריגול ניל\"י נחשפה, בין השאר, כש$blank$ שלה נפלה לידי הטורקים",
+        "realAnswer": "יונת דואר",
+        "fakeAnswers": [
+            "מכונת כתיבה",
+            "סוסה",
+            "ספינה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Nili",
+        "lang": "he"
+    },
+    "everyday-26-he-65": {
+        "questionText": "קודמתה של הנוטלה, שנוצרה באיטליה ב־1946, הייתה $blank$ שחותכים בסכין",
+        "realAnswer": "גוש מוצק",
+        "fakeAnswers": [
+            "גלידה",
+            "חטיף על מקל",
+            "גבינה"
+        ],
+        "citation": "https://www.nutella.com/us/en/history",
+        "lang": "he"
+    },
+    "everyday-26-he-66": {
+        "questionText": "אחרי שש\"י עגנון התלונן על רעש המכוניות, עיריית ירושלים סגרה את הרחוב שלו לתנועה ותלתה שלט, כי $blank$",
+        "realAnswer": "סופר עובד",
+        "fakeAnswers": [
+            "תינוק ישן",
+            "רב לומד",
+            "ראש העיר גר כאן"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Shmuel_Yosef_Agnon",
+        "lang": "he"
+    },
+    "everyday-26-he-67": {
+        "questionText": "הקלמנטינה נקראת על שם $blank$ שגילה אותה באלג'יריה",
+        "realAnswer": "מיסיונר צרפתי",
+        "fakeAnswers": [
+            "גנן של מלך צרפת",
+            "רופא צבאי",
+            "נווט בצי הצרפתי"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Clementine",
+        "lang": "he"
+    },
+    "everyday-26-he-68": {
+        "questionText": "בישראל, את הסטים הראשונים של רמיקוב ייצר הממציא שלו, אפרים הרצנו, ב$blank$",
+        "realAnswer": "חצר הבית שלו",
+        "fakeAnswers": [
+            "מפעל של אסם",
+            "בית כלא",
+            "קיבוץ"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Ephraim_Hertzano",
+        "lang": "he"
+    },
+    "everyday-26-he-69": {
+        "questionText": "לפי ההסבר הנפוץ, המיונז נקרא על שם $blank$",
+        "realAnswer": "עיר נמל בספרד",
+        "fakeAnswers": [
+            "ממציאה בשם מאיה",
+            "חודש מאי",
+            "תרנגולת מפורסמת"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Mayonnaise",
+        "lang": "he"
+    },
+    "everyday-26-he-70": {
+        "questionText": "משפחת שטראוס התחילה את דרכה עם שתי פרות ב$blank$",
+        "realAnswer": "נהריה",
+        "fakeAnswers": [
+            "רחובות",
+            "פתח תקווה",
+            "הרצליה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Strauss_Group",
+        "lang": "he"
+    },
+    "everyday-26-he-71": {
+        "questionText": "הכיס הקטן שבתוך הכיס הקדמי של הג'ינס נועד במקור ל$blank$",
+        "realAnswer": "שעון כיס",
+        "fakeAnswers": [
+            "מפתח",
+            "סוכריות",
+            "כרטיס רכבת"
+        ],
+        "citation": "https://levistrauss.com/2017/01/12/pockets-full-history/",
+        "lang": "he"
+    },
+    "everyday-26-he-72": {
+        "questionText": "את מגילות ים המלח הראשונות מצא רועה בדואי שחיפש $blank$",
+        "realAnswer": "בהמה שהלכה לאיבוד",
+        "fakeAnswers": [
+            "מקום לישון",
+            "מעיין",
+            "צמחי מרפא"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Qumran_Caves",
+        "lang": "he"
+    },
+    "everyday-26-he-73": {
+        "questionText": "המילה 'פיג'מה' באה מפרסית, ופירושה $blank$",
+        "realAnswer": "בגד לרגליים",
+        "fakeAnswers": [
+            "בגד של מלכים",
+            "בגד של משי",
+            "שמיכה עם שרוולים"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Pajamas",
+        "lang": "he"
+    },
+    "everyday-26-he-74": {
+        "questionText": "תחנת הכוח 'רידינג' בתל אביב נקראה על שם $blank$",
+        "realAnswer": "לורד בריטי",
+        "fakeAnswers": [
+            "נהר באנגליה",
+            "המילה 'קריאה' באנגלית",
+            "מהנדס אמריקאי"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Reading_Power_Station",
+        "lang": "he"
+    },
+    "everyday-26-he-75": {
+        "questionText": "בעונות הראשונות של 'רחוב סומסום' הישראלי, מוישה אופניק לא גר בפח זבל כמו אוסקר האמריקאי, אלא ב$blank$",
+        "realAnswer": "מכונית ישנה",
+        "fakeAnswers": [
+            "מערה",
+            "ארגז קרטון",
+            "עגלת סופר"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Rechov_Sumsum",
+        "lang": "he"
+    },
+    "everyday-26-he-76": {
+        "questionText": "על כל דף של נייר הטואלט שמכר ג'וזף גאייטי ב־1857 הוטבע $blank$",
+        "realAnswer": "השם שלו",
+        "fakeAnswers": [
+            "פסוק מהתנ\"ך",
+            "בדיחה",
+            "לוח שנה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Toilet_paper",
+        "lang": "he"
+    },
+    "everyday-26-he-77": {
+        "questionText": "את 'מאסטרמיינד', הגרסה המסחרית של 'בול פגיעה', המציא ב־1970 $blank$ ישראלי",
+        "realAnswer": "מנהל דואר",
+        "fakeAnswers": [
+            "מורה למתמטיקה",
+            "קצין מודיעין",
+            "שחמטאי"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Mastermind_(board_game)",
+        "lang": "he"
+    },
+    "everyday-26-he-78": {
+        "questionText": "בערבית של צפון אפריקה, 'שקשוקה' פירושה $blank$",
+        "realAnswer": "תערובת",
+        "fakeAnswers": [
+            "ביצה בעגבנייה",
+            "סיר של סבתא",
+            "ארוחת בוקר"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Shakshouka",
+        "lang": "he"
+    },
+    "everyday-26-he-79": {
+        "questionText": "הספרה האחרונה במספר תעודת הזהות הישראלית היא $blank$",
+        "realAnswer": "ספרת ביקורת",
+        "fakeAnswers": [
+            "קוד של העיר",
+            "סימן לזכר או נקבה",
+            "ספרה מקרית"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Israeli_identity_card",
+        "lang": "he"
+    },
+    "everyday-26-he-80": {
+        "questionText": "ג'וזפין קוקרן המציאה את מדיח הכלים הראשון שהצליח מסחרית, כי $blank$",
+        "realAnswer": "כלי החרסינה שלה נפגמו בשטיפה",
+        "fakeAnswers": [
+            "היא שנאה ריח של סבון",
+            "רצתה לחסוך במים",
+            "בעלה סירב לשטוף"
+        ],
+        "citation": "https://lemelson.mit.edu/resources/josephine-cochrane",
+        "lang": "he"
+    },
+    "everyday-26-he-81": {
+        "questionText": "שכונת מחנה יהודה, שעל שמה נקרא השוק בירושלים, נקראה על שם $blank$",
+        "realAnswer": "אחיו של אחד המייסדים",
+        "fakeAnswers": [
+            "יהודה המכבי",
+            "שבט יהודה",
+            "יהודה הלוי"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Mahane_Yehuda_Market",
+        "lang": "he"
+    },
+    "everyday-26-he-82": {
+        "questionText": "פררו רושה נקרא על שם $blank$ בצרפת",
+        "realAnswer": "סלע באתר עלייה לרגל",
+        "fakeAnswers": [
+            "טירה עתיקה",
+            "שף מפורסם",
+            "כפר של שוקולד"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Ferrero_Rocher",
+        "lang": "he"
+    },
+    "everyday-26-he-83": {
+        "questionText": "השם המקורי של נטלי פורטמן הוא נטע־לי $blank$",
+        "realAnswer": "הרשלג",
+        "fakeAnswers": [
+            "פרלמן",
+            "פורטנוי",
+            "שפירא"
+        ],
+        "citation": "https://jwa.org/encyclopedia/article/portman-natalie",
+        "lang": "he"
+    },
+    "everyday-26-he-84": {
+        "questionText": "המילה 'קוגל' בגרמנית פירושה $blank$",
+        "realAnswer": "כדור",
+        "fakeAnswers": [
+            "סיר",
+            "תנור",
+            "שבת"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Kugel",
+        "lang": "he"
+    },
+    "everyday-26-he-85": {
+        "questionText": "המדוזות שמגיעות בכל קיץ לחופי ישראל באו במקור מ$blank$",
+        "realAnswer": "האוקיינוס ההודי",
+        "fakeAnswers": [
+            "האוקיינוס האטלנטי",
+            "הים השחור",
+            "הים הצפוני"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Rhopilema_nomadica",
+        "lang": "he"
+    },
+    "everyday-26-he-86": {
+        "questionText": "חברת התה ויסוצקי נוסדה ב־1849 ב$blank$",
+        "realAnswer": "מוסקבה",
+        "fakeAnswers": [
+            "ורשה",
+            "סנקט פטרבורג",
+            "יפו"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Wissotzky_Tea",
+        "lang": "he"
+    },
+    "everyday-26-he-87": {
+        "questionText": "בשדרות רוטשילד בתל אביב נבנה ב־1910 ה$blank$ הראשון של העיר",
+        "realAnswer": "קיוסק",
+        "fakeAnswers": [
+            "בית קפה",
+            "שעון רחוב",
+            "רמזור"
+        ],
+        "citation": "https://www.ynetnews.com/real-estate/article/r1jhbvroex",
+        "lang": "he"
+    },
+    "everyday-26-he-88": {
+        "questionText": "חיים שפיר, שהמציא את משחק הקלפים 'טאקי', המציא גם את $blank$",
+        "realAnswer": "הלי גלי",
+        "fakeAnswers": [
+            "ג'נגה",
+            "דומינו",
+            "סולמות וחבלים"
+        ],
+        "citation": "https://de.wikipedia.org/wiki/Halli_Galli",
+        "lang": "he"
+    },
+    "everyday-26-he-89": {
+        "questionText": "מקורה הקדום של המילה 'בלגן' בפרסית, ושם פירושה $blank$",
+        "realAnswer": "מרפסת",
+        "fakeAnswers": [
+            "סערה",
+            "מטבח",
+            "מלחמה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Balagan",
+        "lang": "he"
+    },
+    "everyday-26-he-90": {
+        "questionText": "הכיפה הלבנה של היכל הספר במוזיאון ישראל מוקפת $blank$",
+        "realAnswer": "בריכת מים",
+        "fakeAnswers": [
+            "שדה חמניות",
+            "מבוך של שיחים",
+            "מסילה של רכבת צעצוע"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Shrine_of_the_Book",
+        "lang": "he"
+    },
+    "everyday-26-he-91": {
+        "questionText": "בבית בן־גוריון בתל אביב יש ספרייה של כ־$blank$ ספרים",
+        "realAnswer": "20,000",
+        "fakeAnswers": [
+            "3,000",
+            "500",
+            "100,000"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Ben-Gurion_House",
+        "lang": "he"
+    },
+    "everyday-26-he-92": {
+        "questionText": "בהופעות שלה בחוץ לארץ השתמשה להקת כוורת בשם $blank$",
+        "realAnswer": "פוגי",
+        "fakeAnswers": [
+            "הדבורים",
+            "כוורת ישראל",
+            "הצברים"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Kaveret",
+        "lang": "he"
+    },
+    "everyday-26-he-93": {
+        "questionText": "המילה 'שטרודל' בגרמנית פירושה $blank$",
+        "realAnswer": "מערבולת",
+        "fakeAnswers": [
+            "גלגל",
+            "תפוח",
+            "צמה"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Strudel",
+        "lang": "he"
+    },
+    "everyday-26-he-94": {
+        "questionText": "לוחיות הרישוי של רכבי משטרת ישראל הן בצבע $blank$",
+        "realAnswer": "אדום",
+        "fakeAnswers": [
+            "כתום",
+            "סגול",
+            "ורוד"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Israel",
+        "lang": "he"
+    },
+    "everyday-26-he-95": {
+        "questionText": "בשיר 'טוי', שזכה באירוויזיון 2018, נטע ברזילי מחקה קולות של $blank$",
+        "realAnswer": "תרנגולת",
+        "fakeAnswers": [
+            "חתול",
+            "פרה",
+            "ברווז"
+        ],
+        "citation": "https://www.thewrap.com/how-did-the-chicken-cross-the-euro-pop-charts-starring-in-a-metoo-music-anthem/",
+        "lang": "he"
+    },
+    "everyday-26-he-96": {
+        "questionText": "כנער, ג'רי סיינפלד התנדב ב$blank$ בישראל",
+        "realAnswer": "קיבוץ",
+        "fakeAnswers": [
+            "שמורת טבע",
+            "גן חיות",
+            "בית אבות"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Jerry_Seinfeld",
+        "lang": "he"
+    },
+    "everyday-26-he-97": {
+        "questionText": "המילה 'אבניבי', מהשיר שזכה באירוויזיון 1978, היא בעצם $blank$",
+        "realAnswer": "אני בשפת הבי\"ת",
+        "fakeAnswers": [
+            "שם של בובה",
+            "מילה באמהרית",
+            "שם של חתול"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/A-Ba-Ni-Bi",
+        "lang": "he"
+    },
+    "everyday-26-he-98": {
+        "questionText": "ב־2005 הנביטו חוקרים בישראל עץ תמר מגרעין בן כ־$blank$ שנה שנמצא במצדה",
+        "realAnswer": "2,000",
+        "fakeAnswers": [
+            "200",
+            "500",
+            "10,000"
+        ],
+        "citation": "https://www.nationalgeographic.com/science/article/051122-old-plant-seed-food",
+        "lang": "he"
+    },
+    "everyday-26-he-99": {
+        "questionText": "בניית מגדל פיזה הנטוי נמשכה $blank$ שנה",
+        "realAnswer": "199",
+        "fakeAnswers": [
+            "12",
+            "40",
+            "450"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa",
+        "lang": "he"
+    },
+    "everyday-26-he-100": {
+        "questionText": "ב־1981 מינתה הפילהרמונית הישראלית את המנצח זובין מהטה למנהל המוזיקלי שלה $blank$",
+        "realAnswer": "לכל החיים",
+        "fakeAnswers": [
+            "לשנה אחת",
+            "בהצבעה של הקהל",
+            "עד גיל 60"
+        ],
+        "citation": "https://en.wikipedia.org/wiki/Zubin_Mehta",
+        "lang": "he"
     }
 }

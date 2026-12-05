@@ -26,7 +26,7 @@ const EVERY_FILE = 'functions/data/everyday-questions-2026-11.json';
 const EVERY = read(EVERY_FILE);
 // What the release sends: every listed file's questions, in the list's order.
 const QUESTIONS = { ...PACK, ...FACTS, ...THANKS, ...XMAS, ...KIDS, ...EVERY };
-const ANY_ID = /^((hanukkah|fact|kids|everyday)-26-(en|he)|(thanksgiving|christmas)-26-en)-\d{2}$/;
+const ANY_ID = /^((hanukkah|fact|kids|everyday)-26-(en|he)|(thanksgiving|christmas)-26-en)-\d{2}$|^everyday-26-he-100$/;
 const URLS = {
     project: `https://firebase.googleapis.com/v1beta1/projects/${PROJECT}`,
     config: `https://firebase.googleapis.com/v1beta1/projects/${PROJECT}/adminSdkConfig`,
@@ -84,12 +84,12 @@ test('the repository\'s files pass the check, and every key is an id of its own 
     }
     assert.deepStrictEqual(counts[5].ids, Object.keys(EVERY));
     for (const id of Object.keys(EVERY)) {
-        assert.match(id, /^everyday-26-(en|he)-\d{2}$/);
+        assert.match(id, /^everyday-26-(en|he)-(\d{2}|100)$/);
         // Questions of the normal bank, like the strange facts: the five fields, no pack.
         assert.deepStrictEqual(Object.keys(questions[id]).sort(), ['citation', 'fakeAnswers', 'lang', 'questionText', 'realAnswer']);
         assert.strictEqual(questions[id].lang, id.split('-')[2]);
     }
-    assert.strictEqual(Object.keys(EVERY).length, 100);
+    assert.strictEqual(Object.keys(EVERY).length, 150);
     for (const id of Object.keys(XMAS)) {
         assert.match(id, /^christmas-26-en-\d{2}$/);
         assert.strictEqual(questions[id].pack, 'christmas');
@@ -120,7 +120,7 @@ test('the list of question files is exactly the reviewed ones, and never the dai
         ['functions/data/thanksgiving-questions.json', '/^thanksgiving-26-(en)-\\d{2}$/', 'thanksgiving'],
         ['functions/data/christmas-questions.json', '/^christmas-26-(en)-\\d{2}$/', 'christmas'],
         ['functions/data/kids-questions.json', '/^kids-26-(en|he)-\\d{2}$/', 'kids'],
-        ['functions/data/everyday-questions-2026-11.json', '/^everyday-26-(en|he)-\\d{2}$/', null],
+        ['functions/data/everyday-questions-2026-11.json', '/^everyday-26-(en|he)-(\\d{2}|100)$/', null],
     ]);
     assert.doesNotThrow(() => checkList(FILES));
     assert.deepStrictEqual(NEVER, ['functions/data/daily-questions.json']);
@@ -173,7 +173,7 @@ test('the dry run names exactly the file\'s ids, as an update', () => {
     assert.strictEqual(lines[5], `  from ${THANKS_FILE}, the Thanksgiving pack (${Object.keys(THANKS).length}): ${Object.keys(THANKS).join(', ')}`);
     assert.strictEqual(lines[6], `  from ${XMAS_FILE}, the Christmas and New Year pack (${Object.keys(XMAS).length}): ${Object.keys(XMAS).join(', ')}`);
     assert.strictEqual(lines[7], `  from ${KIDS_FILE}, the kids pack (160): ${Object.keys(KIDS).join(', ')}`);
-    assert.strictEqual(lines[8], `  from ${EVERY_FILE}, the everyday questions (100): ${Object.keys(EVERY).join(', ')}`);
+    assert.strictEqual(lines[8], `  from ${EVERY_FILE}, the everyday questions (150): ${Object.keys(EVERY).join(', ')}`);
     assert.match(lines[9], /: yes$/);
     assert.strictEqual(lines.length, 11);
 });
@@ -455,6 +455,8 @@ test('the everyday questions are of the normal bank: no pack, their own ids, in 
         { 'everyday-26-fr-01': day() },
         { 'everyday-27-en-01': day() },
         { 'everyday-26-en-001': day() },
+        { 'everyday-26-he-101': JSON.parse(JSON.stringify(EVERY['everyday-26-he-01'])) },
+        { 'everyday-26-he-0100': JSON.parse(JSON.stringify(EVERY['everyday-26-he-01'])) },
         { 'everyday-26-en-01': { ...day(), opener: true } },
         { 'everyday-26-en-01': one() },
     ]) {

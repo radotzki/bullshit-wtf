@@ -1,6 +1,6 @@
 // Shape check for the everyday questions (functions/data/everyday-questions-2026-11.json): 50 English
-// and 50 Hebrew questions for the normal bank, loaded into /questions by the release (DEPLOYING.md,
-// "Everyday questions: 100 more").
+// and 100 Hebrew questions for the normal bank (Hebrew 51 to 100 added in December 2026), loaded into
+// /questions by the release (DEPLOYING.md, "Everyday questions").
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -16,7 +16,7 @@ const lower = s => s.trim().toLowerCase();
 test('every everyday question is a playable question of the normal bank', () => {
     for (const id of ids) {
         const q = set[id];
-        assert.match(id, /^everyday-26-(en|he)-\d\d$/, id);
+        assert.match(id, /^everyday-26-(en|he)-(\d\d|100)$/, id);
         assert.deepStrictEqual(Object.keys(q).sort(), ['citation', 'fakeAnswers', 'lang', 'questionText', 'realAnswer'], id);
         // No pack and no opener flag: these go into the normal pick, for any question slot.
         assert.strictEqual(q.lang, id.split('-')[2], id);
@@ -39,14 +39,19 @@ test('every everyday question is a playable question of the normal bank', () => 
     }
 });
 
-test('50 in each language, ids without gaps, no question twice', () => {
-    for (const lang of ['en', 'he']) {
+test('50 in English and 100 in Hebrew, ids without gaps, no question twice', () => {
+    for (const [lang, count] of [['en', 50], ['he', 100]]) {
         const nums = ids.filter(id => set[id].lang === lang).map(id => +id.split('-')[3]).sort((a, b) => a - b);
-        assert.strictEqual(nums.length, 50, lang);
+        assert.strictEqual(nums.length, count, lang);
         nums.forEach((n, i) => assert.strictEqual(n, i + 1, `${lang}-${n}`));
     }
     const texts = ids.map(id => normalizeAnswer(set[id].questionText));
     assert.strictEqual(new Set(texts).size, texts.length);
+    // Nor the same longer truth twice in one language, inside the file.
+    for (const lang of ['en', 'he']) {
+        const truths = ids.filter(id => set[id].lang === lang).map(id => normalizeAnswer(set[id].realAnswer)).filter(t => t.length > 6);
+        assert.strictEqual(new Set(truths).size, truths.length, lang);
+    }
 });
 
 test('no everyday question repeats a question or a truth already kept in the repository', () => {
