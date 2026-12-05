@@ -16,6 +16,20 @@
         </a>
     </div>
 
+    <!-- The welcome-back top, for a browser that has hosted, in the new half of a 50/50 (welcome-back.ts):
+         its last table, one tap to play again in that table's language and length, and how many
+         questions it hasn't seen yet (once the server says). -->
+    <div class="welcome-back is-table" *ngIf="welcome.top === 'host' && welcome.table">
+        <p class="welcome-kicker">{{ w.kicker }}</p>
+        <p class="welcome-label">{{ w.lastTable }}</p>
+        <p class="welcome-names">{{ tableLine }}</p>
+        <button type="button" class="welcome-again" (click)="welcome.again()" [disabled]="welcome.busy"
+            [class.is-busy]="welcome.busy">{{ welcome.busy ? w.making : w.again }}</button>
+        <p class="welcome-settings">{{ settingsLine }}</p>
+        <p class="welcome-unseen" *ngIf="unseenLine">{{ unseenLine }}</p>
+        <p class="welcome-error" *ngIf="welcome.failed" role="alert">{{ w.failed }}</p>
+    </div>
+
     <!-- The code box (code-box.ts): a guest with a friend's PIN joins from here, one tap to the
          nickname. A visitor with no code goes past it to Create, which still leads the menu. -->
     <form class="code-box" (ngSubmit)="box.submit()" novalidate>
@@ -71,6 +85,13 @@
 
     <!-- Create leads for a visitor with no PIN; a returning guest keeps Join on top (front-door.ts). -->
     <ng-container *ngIf="!picture">
+        <!-- The new half's line for a returning guest (Start leads, in place of Join), and for a host with no
+             table kept yet (welcome-back.ts). -->
+        <div class="welcome-back is-line" *ngIf="welcome.top && !welcome.table">
+            <p class="welcome-kicker">{{ w.kicker }}</p>
+            <p class="welcome-line">{{ welcome.top === 'guest' ? w.guestLine : w.hostLine }}</p>
+            <p class="welcome-unseen" *ngIf="welcome.top === 'host' && unseenLine">{{ unseenLine }}</p>
+        </div>
         <ng-container *ngTemplateOutlet="first === 'create' ? create : join"></ng-container>
         <ng-container *ngTemplateOutlet="first === 'create' ? join : create"></ng-container>
         <ng-container *ngTemplateOutlet="season_line"></ng-container>
@@ -97,15 +118,16 @@
 
     <ng-template #create>
         <div class="menu-button create-game" [class.is-first]="first === 'create'" routerLink="/create-game"
-            [queryParams]="createQuery">
+            [queryParams]="createQuery" (click)="created()">
             <div class="menu-button-icon">
                 <i class="fa fa-plus-square"></i>
             </div>
             <div class="menu-button-text">
                 <!-- For someone who never played: "Start a game" and how friends play. A press shows in
                      the visits log as the page moving to /create-game. -->
-                <p class="menu-button-text-main"> {{ picture ? t.start : t.create }} </p>
-                <p class="menu-button-text-second"> {{ picture ? t.startHint : t.createHint }} </p>
+                <!-- The welcome-back line above it (a returning guest, or a host with no table kept): the same words. -->
+                <p class="menu-button-text-main"> {{ startWords ? t.start : t.create }} </p>
+                <p class="menu-button-text-second"> {{ startWords ? t.startHint : t.createHint }} </p>
             </div>
         </div>
         <!-- For a visitor on their own: today's question, right under Create, once the puzzle is

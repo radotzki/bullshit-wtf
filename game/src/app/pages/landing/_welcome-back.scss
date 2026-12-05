@@ -1,0 +1,99 @@
+// The welcome-back top of both homes (welcome-back.ts): a card on the fact sheet for a returning host's
+// last table, and a short line for a returning guest. Drawn with the new look's tokens; each has a
+// fallback, so a browser that keeps today's look (no layer) still gets a readable card.
+@mixin welcome-back($big: false) {
+  $names: 30px;
+  $again: 30px;
+  $line: 16px;
+  @if $big { $names: 36px; $again: 34px; $line: 18px; }
+  .welcome-back {
+    color: var(--nl-ink, #150a22);
+    text-align: start;
+    p { margin: 0; }
+  }
+  .welcome-kicker {
+    color: var(--nl-stamp, #d2321a);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .welcome-back[dir="rtl"] .welcome-kicker, [dir="rtl"] .welcome-kicker { letter-spacing: 0; font-size: 15px; }
+
+  // A returning host's last table: an index card pinned to the sheet.
+  .welcome-back.is-table {
+    padding: 14px 16px 16px;
+    background: #fff;
+    border: var(--nl-line, 2.5px) solid var(--nl-ink, #150a22);
+    border-radius: var(--nl-r, 14px);
+    box-shadow: 0 4px 0 var(--nl-ink, #150a22);
+    @if $big { max-width: 440px; margin: 0 0 22px; padding: 18px 22px 20px; }
+  }
+  .welcome-label {
+    margin-top: 6px !important;
+    color: var(--nl-ink-soft, #4a3d55);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .welcome-names {
+    margin-top: 2px !important;
+    font: 700 #{$names}/1.02 var(--nl-display, sans-serif);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .welcome-again {
+    display: block;
+    width: 100%;
+    min-height: var(--nl-tap, 48px);
+    margin-top: 12px;
+    padding: 10px 14px 8px;
+    background: var(--nl-coral, #ff5d3b);
+    color: var(--nl-ink, #150a22);
+    border: var(--nl-line, 2.5px) solid var(--nl-ink, #150a22);
+    border-radius: var(--nl-r, 14px);
+    box-shadow: 0 5px 0 var(--nl-ink, #150a22);
+    font: 700 #{$again}/1 var(--nl-display, sans-serif);
+    letter-spacing: .01em;
+    cursor: pointer;
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+    &:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--nl-ink, #150a22); }
+    &:focus-visible { outline: 3px solid var(--nl-gold, #ffd23f); outline-offset: 3px; }
+    &.is-busy { opacity: .75; cursor: progress; }
+  }
+  .welcome-settings {
+    margin-top: 8px !important;
+    color: var(--nl-ink-soft, #4a3d55);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  // The count: a small gold highlight, the one bit of news on the card.
+  .welcome-unseen {
+    display: inline-block;
+    margin-top: 8px !important;
+    padding: 2px 8px;
+    background: var(--nl-gold, #ffd23f);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .welcome-error {
+    margin-top: 8px !important;
+    color: var(--nl-stamp, #d2321a);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  // A returning guest (or a host with no table kept yet): a ruled note above Start.
+  .welcome-back.is-line {
+    padding: 2px 0 2px;
+    @if $big { max-width: 520px; margin: 0 0 18px; }
+  }
+  .welcome-line {
+    margin-top: 4px !important;
+    font-size: #{$line};
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .is-line .welcome-unseen { margin-top: 6px !important; }
+}

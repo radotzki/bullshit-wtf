@@ -1,4 +1,5 @@
 @use '../round-picture' as rp;
+@use '../welcome-back' as wb;
 
 .top-frame {
     text-align: center;
@@ -420,3 +421,6 @@ app-demo-clip {
         text-decoration: underline;
     }
 }
+
+// The welcome-back top (welcome-back.ts), shared with the computer home.
+@include wb.welcome-back(false);

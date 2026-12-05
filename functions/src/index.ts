@@ -516,11 +516,19 @@ exports.join = functions.https.onRequest(http('join', (req, res) => {
     });
 }, 'game'));
 
+// The welcome-back home's unseen count and its shares rows (controllers/welcome-back.ts).
+import { unseenAnswer } from './controllers/welcome-back';
+
 exports.validateGameName = functions.https.onRequest(http('validateGameName', (req, res) => {
     cors(req, res, async () => {
         const pin = req.body.pin;
 
         try {
+            // unseen: a returning host's home asks how many questions its browser hasn't seen yet, through
+            // this function so no new function has to be deployed (welcome-back.ts). Answers { unseen: n }.
+            if (req.body.unseen === true) {
+                return res.status(200).send(await unseenAnswer(req.body));
+            }
             // openChallenge: CHALLENGE ANOTHER GROUP pressed on the final screen, through this function so no
             // new function has to be deployed (challenge.ts). Only a player of the game may open it.
             if (req.body.openChallenge === true) {

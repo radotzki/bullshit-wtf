@@ -26,6 +26,7 @@ const stand = {
     'start': controller(['startGame', 'hostHere', 'hostToBigScreen']),
     'validate-game-name': controller(['validateGameName']),
     'challenge': controller(['openChallenge']),
+    'welcome-back': controller(['unseenAnswer']),
     'crew': controller(['createCrew', 'crewRematch']),
     'crew-night': controller(['crewNight']),
     'laugh': controller(['laugh']),

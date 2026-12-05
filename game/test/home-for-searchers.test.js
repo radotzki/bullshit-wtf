@@ -23,6 +23,7 @@ const read = (...p) => fs.readFileSync(path.join(landing, ...p), 'utf8');
 const { homeStrings } = load(path.join(landing, 'home-strings.ts'));
 const phone = read('mobile-landing', 'mobile-landing.component.html');
 const computer = read('desktop-landing', 'desktop-landing.component.html');
+const phoneTs = read('mobile-landing', 'mobile-landing.component.ts');
 const plain = s => s.replace(/ /g, ' ');
 
 test('the first line says it is a party game on phones, and what you do in it, in both languages', () => {
@@ -82,14 +83,17 @@ test('phone, played before: the old menu, with Join on top for a returning guest
 
 test('phone Create says "Start a game" to someone who never played, and keeps its words for the rest', () => {
     const create = phone.slice(phone.indexOf('<ng-template #create>'), phone.indexOf('</ng-template>', phone.indexOf('<ng-template #create>')));
-    assert.ok(create.includes('{{ picture ? t.start : t.create }}'));
-    assert.ok(create.includes('{{ picture ? t.startHint : t.createHint }}'));
+    // startWords: someone who never played (the picture), or a returning browser under the welcome-back
+    // line (welcome-back.ts; test/welcome-back.test.js).
+    assert.ok(create.includes('{{ startWords ? t.start : t.create }}'));
+    assert.ok(create.includes('{{ startWords ? t.startHint : t.createHint }}'));
+    assert.match(phoneTs, /return this\.picture \|\| \(!!this\.welcome\.top && !this\.welcome\.table\);/);
     // Same route, same ?via= tag, same class (the visits log reads a press as the move to /create-game).
     assert.match(create, /class="menu-button create-game"[^>]*routerLink="\/create-game"\s+\[queryParams\]="createQuery"/);
 });
 
 test('computer: one Start button through the create flow, with the tag, under the facts', () => {
     assert.strictEqual((computer.match(/routerLink="\/create-game"/g) || []).length, 1);
-    assert.match(computer, /<a class="host-button" routerLink="\/create-game" \[queryParams\]="createQuery">[^]*?\{\{ t\.start \}\}[^]*?<\/a>\s*<p class="host-hint">\{\{ t\.startHint \}\}<\/p>/);
+    assert.match(computer, /<a class="host-button" routerLink="\/create-game" \[queryParams\]="createQuery" \(click\)="created\(\)">[^]*?\{\{ t\.start \}\}[^]*?<\/a>\s*<p class="host-hint">\{\{ t\.startHint \}\}<\/p>/);
     assert.ok(computer.indexOf('class="facts"') < computer.indexOf('class="host-button"'));
 });

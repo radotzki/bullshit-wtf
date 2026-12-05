@@ -10,6 +10,20 @@
          and no word about the game, and most left without pressing anything. -->
     <div class="front-door">
         <div class="pitch-side">
+            <!-- The welcome-back top, for a browser that has hosted, in the new half of a 50/50 (welcome-back.ts):
+                 its last table, one tap to play again in that table's language and length, and how many
+                 questions it hasn't seen yet (once the server says). -->
+            <div class="welcome-back is-table" *ngIf="welcome.top === 'host' && welcome.table">
+                <p class="welcome-kicker">{{ w.kicker }}</p>
+                <p class="welcome-label">{{ w.lastTable }}</p>
+                <p class="welcome-names">{{ tableLine }}</p>
+                <button type="button" class="welcome-again" (click)="welcome.again()" [disabled]="welcome.busy"
+                    [class.is-busy]="welcome.busy">{{ welcome.busy ? w.making : w.again }}</button>
+                <p class="welcome-settings">{{ settingsLine }}</p>
+                <p class="welcome-unseen" *ngIf="unseenLine">{{ unseenLine }}</p>
+                <p class="welcome-error" *ngIf="welcome.failed" role="alert">{{ w.failed }}</p>
+            </div>
+
             <!-- The code box (code-box.ts): a guest with a friend's PIN joins from here, one tap to the
                  nickname. A visitor with no code goes past it to Create, which still leads the menu. -->
             <form class="code-box" (ngSubmit)="box.submit()" novalidate>
@@ -27,7 +41,14 @@
 
             <!-- The one big button: the create flow, carrying the post's ?via= tag (front-door.ts).
                  A press shows in the visits log as the page moving to /create-game. -->
-            <a class="host-button" routerLink="/create-game" [queryParams]="createQuery">
+            <!-- The new half's line for a returning guest (Start leads, in place of Join), and for a host with no
+                 table kept yet (welcome-back.ts). -->
+            <div class="welcome-back is-line" *ngIf="welcome.top && !welcome.table">
+                <p class="welcome-kicker">{{ w.kicker }}</p>
+                <p class="welcome-line">{{ welcome.top === 'guest' ? w.guestLine : w.hostLine }}</p>
+                <p class="welcome-unseen" *ngIf="welcome.top === 'host' && unseenLine">{{ unseenLine }}</p>
+            </div>
+            <a class="host-button" routerLink="/create-game" [queryParams]="createQuery" (click)="created()">
                 <i class="fa fa-play-circle" aria-hidden="true"></i>
                 <span>{{ t.start }}</span>
             </a>

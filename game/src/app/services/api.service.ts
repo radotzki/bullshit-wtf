@@ -479,6 +479,27 @@ export class ApiService {
     }
 
     /**
+     * The welcome-back home (pages/landing/welcome-back.ts): how many questions of this language (the kids'
+     * pack with `kids`) the browser `uid` hasn't seen yet, from its seen record, which only the server reads.
+     * Asked through validateGameName (functions welcome-back.ts). Opens no database and no sign-in: the uid is
+     * the one the browser's last seat kept. Null when the server doesn't say.
+     */
+    unseenQuestions(uid: string, lang: 'he' | 'en', kids: boolean): Promise<number | null> {
+        return this.post<{ unseen?: number | null }>('validateGameName', { unseen: true, uid, lang, pack: kids ? 'kids' : null })
+            .then(resp => resp && typeof resp.unseen === 'number' ? resp.unseen : null);
+    }
+
+    /**
+     * logShare for a row whose browser id is already known (the welcome-back home's, from the last seat):
+     * no sign-in is opened for it. Fire and forget, like logShare.
+     */
+    async logShareAs(uid: string, contentType: string, method: string, extra: { crew?: string; locale?: string } = {}) {
+        try {
+            await this.post('onShare', { content_type: contentType, method, uid, ...extra });
+        } catch (e) { }
+    }
+
+    /**
      * Whether this game plays the staged reveal (a 50/50 test set when the game is made). The server
      * says so on the game's state (state.staged === true), on every state from the lobby on. Asked once
      * per game. False when it cannot be read (a network error): the phone then shows today's reveal,
