@@ -73,7 +73,7 @@ const he = {
         { href: '/he/classroom', label: 'משחק לכיתה' },
         { href: '/he/team-building', label: 'משחק לגיבוש צוות' },
         { href: '/he/game-like-jackbox', label: 'משחק כמו ג\'קבוקס' },
-        { href: '/he/youth-group', label: 'פעולה מוכנה לתנועת נוער' },
+        { href: '/he/youth-group', label: 'משחק לפעולה בתנועת נוער' },
         { href: '/he/gibush', label: 'משחק לערב גיבוש' },
         { href: '/he/home-together', label: 'משחק קבוצתי לבית' },
         { href: '/he/days-at-home', label: 'ימים בבית עם הילדים' },

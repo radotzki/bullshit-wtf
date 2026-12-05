@@ -137,3 +137,23 @@ test('the home row links the new pages: three in Hebrew, family game night in En
     assert.ok(hrefs('en', at(2026, 12, 10)).indexOf('/snow-day-games') >= 0);
     assert.ok(hrefs('en', at(2026, 11, 15)).indexOf('/snow-day-games') < 0);
 });
+
+test('the youth page leads with what counselors search for all year, and keeps the game\'s name', () => {
+    const pg = page('/he/youth-group');
+    const h2s = (pg.body.match(/<h2>[^<]+<\/h2>/g) || []).map(h => h.slice(4, -5));
+    // The phrases of the 5 December 2026 search read, where a counselor reads them first.
+    ['משחק לפעולה', 'משחק היכרות', 'בולשיט'].forEach(w => assert.ok(pg.title.indexOf(w) >= 0, `title: ${w}`));
+    ['משחק לפעולה', 'משחק היכרות'].forEach(w => assert.ok(pg.description.indexOf(w) >= 0, `description: ${w}`));
+    // Most of the page's search views come from the name: it stays at the head of the H1.
+    assert.ok(pg.h1.indexOf('בולשיט') === 0, pg.h1);
+    assert.ok(pg.h1.indexOf('משחק לפעולה') > 0, pg.h1);
+    ['רעיונות לפעולה', 'משחקי היכרות לנוער', 'מערך פעולה'].forEach(w => assert.ok(h2s.some(h => h.indexOf(w) >= 0), `a heading with ${w}`));
+    // Read all year: no holiday in what search shows, and the Hanukkah activity only as a counselor's question.
+    ['חנוכה', 'פורים', 'פסח'].forEach(w => assert.ok((pg.title + pg.description + pg.h1 + h2s.join(' ')).indexOf(w) < 0, w));
+    assert.ok(pg.body.indexOf('href="/he/hanukkah-activity"') > pg.body.indexOf('<h2>שאלות של מדריכים</h2>'));
+    // Each phrase once or twice in the text a person reads, not stuffed.
+    const said = (w) => text(pg.body).split(w).length - 1;
+    ['משחק לפעולה', 'רעיונות לפעולה', 'משחק פתיחה לפעולה'].forEach(w => assert.ok(said(w) >= 1 && said(w) <= 3, `${w}: ${said(w)}`));
+    // The sitemap gets the day the rewrite can first go live.
+    assert.strictEqual(pg.updated, '2026-12-14');
+});
