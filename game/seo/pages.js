@@ -23,12 +23,13 @@ const en = {
     // The day this language's menu (nav) or footer last changed. Every page shows them, so it is the
     // sitemap's <lastmod> for every page of this language, unless the page's own `updated` is later.
     // Change it when you change the menu or the footer.
-    updated: '2026-11-19',
+    updated: '2026-12-22',
     dir: 'ltr',
     start: { href: '/create-game', label: 'Start a game' },
     join: { href: '/join-game', label: 'Join with a PIN' },
     nav: [
         { href: '/how-to-play', label: 'How to play' },
+        { href: '/imposter-game', label: 'The imposter game' },
         { href: '/party-games-on-your-phone', label: 'Party games on your phone' },
         { href: '/hanukkah-party-game', label: 'Hanukkah party game' },
         { href: '/purim-party-game', label: 'Purim party game' },
@@ -257,7 +258,7 @@ module.exports = [
         title: 'Hanukkah party game for the whole family, free · Bullshit',
         description: 'Eight nights, one family, a lot of latkes. Bullshit is a free bluffing trivia game everyone plays on their own phone after candle lighting. No download.',
         h1: 'A Hanukkah game for after the candles',
-        updated: '2026-11-26',
+        updated: '2026-12-22',
         body: `
 <p>Hanukkah has eight nights and most of them end with the family around a table. Bullshit gives that table a game: everyone on their own phone, the grandparents included, and nothing to set up or clean away.</p>
 <!--start-->
