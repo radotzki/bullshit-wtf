@@ -127,7 +127,7 @@ module.exports = {
             title: 'How to Play Bullshit, the Card Game: Rules and Variants',
             description: 'Bullshit (BS, Cheat, I Doubt It) card game rules: players, the deal, a turn, calling bullshit, who takes the pile, how to win, and popular variations.',
             h1: 'How to play Bullshit, the card game',
-            updated: '2026-11-24',
+            updated: '2026-12-22',
             about: about('Bullshit (card game)', ['BS', 'Cheat', 'I Doubt It'], 'en'),
             body: cardGameEn,
         },
