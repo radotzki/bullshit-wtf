@@ -20,41 +20,10 @@
                     </label>
                 </p>
 
-                <label>{{ t.length }}</label>
-                <p class="control">
-                    <label class="radio vertical">
-                        <input type="radio" name="length" [value]="5" [(ngModel)]="length"> 5 {{ t.questions }}
-                    </label>
-                    <label class="radio vertical">
-                        <input type="radio" name="length" [value]="7" [(ngModel)]="length"> 7 {{ t.questions }}
-                    </label>
-                    <label class="radio vertical">
-                        <input type="radio" name="length" [value]="9" [(ngModel)]="length"> 9 {{ t.questions }}
-                    </label>
-                </p>
-
-                <ng-container *ngIf="!portal">
-                    <label>{{ t.players }}</label>
-                    <p class="control">
-                        <label class="checkbox vertical kids-option">
-                            <input type="checkbox" name="kids" [(ngModel)]="kids"> {{ t.kids }}
-                        </label>
-                    </p>
-                    <p class="kids-note" *ngIf="kids">{{ t.kidsNote }}</p>
-                    <!-- One pack a game: say so, so a family doesn't lose the season's questions without knowing. -->
-                    <p class="kids-note kids-no-pack" *ngIf="kids && pack && !kidsSeasonLine">{{ t.kidsNoPack }} {{ packLabel }}.</p>
-                    <!-- A kids game in a holiday's season still gets two of its kid-friendly questions (QuestionPack.kidsToo). -->
-                    <p class="kids-note kids-season" *ngIf="kids && kidsSeasonLine">{{ kidsSeasonLine }}</p>
-                </ng-container>
-
-                <ng-container *ngIf="pack && !kids">
-                    <label>{{ t.special }}</label>
-                    <p class="control">
-                        <label class="checkbox vertical pack-option">
-                            <input type="checkbox" name="usePack" [(ngModel)]="usePack"> {{ packIcon }} {{ packLabel }}
-                        </label>
-                    </p>
-                </ng-container>
+                <!-- Length, "Kids are playing" and the season's pack: one set of controls, also in a rematch's lobby. -->
+                <app-game-settings [t]="t" [(length)]="length" [(kids)]="kids" [showKids]="!portal"
+                    [pack]="pack" [(usePack)]="usePack" [packIcon]="packIcon" [packLabel]="packLabel"
+                    [kidsSeasonLine]="kidsSeasonLine"></app-game-settings>
 
                 <div class="notification is-danger" *ngIf="errorMsg"> {{errorMsg}} </div>
             </div>

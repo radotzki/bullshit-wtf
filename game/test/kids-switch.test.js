@@ -19,7 +19,10 @@ const loadPlain = (file, req = () => ({})) => {
 };
 const model = loadPlain(path.join(root, 'game-model.ts'));
 const { createStrings } = loadPlain(path.join(dir, 'create-strings.ts'));
-const html = fs.readFileSync(path.join(dir, 'create-game.component.html'), 'utf8');
+// The page's length, kids and pack controls live in components/game-settings, shared with a rematch's lobby.
+const settingsDir = path.join(root, 'game', 'src', 'app', 'components', 'game-settings');
+const page = fs.readFileSync(path.join(dir, 'create-game.component.html'), 'utf8');
+const html = fs.readFileSync(path.join(settingsDir, 'game-settings.component.html'), 'utf8');
 const src = fs.readFileSync(path.join(dir, 'create-game.component.ts'), 'utf8');
 
 test('the switch has its words in English and Hebrew, and says what comes after the kid questions (50 in each language)', () => {
@@ -46,7 +49,9 @@ test('with a seasonal pack on offer, the kids line says the game has none of its
 });
 
 test('the form: a checkbox bound to kids, its line only while it is on, Special only while it is off', () => {
-    assert.match(html, /<input type="checkbox" name="kids" \[\(ngModel\)\]="kids"> \{\{ t\.kids \}\}/);
+    assert.match(html, /<input type="checkbox" name="kids" \[\(ngModel\)\]="kids" \(ngModelChange\)="kidsChange\.emit\(\$event\)"> \{\{ t\.kids \}\}/);
+    // The page binds both ways, so its kids, length and pack are the ones it sends.
+    assert.match(page, /<app-game-settings [^>]*\[\(length\)\]="length" \[\(kids\)\]="kids"[^>]*\[\(usePack\)\]="usePack"/);
     assert.match(html, /<p class="kids-note" \*ngIf="kids">\{\{ t\.kidsNote \}\}<\/p>/);
     assert.match(html, /<ng-container \*ngIf="pack && !kids">\s*<label>\{\{ t\.special \}\}<\/label>/);
     // Under the length, above Special.

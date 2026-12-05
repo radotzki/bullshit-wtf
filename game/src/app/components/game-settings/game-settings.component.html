@@ -1,0 +1,37 @@
+<!-- The game's length, "Kids are playing" and the season's pack: the create page's controls, also in a
+     rematch's lobby for its host (game-settings.component.ts). One set on a page, so the names stay. -->
+<label>{{ t.length }}</label>
+<p class="control">
+    <label class="radio vertical">
+        <input type="radio" name="length" [value]="5" [(ngModel)]="length" (ngModelChange)="lengthChange.emit($event)"> 5 {{ t.questions }}
+    </label>
+    <label class="radio vertical">
+        <input type="radio" name="length" [value]="7" [(ngModel)]="length" (ngModelChange)="lengthChange.emit($event)"> 7 {{ t.questions }}
+    </label>
+    <label class="radio vertical">
+        <input type="radio" name="length" [value]="9" [(ngModel)]="length" (ngModelChange)="lengthChange.emit($event)"> 9 {{ t.questions }}
+    </label>
+</p>
+
+<ng-container *ngIf="showKids">
+    <label>{{ t.players }}</label>
+    <p class="control">
+        <label class="checkbox vertical kids-option">
+            <input type="checkbox" name="kids" [(ngModel)]="kids" (ngModelChange)="kidsChange.emit($event)"> {{ t.kids }}
+        </label>
+    </p>
+    <p class="kids-note" *ngIf="kids">{{ t.kidsNote }}</p>
+    <!-- One pack a game: say so, so a family doesn't lose the season's questions without knowing. -->
+    <p class="kids-note kids-no-pack" *ngIf="kids && pack && !kidsSeasonLine">{{ t.kidsNoPack }} {{ packLabel }}.</p>
+    <!-- A kids game in a holiday's season still gets two of its kid-friendly questions (QuestionPack.kidsToo). -->
+    <p class="kids-note kids-season" *ngIf="kids && kidsSeasonLine">{{ kidsSeasonLine }}</p>
+</ng-container>
+
+<ng-container *ngIf="pack && !kids">
+    <label>{{ t.special }}</label>
+    <p class="control">
+        <label class="checkbox vertical pack-option">
+            <input type="checkbox" name="usePack" [(ngModel)]="usePack" (ngModelChange)="usePackChange.emit($event)"> {{ packIcon }} {{ packLabel }}
+        </label>
+    </p>
+</ng-container>

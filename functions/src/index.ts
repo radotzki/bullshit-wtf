@@ -13,6 +13,7 @@ import { onRevealDone } from './controllers/on-reveal-done';
 import { onSeatGone } from './controllers/seat-gone';
 import { join } from './controllers/join';
 import { fork } from './controllers/fork';
+import { rematchSettings } from './controllers/rematch-settings';
 import { sameTable } from './controllers/same-table';
 import { startGame, hostHere, hostToBigScreen } from './controllers/start';
 import { validateGameName } from './controllers/validate-game-name';
@@ -343,6 +344,13 @@ exports.fork = functions.https.onRequest(http('fork', (req, res) => {
             // sameTable: PLAY AGAIN, SAME TABLE on a finished game's recap (same-table.ts), through this
             // function so no new function has to be deployed.
             // wait: CATCH THE NEXT ROUND, while the table is mid-game (same-table.ts).
+            // settings: a rematch's host changes its packs and length in its lobby (rematch-settings.ts),
+            // through this function too: `pin` is the lobby's, and only the lobby's host key may.
+            if (req.body.settings === true) {
+                return res.status(200).send(await rematchSettings(pin, cleanHostKey(req.body.hostKey), {
+                    count: req.body.count, pack: req.body.pack, kidsHoliday: req.body.kidsHoliday,
+                }));
+            }
             const forked = req.body.sameTable === true
                 ? await sameTable(pin, uid, cleanPid(req.body.pid), cleanHostKey(req.body.hostKey),
                     req.body.stagedReveal === true, req.body.aboutUs === true, req.body.wait === true,
@@ -352,7 +360,7 @@ exports.fork = functions.https.onRequest(http('fork', (req, res) => {
             return res.status(200).send(forked);
         } catch (e) {
             caught(e);
-            return res.status(400).send(errorBody(e));
+            return res.status(e && e.code === 'NOT_HOST' ? 403 : 400).send(errorBody(e));
         }
     });
 }, 'game'));

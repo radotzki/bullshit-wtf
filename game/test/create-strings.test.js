@@ -56,7 +56,9 @@ test('Hebrew visitors get every word in Hebrew, right to left', () => {
 });
 
 test('the page has no fixed English words left: every word comes from the strings', () => {
-    const html = fs.readFileSync(path.join(page, 'create-game.component.html'), 'utf8');
+    // With its length, kids and pack controls (components/game-settings, shared with a rematch's lobby).
+    const html = fs.readFileSync(path.join(page, 'create-game.component.html'), 'utf8')
+        + fs.readFileSync(path.join(page, '..', '..', 'components', 'game-settings', 'game-settings.component.html'), 'utf8');
     const text = html
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/\{\{[\s\S]*?\}\}/g, '')

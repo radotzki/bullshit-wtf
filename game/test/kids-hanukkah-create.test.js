@@ -21,7 +21,8 @@ const loadPlain = (file, req = () => ({})) => {
 };
 const model = loadPlain(path.join(root, 'game-model.ts'));
 const { createStrings } = loadPlain(path.join(dir, 'create-strings.ts'));
-const html = fs.readFileSync(path.join(dir, 'create-game.component.html'), 'utf8');
+// The create page's kids and pack controls (components/game-settings, shared with a rematch's lobby).
+const html = fs.readFileSync(path.join(root, 'game', 'src', 'app', 'components', 'game-settings', 'game-settings.component.html'), 'utf8');
 const src = fs.readFileSync(path.join(dir, 'create-game.component.ts'), 'utf8');
 const api = fs.readFileSync(path.join(root, 'game', 'src', 'app', 'services', 'api.service.ts'), 'utf8');
 const pages = fs.readFileSync(path.join(root, 'game', 'seo', 'pages.js'), 'utf8');

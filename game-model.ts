@@ -1009,6 +1009,15 @@ export function chosenPack(kids: boolean, usePack: boolean, offered: string): st
     return usePack && offered ? offered : undefined;
 }
 
+/**
+ * The game lengths a host can pick: on the create page, and in a rematch's lobby before START
+ * (game-settings in the game, rematch-settings.ts in the functions).
+ */
+export const GAME_LENGTHS = [5, 7, 9];
+
+/** The game origins whose lobby lets its host change the packs and the length: every rematch. */
+export const REMATCH_ORIGINS: GameOrigin[] = ['replay', 'table', 'crew'];
+
 export function isPack(id: any): boolean {
     return typeof id === 'string' && Object.prototype.hasOwnProperty.call(questionPacks, id);
 }

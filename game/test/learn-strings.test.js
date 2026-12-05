@@ -78,7 +78,8 @@ test('the points are the game\'s: round 1 as given, rounds 2 and 3 one and a hal
 });
 
 test('the lengths and the player limit are the game\'s', () => {
-    const create = read(app, 'create-game', 'create-game.component.html');
+    // The create page's length controls (components/game-settings, shared with a rematch's lobby).
+    const create = read(app, '..', 'components', 'game-settings', 'game-settings.component.html');
     const offered = [];
     create.replace(/name="length" \[value\]="(\d+)"/g, (m, n) => offered.push(+n));
     assert.deepStrictEqual(GAME_LENGTHS, offered);
