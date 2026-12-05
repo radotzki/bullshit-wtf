@@ -352,7 +352,7 @@ exports.fork = functions.https.onRequest(http('fork', (req, res) => {
                     req.body.stagedReveal === true, req.body.aboutUs === true, req.body.wait === true,
                     typeof req.body.campaign === 'string' ? req.body.campaign : undefined)
                 : await fork(pin, uid, cleanPid(req.body.pid), cleanHostKey(req.body.hostKey),
-                    req.body.stagedReveal === true, req.body.aboutUs === true);
+                    req.body.stagedReveal === true, req.body.aboutUs === true, req.body.spy === true);
             return res.status(200).send(forked);
         } catch (e) {
             caught(e);

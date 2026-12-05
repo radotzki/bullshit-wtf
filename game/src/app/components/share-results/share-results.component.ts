@@ -4,6 +4,8 @@ import { ShareService } from './../../services/share.service';
 import { CardPlayer, ResultsCardService } from './../../services/results-card.service';
 import { Component, EventEmitter, Input, Output, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { SPY_PACK } from './../../game-model';
+import { SPY_RESULTS_VIA } from './../../pages/score-board-final/spy-card';
 
 const sheetStrings = {
     en: { shareResults: 'SHARE RESULTS', share: 'SHARE', whatsapp: 'WHATSAPP', saveImage: 'SAVE IMAGE', done: 'DONE',
@@ -95,8 +97,11 @@ export class ShareResultsComponent implements OnInit, OnDestroy {
         return t.groupResultsText(winner ? winner.nickname : '', winner ? winner.score || 0 : 0, this.pack);
     }
 
+    /** After an imposter game, the imposter game's page (spy-card.ts: SPY_RESULTS_VIA); else the home page. */
     get siteUrl() {
-        return this.shareService.siteUrl(this.locale, 'results', this.pack);
+        return this.pack === SPY_PACK
+            ? this.shareService.spyPageUrl(this.locale, SPY_RESULTS_VIA)
+            : this.shareService.siteUrl(this.locale, 'results', this.pack);
     }
 
     get whatsappUrl() {

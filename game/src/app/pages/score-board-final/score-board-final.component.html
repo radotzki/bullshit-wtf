@@ -100,10 +100,20 @@
                     <a class="taste-daily" [href]="locale === 'he' ? '/he/daily?via=daily-game' : '/daily?via=daily-game'">{{ tasteWords.daily }}</a>
                 </div>
                 <button *ngIf="!rematchPin && !soloTaste" class="button is-primary is-medium is-fullwidth rematch" (click)="replay()"
-                    [class.is-loading]="loading">
+                    [class.is-loading]="loading" [disabled]="spyLoading">
                     {{ t.rematch }}
                 </button>
                 <p *ngIf="!rematchPin && !soloTaste" class="hint">{{ t.rematchHint }}</p>
+                <!-- TRY IMPOSTER: the same table, in one tap, into the new imposter game (spy-card.ts). -->
+                <div *ngIf="spyCard && !rematchPin" class="spy-card">
+                    <p class="spy-card-title"><span class="spy-card-tag">{{ spyCardWords.tag }}</span> {{ spyCardWords.title }}</p>
+                    <p class="spy-card-text">{{ spyCardWords.text }}</p>
+                    <button class="button is-warning is-medium is-fullwidth spy-card-play" (click)="playSpy()"
+                        [class.is-loading]="spyLoading" [disabled]="loading">
+                        {{ spyCardWords.button }}
+                    </button>
+                    <p class="hint">{{ spyCardWords.hint }}</p>
+                </div>
                 <!-- Someone else pressed REMATCH: this player joins when ready, not when they pressed. -->
                 <button *ngIf="rematchPin" class="button is-primary is-medium is-fullwidth rematch join-rematch"
                     (click)="joinRematch()" [class.is-loading]="loading">

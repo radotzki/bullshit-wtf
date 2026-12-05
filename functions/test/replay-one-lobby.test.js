@@ -152,6 +152,25 @@ test('a Replay, after the crew page opened a lobby, goes to that lobby and may s
     assert.strictEqual(await replay(g, 3), c);
 });
 
+// TRY IMPOSTER (fork with toSpy, fork.ts spyReplay) on a crew's bluffing game keeps the one-lobby rule too.
+const card = (g, n) => fork(g.pin, 'u' + n, g.pids['u' + n], KEYS[n - 1], false, false, true).then(r => r.pin);
+
+test('TRY IMPOSTER, after the crew page opened a lobby, goes to that lobby: the table is not split', async () => {
+    const g = await finishedGame(true);
+    const c = await crewPage(g, 1);
+    const r = await card(g, 2);
+    assert.strictEqual(r, c);
+    assert.strictEqual(db.games[g.pin].fork, c, 'the final screen offers that lobby');
+});
+
+test('the crew page, after TRY IMPOSTER, goes to the imposter lobby', async () => {
+    const g = await finishedGame(true);
+    const r = await card(g, 2);
+    assert.strictEqual(db.games[r].pack, 'spy');
+    assert.strictEqual(await crewPage(g, 1), r);
+    assert.strictEqual(await replay(g, 3), r, 'and REMATCH after it too');
+});
+
 test('a crew lobby left from before this game is not its Replay', async () => {
     seedQuestions();
     const g = await finishedGame(true);

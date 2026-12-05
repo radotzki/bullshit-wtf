@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SPY_PACK } from './../game-model';
 import { spyShareStrings } from './../pages/spy-strings';
+import { spyPagePath } from './../pages/score-board-final/spy-card';
 import { warmInviteLink } from './invite-warm';
 import { PORTAL_SHARE_STRINGS, inPortal, portalGameLink, portalInviteUrl } from '../portal/portal';
 
@@ -132,6 +133,14 @@ export class ShareService {
             return `${SITE}/hanukkah-party-game?via=${via}`;
         }
         return `${SITE}${locale === 'he' ? '/he' : '/'}?via=${via}`;
+    }
+
+    /** The imposter game's own page, in the game's language, tagged (see spy-card.ts). The portal: as siteUrl. */
+    spyPageUrl(locale: string, via: string) {
+        if (inPortal()) {
+            return portalGameLink();
+        }
+        return `${SITE}${spyPagePath(locale)}?via=${via}`;
     }
 
     whatsappUrl(text: string, url?: string) {

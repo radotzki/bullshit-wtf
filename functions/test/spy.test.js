@@ -662,3 +662,110 @@ test('Replay of an imposter game is an imposter game: kids switch and played wor
     assert.ok(played.indexOf(spy.wordKey(first.category, first.word)) < 0);
     assert.strictEqual(secret(r.body.pin).kids, true);
 });
+
+// ---- TRY IMPOSTER: the card on a bluffing game's final screen (fork.ts spyReplay, game/: spy-card.ts) ----
+
+/** A finished bluffing game of `names`, hosted, in `locale`, with `extra` options of newGame. */
+async function finishedBluff(names, extra = {}) {
+    db.questions = db.questions || {};
+    for (let i = 0; i < 12; i++) {
+        db.questions['cq-en' + i] = { lang: 'en', questionText: 'x', realAnswer: 'y', fakeAnswers: [], citation: '' };
+        db.questions['cq-he' + i] = { lang: 'he', questionText: 'x', realAnswer: 'y', fakeAnswers: [], citation: '' };
+    }
+    db.gameCounter = db.gameCounter || 300;
+    const created = await call('newGame', Object.assign({ locale: 'he', count: 5, hostKey: KEY, serverStart: true }, extra));
+    assert.strictEqual(created.code, 200, JSON.stringify(created.body));
+    const pin = created.body.pin;
+    const pids = {};
+    for (let i = 0; i < names.length; i++) {
+        const body = { pin, nickname: names[i], uid: 'u-' + names[i] };
+        if (i === 0) body.hostKey = KEY;
+        pids[names[i]] = (await call('join', body)).body.pid;
+    }
+    db.games[pin].state = { id: ScoreBoardFinal, timestamp: Date.now() };
+    return { pin, pids };
+}
+
+test('TRY IMPOSTER: a bluffing game\'s Replay with spy makes an imposter lobby for the same table', async () => {
+    const { pin, pids } = await finishedBluff(['dana', 'ben', 'noa']);
+    assert.ok(!model.isSpy(game(pin)));
+    const hostKey = 'S'.repeat(24);
+    const r = await call('fork', { pin, uid: 'u-ben', pid: pids.ben, hostKey, spy: true });
+    assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+    assert.strictEqual(r.body.host, true);
+    const next = game(r.body.pin);
+    assert.strictEqual(next.pack, model.SPY_PACK);
+    assert.strictEqual(next.totalQ, model.spyRounds(undefined));
+    assert.ok(!next.qids || next.qids.length === 0, 'no questions');
+    assert.strictEqual(next.coach, undefined);
+    assert.strictEqual(next.bigReveal, undefined);
+    assert.strictEqual(next.aboutUs, undefined);
+    assert.strictEqual(next.spy, undefined, 'no kids switch, no words played yet');
+    assert.strictEqual(next.state.id, GameStaging);
+    assert.strictEqual(next.origin, 'replay');
+    assert.strictEqual(next.parent, pin);
+    assert.strictEqual(next.locale, 'he');
+    assert.strictEqual(next.hostKey, hostKey);
+    assert.strictEqual(Object.keys(next.players).length, 3);
+    assert.strictEqual(next.players[pids.ben].host, true);
+    assert.strictEqual(game(pin).fork, r.body.pin);
+    // The table plays it: START deals an imposter round.
+    const started = await call('startGame', { pin: r.body.pin, hostKey });
+    assert.strictEqual(started.code, 200, JSON.stringify(started.body));
+    assert.ok(secret(r.body.pin).round && secret(r.body.pin).round.imposter, 'a round was dealt');
+});
+
+test('TRY IMPOSTER after a kids bluffing game turns the kids switch on', async () => {
+    const { pin, pids } = await finishedBluff(['dana', 'ben', 'noa'], { locale: 'en', pack: 'kids' });
+    assert.strictEqual(game(pin).pack, 'kids');
+    const r = await call('fork', { pin, uid: 'u-dana', pid: pids.dana, hostKey: 'T'.repeat(24), spy: true });
+    assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+    assert.strictEqual(game(r.body.pin).pack, model.SPY_PACK);
+    assert.deepStrictEqual(game(r.body.pin).spy, { kids: true });
+    assert.strictEqual(game(r.body.pin).locale, 'en');
+});
+
+test('TRY IMPOSTER and REMATCH share one Replay: the second press joins the first one\'s game', async () => {
+    const a = await finishedBluff(['dana', 'ben', 'noa']);
+    const first = await call('fork', { pin: a.pin, uid: 'u-dana', pid: a.pids.dana, hostKey: 'U'.repeat(24) });
+    const second = await call('fork', { pin: a.pin, uid: 'u-ben', pid: a.pids.ben, hostKey: 'V'.repeat(24), spy: true });
+    assert.strictEqual(second.body.pin, first.body.pin);
+    assert.ok(!model.isSpy(game(first.body.pin)), 'REMATCH came first: a bluffing game');
+
+    const b = await finishedBluff(['dana', 'ben', 'noa']);
+    const one = await call('fork', { pin: b.pin, uid: 'u-dana', pid: b.pids.dana, hostKey: 'W'.repeat(24), spy: true });
+    const two = await call('fork', { pin: b.pin, uid: 'u-ben', pid: b.pids.ben, hostKey: 'X'.repeat(24) });
+    assert.strictEqual(two.body.pin, one.body.pin);
+    assert.ok(model.isSpy(game(one.body.pin)), 'the card came first: an imposter game');
+});
+
+test('TRY IMPOSTER is not for a test campaign\'s loss: a test game\'s card game stays a test game', async () => {
+    const { pin, pids } = await finishedBluff(['dana', 'ben', 'noa'], { campaign: 'test' });
+    assert.strictEqual(game(pin).campaign, 'test');
+    const r = await call('fork', { pin, uid: 'u-dana', pid: pids.dana, hostKey: 'Y'.repeat(24), spy: true });
+    assert.strictEqual(game(r.body.pin).campaign, 'test');
+    assert.strictEqual(game(r.body.pin).pack, model.SPY_PACK);
+});
+
+test('spy on an imposter game\'s Replay changes nothing: still the imposter Replay', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa']);
+    await call('startGame', { pin, hostKey: KEY });
+    const played = secret(pin).used.slice();
+    db.games[pin].state = { id: ScoreBoardFinal, timestamp: Date.now(), spy: { round: 2, rounds: 3, order: [] } };
+    const r = await call('fork', { pin, uid: 'u-dana', pid: pids.dana, hostKey: 'Z'.repeat(24), spy: true });
+    assert.strictEqual(game(r.body.pin).totalQ, 3);
+    assert.deepStrictEqual(game(r.body.pin).spy, { used: played });
+});
+
+test('the card\'s presses are rows of shares, with the bluffing game\'s PIN; a test game sends none', async () => {
+    assert.deepStrictEqual(analytics.cleanShare({ content_type: 'spy-card', method: 'seen', crew: 'abcd', locale: 'he', uid: 'u1' }),
+        { content_type: 'spy-card', method: 'seen', crew_id: 'ABCD', locale: 'he', uid: 'u1' });
+    assert.ok(analytics.cleanShare({ content_type: 'spy-card', method: 'press', crew: 'ABCD', locale: 'en' }));
+    assert.strictEqual(analytics.cleanShare({ content_type: 'spy-card', method: 'press', locale: 'en' }), null);
+    assert.strictEqual(analytics.cleanShare({ content_type: 'spy-card', method: 'open', crew: 'ABCD' }), null);
+    // A play-test's card (a ?via=test game) leaves no row: shares has no campaign column to leave it out by.
+    const asked = [];
+    const testGame = async pin => { asked.push(pin); return pin === 'TESTA'; };
+    assert.strictEqual(await analytics.onShare(analytics.cleanShare({ content_type: 'spy-card', method: 'seen', crew: 'TESTA' }), testGame), undefined);
+    assert.deepStrictEqual(asked, ['TESTA']);
+});

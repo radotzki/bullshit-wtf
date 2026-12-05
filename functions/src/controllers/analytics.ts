@@ -232,6 +232,12 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //                          test's halves still compare the same visits
 //     join-playing         on that link, a browser that didn't play pressed JOIN NOW: the table's game was
 //                          under way, and it joined it (a link that waits for the table says nothing more)
+//   spy-card    TRY IMPOSTER on a bluffing game's final screen (game/: score-board-final/spy-card.ts),
+//               on phones, until the card's end date. Its game is a Replay with pack 'spy'. Every row
+//               carries the bluffing game's PIN, in capitals, in crew_id. A test game sends none:
+//     seen               the card showed (once per final screen)
+//     press              pressed PLAY IMPOSTER NOW (the new game: opened_games origin 'replay', pack 'spy',
+//                        parent_pin a game whose pack is not 'spy')
 /** The lone-host help's rows: their crew_id is the lobby's PIN. */
 export const LOBBY_HELP = 'lobby-help';
 /** The night-after rows: their crew_id is the finished game's PIN. */
@@ -279,10 +285,14 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         'seen-hanukkah', 'join-playing'],
     'hanukkah-night': ['save', 'save-google'],
     'lobby-plan': ['seen', 'open', 'sent-whatsapp', 'sent-share', 'copied', 'calendar', 'google-calendar', 'see-table'],
+    // TRY IMPOSTER, the card on a bluffing game's final screen (game/: score-board-final/spy-card.ts).
+    'spy-card': ['seen', 'press'],
 };
 
 /** The Hanukkah night rows: their crew_id is the finished game's PIN, as night-after's is. */
 export const HANUKKAH_NIGHT = 'hanukkah-night';
+/** The TRY IMPOSTER card's rows: their crew_id is the finished bluffing game's PIN, as night-after's is. */
+export const SPY_CARD = 'spy-card';
 
 export interface ShareRow {
     content_type: string;
@@ -319,7 +329,7 @@ export function cleanShare(body: any): ShareRow | null {
             return null;
         }
     }
-    if (contentType === HANUKKAH_NIGHT) {
+    if (contentType === HANUKKAH_NIGHT || contentType === SPY_CARD) {
         if (typeof body.crew !== 'string' || !/^[A-Za-z]{1,12}$/.test(body.crew)) {
             return null;
         }
@@ -330,7 +340,7 @@ export function cleanShare(body: any): ShareRow | null {
     return { content_type: contentType, method, crew_id: crew, locale, uid };
 }
 
-/** A test game leaves no lobby-help, night-after or challenge row: shares has no campaign column to leave it out by later. */
+/** A test game leaves no lobby-help, night-after, challenge, Hanukkah night or TRY IMPOSTER row: shares has no campaign column to leave it out by later. */
 export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<boolean> = isTestGame,
     testCrew: (id: string) => Promise<boolean> = isTestCrew) {
     if (row.content_type === LOBBY_PLAN
@@ -341,7 +351,7 @@ export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<
         && await testGame(row.crew_id)) {
         return;
     }
-    if (row.content_type === HANUKKAH_NIGHT && await testGame(row.crew_id)) {
+    if ((row.content_type === HANUKKAH_NIGHT || row.content_type === SPY_CARD) && await testGame(row.crew_id)) {
         return;
     }
     return insert('shares', { ...row, time: new Date() });

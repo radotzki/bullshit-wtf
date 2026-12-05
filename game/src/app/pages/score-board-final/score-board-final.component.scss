@@ -208,6 +208,41 @@ $body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Helvetica 
             }
         }
 
+        // TRY IMPOSTER (spy-card.ts): the new game for the same table, under REMATCH.
+        .spy-card {
+            margin: 4px 0 8px;
+            padding: 10px 12px 2px;
+            border: 2px dashed $dark;
+            border-radius: 12px;
+            background: #fffbea;
+            text-align: center;
+
+            .spy-card-title {
+                color: $dark;
+                font-size: 1.4rem;
+                line-height: 1.15;
+            }
+
+            .spy-card-tag {
+                display: inline-block;
+                padding: 0 6px;
+                border-radius: 6px;
+                background: $gold;
+                font-size: .9rem;
+                vertical-align: middle;
+            }
+
+            .spy-card-text {
+                margin: 4px 0 8px;
+                color: #4a4a4a;
+                font-family: $body-font;
+                font-size: .95rem;
+                line-height: 1.35;
+            }
+
+            .spy-card-play { height: auto; min-height: 48px; white-space: normal; }
+        }
+
         // INVITE FRIENDS and the solo run's button, side by side where there is room.
         .solo-buttons {
             display: flex;
