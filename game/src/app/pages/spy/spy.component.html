@@ -1,0 +1,198 @@
+<section class="game-container spy" [appFitScreen]="presenter" [class.presenter]="presenter" [attr.dir]="rtl ? 'rtl' : null" [attr.lang]="rtl ? 'he' : null">
+    <app-game-header></app-game-header>
+    <progress *ngIf="state && seconds !== null && step !== steps.Result" class="progress spy-clock"
+        [class.is-primary]="!lastSeconds" [class.is-danger]="lastSeconds" [value]="barLeft" max="1"></progress>
+
+    <div class="game-main">
+        <div *ngIf="!state" class="screen-center">
+            <div class="loader"> </div>
+        </div>
+
+        <div *ngIf="state" class="spy-step" [ngClass]="'step-' + step">
+            <!-- The imposter of the last deal left: this round was dealt again. -->
+            <p *ngIf="spy?.redealt && step === steps.Role" class="notification is-warning spy-note">{{ t.imposterLeft(spy.redealt) }}</p>
+
+            <!-- A player who joined after the deal plays from the next round. -->
+            <div *ngIf="waiting" class="spy-card wait-card">
+                <p class="spy-title">{{ t.joinedMidRound }}</p>
+                <p *ngIf="step === steps.Clues && turn.speakerName" class="spy-line">{{ t.turnOf(turn.speakerName) }}</p>
+            </div>
+
+            <!-- ============================== ROLE ============================== -->
+            <ng-container *ngIf="step === steps.Role && !waiting">
+                <div *ngIf="presenter" class="spy-card big">
+                    <p class="spy-title">{{ t.bigPeek }}</p>
+                    <p class="spy-line">{{ t.bigPeekHint }}</p>
+                    <p class="spy-count">{{ t.peeked(count.n, count.total) }}</p>
+                </div>
+
+                <div *ngIf="!presenter" class="spy-card role-card" [class.open]="peeking" [class.imposter]="peeking && imposter">
+                    <ng-container *ngIf="roleError">
+                        <p class="spy-line">{{ t.roleError }}</p>
+                        <button class="button is-primary is-medium" (click)="retryRole()">{{ t.retry }}</button>
+                    </ng-container>
+
+                    <div *ngIf="!roleError && !role" class="loader"> </div>
+
+                    <ng-container *ngIf="role && !roleError">
+                        <!-- Closed: tap to see. -->
+                        <ng-container *ngIf="!peeking && !marked">
+                            <p class="spy-title">{{ t.peekTitle }}</p>
+                            <p class="spy-line">{{ t.peekHint }}</p>
+                            <button class="button is-primary is-large is-fullwidth peek" (click)="peek()">{{ t.peek }}</button>
+                        </ng-container>
+
+                        <!-- Open: the word, or the imposter's hint. -->
+                        <ng-container *ngIf="peeking">
+                            <ng-container *ngIf="!imposter">
+                                <p class="spy-label">{{ t.yourWord }}</p>
+                                <p class="spy-word" dir="auto">{{ role.word }}</p>
+                                <p class="spy-line">{{ t.wordHint }}</p>
+                            </ng-container>
+                            <ng-container *ngIf="imposter">
+                                <p class="spy-title imposter-title">{{ t.youAreImposter }}</p>
+                                <p class="spy-label">{{ t.yourHint }}</p>
+                                <p class="spy-word hint" dir="auto">{{ role.hint }}</p>
+                                <p class="spy-line">{{ t.imposterHint }}</p>
+                            </ng-container>
+                            <div class="buttons-row">
+                                <button class="button is-light is-medium hide-role" (click)="hide()">{{ t.hide }}</button>
+                                <button *ngIf="!marked" class="button is-primary is-medium ready" [class.is-loading]="sending" (click)="ready()">{{ t.ready }}</button>
+                            </div>
+                        </ng-container>
+
+                        <!-- GOT IT sent: wait for the others. -->
+                        <ng-container *ngIf="!peeking && marked">
+                            <p class="spy-title">{{ t.waitPeek }}</p>
+                            <p class="spy-count">{{ t.peeked(count.n, count.total) }}</p>
+                            <a class="peek-again" (click)="peek()">{{ t.peekAgain }}</a>
+                        </ng-container>
+                    </ng-container>
+                </div>
+            </ng-container>
+
+            <!-- ============================== CLUES ============================== -->
+            <ng-container *ngIf="step === steps.Clues && !waiting">
+                <div *ngIf="presenter" class="spy-card big">
+                    <p class="spy-title">{{ t.bigCluesTitle }}</p>
+                    <ol class="clue-order">
+                        <li *ngFor="let pid of spy.order; let i = index" [class.now]="i === spy.turn" [class.done]="i < spy.turn" dir="auto">{{ name(pid) }}</li>
+                    </ol>
+                    <p class="spy-line">{{ t.cluesRule }}</p>
+                </div>
+
+                <div *ngIf="!presenter" class="spy-card">
+                    <p class="spy-label">{{ t.cluesTitle }}</p>
+                    <ng-container *ngIf="myTurn">
+                        <p class="spy-title your-turn">{{ t.yourTurn }}</p>
+                        <p class="spy-line">{{ t.yourTurnHint }}</p>
+                        <button class="button is-primary is-large is-fullwidth said" [class.is-loading]="sending" (click)="said()">{{ t.said }}</button>
+                    </ng-container>
+                    <ng-container *ngIf="!myTurn">
+                        <p class="spy-title" dir="auto">{{ t.turnOf(turn.speakerName) }}</p>
+                        <p *ngIf="turn.next" class="spy-line" dir="auto">{{ t.upNext(turn.next) }}</p>
+                    </ng-container>
+                    <p class="spy-rule">{{ t.cluesRule }}</p>
+                    <!-- The word stays hidden while the phone lies on the table: a neighbour must not read it, nor tell the
+                         imposter's phone by its look. A tap shows it for a few seconds, the same for everyone. -->
+                    <ng-container *ngIf="role?.role === 'word' || imposter">
+                        <p *ngIf="reminding" class="spy-reminder" dir="auto" (click)="hideReminder()">{{ imposter ? t.hintReminder(role.hint) : t.wordReminder(role.word) }}</p>
+                        <a *ngIf="!reminding" class="peek-again remind" (click)="remind()">{{ t.peekAgain }}</a>
+                    </ng-container>
+                </div>
+            </ng-container>
+
+            <!-- ============================== TALK ============================== -->
+            <ng-container *ngIf="step === steps.Talk && !waiting">
+                <div class="spy-card" [class.big]="presenter">
+                    <p class="spy-title">{{ t.talkTitle }}</p>
+                    <p class="spy-clock-text" [class.last]="lastSeconds">{{ clockText }}</p>
+                    <p *ngIf="lastSeconds" class="spy-line last">{{ t.lastSeconds }}</p>
+                    <p class="spy-line">{{ t.talkHint }}</p>
+                    <button *ngIf="!presenter" class="button is-primary is-large is-fullwidth vote-now" [disabled]="marked"
+                        [class.is-loading]="sending" (click)="voteNow()">{{ t.voteNow }}</button>
+                    <ng-container *ngIf="!presenter && (role?.role === 'word' || imposter)">
+                        <p *ngIf="reminding" class="spy-reminder" dir="auto" (click)="hideReminder()">{{ imposter ? t.hintReminder(role.hint) : t.wordReminder(role.word) }}</p>
+                        <a *ngIf="!reminding" class="peek-again remind" (click)="remind()">{{ t.peekAgain }}</a>
+                    </ng-container>
+                </div>
+            </ng-container>
+
+            <!-- ============================== VOTE ============================== -->
+            <ng-container *ngIf="step === steps.Vote && !waiting">
+                <div *ngIf="presenter" class="spy-card big">
+                    <p class="spy-title">{{ t.voteTitle }}</p>
+                    <p class="spy-count">{{ t.votesIn(count.n, count.total) }}</p>
+                    <p class="spy-clock-text" [class.last]="lastSeconds">{{ clockText }}</p>
+                </div>
+
+                <div *ngIf="!presenter" class="spy-card vote-card">
+                    <p class="spy-title">{{ t.voteTitle }}</p>
+                    <!-- The same line on every phone: the imposter's own line would show on its screen at a glance. -->
+                    <p class="spy-line">{{ t.voteHint }}</p>
+                    <div class="suspects">
+                        <button *ngFor="let pid of suspects" class="button suspect" [class.is-primary]="votedFor === pid"
+                            [attr.aria-label]="t.voteFor(name(pid))" [attr.aria-pressed]="votedFor === pid" (click)="vote(pid)">
+                            <span dir="auto">{{ name(pid) }}</span>
+                        </button>
+                    </div>
+                    <p *ngIf="voteError" class="notification is-danger">{{ t.voteError }}</p>
+                    <p *ngIf="votedFor && marked" class="spy-line" dir="auto">{{ t.youVoted(name(votedFor)) }}</p>
+                    <p *ngIf="votedFor && marked" class="spy-hint">{{ t.changeVote }}</p>
+                    <p class="spy-count">{{ t.votesIn(count.n, count.total) }}</p>
+                </div>
+            </ng-container>
+
+            <!-- ============================== GUESS ============================== -->
+            <ng-container *ngIf="step === steps.Guess && !waiting">
+                <div *ngIf="!presenter && spy.imposter === me" class="spy-card guess-card">
+                    <p class="spy-title imposter-title">{{ t.guessTitle }}</p>
+                    <p class="spy-line">{{ t.guessHint }}</p>
+                    <p class="spy-label">{{ t.guessPick }}</p>
+                    <div *ngIf="!role?.options" class="loader"> </div>
+                    <div class="options">
+                        <button *ngFor="let word of role?.options" class="button option" [class.is-primary]="guessed === word"
+                            [disabled]="!!guessed" (click)="guess(word)"><span dir="auto">{{ word }}</span></button>
+                    </div>
+                    <p *ngIf="guessed" class="spy-line" dir="auto">{{ t.guessWas(guessed) }}</p>
+                </div>
+
+                <div *ngIf="presenter || spy.imposter !== me" class="spy-card" [class.big]="presenter">
+                    <p *ngIf="spy.outcome?.out" class="spy-line" dir="auto">{{ t.votedOut(name(spy.outcome.out)) }}</p>
+                    <p class="spy-title good">{{ t.caught }}</p>
+                    <p class="spy-line" dir="auto">{{ t.imposterIs(name(spy.imposter)) }}</p>
+                    <p class="spy-line strong" dir="auto">{{ t.guessWait(name(spy.imposter)) }}</p>
+                    <p class="spy-clock-text" [class.last]="lastSeconds">{{ clockText }}</p>
+                </div>
+            </ng-container>
+
+            <!-- ============================== RESULT ============================== -->
+            <ng-container *ngIf="step === steps.Result">
+                <div class="spy-card result-card" [class.big]="presenter">
+                    <!-- This phone's own round, first. -->
+                    <div *ngIf="mine as m" class="mine" [class.won]="m.won">
+                        <p class="spy-title">{{ m.line }}</p>
+                        <p *ngIf="m.points" class="spy-points">{{ m.points }}</p>
+                        <p *ngIf="m.vote" class="spy-line">{{ m.vote }}</p>
+                    </div>
+
+                    <div class="reveal">
+                        <p *ngFor="let line of reveal" [class.big-line]="line.big" [ngClass]="line.kind || ''" dir="auto">{{ line.text }}</p>
+                    </div>
+
+                    <ul class="tally">
+                        <li *ngFor="let row of tally" [class.imposter]="row.imposter">
+                            <span class="who" dir="auto">{{ row.name }}</span>
+                            <span class="n">{{ t.votesFor(row.votes) }}</span>
+                            <span *ngIf="row.voters" class="voters" dir="auto">{{ row.voters }}</span>
+                        </li>
+                    </ul>
+
+                    <p *ngIf="next" class="spy-next"><strong>{{ next.title }}</strong> · {{ next.hint }}</p>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+
+    <app-game-footer *ngIf="!presenter"></app-game-footer>
+</section>

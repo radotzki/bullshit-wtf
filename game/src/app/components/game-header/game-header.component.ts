@@ -4,9 +4,10 @@ import { SessionService } from './../../services/session.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { GameState } from './../../game-model';
+import { GameState, isSpyStep, spyOf } from './../../game-model';
 import { SoundService } from './../../services/sound.service';
 import { gameStrings, GameStrings } from './../../pages/game-strings';
+import { spyStrings } from './../../pages/spy-strings';
 
 @Component({
     standalone: false,
@@ -21,6 +22,8 @@ export class GameHeaderComponent implements OnInit, OnDestroy {
     t: GameStrings = gameStrings('en');
     private round: number = null;
     private questionOf: number[] = null;
+    /** The imposter game: "ROUND 2 OF 3", from the state's round (see SpyPublic in game-model). */
+    private spyRound: number[] = null;
     private stateSeen = false;
     private localeSeen = false;
     gameOver: boolean;
@@ -90,6 +93,9 @@ export class GameHeaderComponent implements OnInit, OnDestroy {
 
     /** "ROUND 2" before a round, "3 OF 7" during a question. */
     get text(): string {
+        if (this.spyRound) {
+            return spyStrings(this.t.lang).roundOf(this.spyRound[0], this.spyRound[1]) || undefined;
+        }
         if (this.questionOf) {
             return this.questionOf[1] ? this.t.questionOf(this.questionOf[0], this.questionOf[1]) : this.t.questionNo(this.questionOf[0]);
         }
@@ -101,6 +107,9 @@ export class GameHeaderComponent implements OnInit, OnDestroy {
     }
 
     onStateChange(state: GameState) {
+        if (isSpyStep(state)) {
+            this.getSpyRound();
+        }
         switch (state) {
             case GameState.GameStaging:
                 this.registration = true;
@@ -140,6 +149,17 @@ export class GameHeaderComponent implements OnInit, OnDestroy {
         Promise
             .all([qidxPromise, totalQPromise, runPromise])
             .then(([qidx, totalQ, run]) => this.questionOf = [qidx + 1, run ? 0 : totalQ]);
+    }
+
+    /** The imposter game's round and rounds, read off its state. */
+    getSpyRound() {
+        this.apiService.getGameStateInfo(this.pin).then(({ state }) => {
+            const spy = spyOf(state);
+            if (spy) {
+                this.spyRound = [spy.round + 1, spy.rounds];
+                this.questionOf = null;
+            }
+        }, () => null);
     }
 
     getCurrentRoundIndex() {

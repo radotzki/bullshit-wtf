@@ -1103,7 +1103,7 @@ export function arrivalPage(path: any): string | undefined {
     if (p.length > 80 || !/^\/[A-Za-z0-9\/_-]*$/.test(p)) {
         return undefined;
     }
-    let m = /^(\/he)?\/(join-game|present-game|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step)\/[^\/]+\/?$/.exec(p);
+    let m = /^(\/he)?\/(join-game|present-game|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step|spy)\/[^\/]+\/?$/.exec(p);
     if (m) {
         return '/' + m[2] + '/:pin';
     }

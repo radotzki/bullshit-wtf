@@ -9,7 +9,9 @@ import { GameService } from './../../services/game.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { swapToast } from './../../name-flag';
-import { packIcon } from './../../game-model';
+import { packIcon, isSpy } from './../../game-model';
+import { spyStrings } from './../spy-strings';
+import { needMoreLine, SPY_MIN } from './../spy/spy-view';
 import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_MS, packBanner, firstFriend,
     hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle, guestStartPanel } from './lobby-host';
 import { planLaterShown, planCardFirst } from './plan-later';
@@ -93,6 +95,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     private stopSoloWatch: () => void = () => { };
     t: GameStrings = gameStrings('en');
     packBanner: string = null;
+    /** An imposter game (pack 'spy'): START waits for 3 players, and there is no game alone. */
+    spyGame = false;
     packIcon = '🕎';
     /** Only on the phone whose nickname the server swapped, once: why it has a sweet name now. */
     nameToast: string = null;
@@ -268,7 +272,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         }
         this.hiddenAt = null;
         const count = (this.players || []).length;
-        if (!this.panel && startPanelDue(this.isHostView, !!(this.lobby && this.lobby.alone), count, this.playersAtHide)) {
+        const spyShort = this.spyGame && count < SPY_MIN;
+        if (!this.panel && !spyShort && startPanelDue(this.isHostView, !!(this.lobby && this.lobby.alone), count, this.playersAtHide)) {
             this.panel = startPanel(count, this.locale);
             try {
                 if (navigator.vibrate) {
@@ -318,6 +323,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             this.t = gameStrings(this.locale);
             this.runWords = runStrings(this.locale);
             this.b = bigScreenStrings(this.locale);
+            this.spyGame = isSpy({ pack });
             this.packBanner = packBanner(pack, this.locale);
             this.packIcon = packIcon(pack);
             this.showNameToast();
@@ -352,7 +358,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             return;
         }
 
-        const view = lobbyHost({
+        const hostView = lobbyHost({
             hasPresenter: this.hasPresenter,
             isPresenter: this.presenter,
             holdsHostKey: this.apiService.holdsHostKey(this.pin),
@@ -368,6 +374,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             hostSteppedMs: hostAwayMs(Date.now(), this.clockAhead, this.hostAwaySince),
             fullMs: hostAwayMs(Date.now(), this.clockAhead, this.fullSince),
         });
+        // The imposter game has no game alone (a taste): a lone host waits for friends like any lobby.
+        const view = this.spyGame && hostView.alone ? Object.assign({}, hostView, { alone: false }) : hostView;
         this.isHostView = !!view.isHost;
         this.hiddenTitle();
         if (this.panel) {
@@ -386,6 +394,9 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         this.planShown = !this.planOff && !inPortal() && planLaterShown(view, this.presenter);
         const me = (this.players || []).filter(p => !!p && ((!!this.myPid && p.pid === this.myPid) || p.host))[0];
         this.myNickname = me ? me.nickname : null;
+        if (this.spyGame) {
+            this.spyLobby(!!view.isHost || view.canStart);
+        }
         this.hostScreenHere = !!view.hostScreen;
         // The host's phone is not in yet: keep the line with the code up, also with guests in.
         if (this.hostScreenHere && hostStillToJoin(stored(() => sessionStorage, PRESSED_WITH_KEY + this.pinKey()), this.players || [])) {
@@ -401,6 +412,21 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             hasPresenter: this.hasPresenter,
             device: this.help.device,
         });
+    }
+
+    /**
+     * The imposter game's lobby: under 3 players START is off (the server refuses it too, SPY_TOO_FEW), and
+     * the line says how many more are needed; the line under it names the game, so a guest knows which it is.
+     */
+    private spyLobby(host: boolean) {
+        const t = spyStrings(this.locale);
+        const need = needMoreLine(t, (this.players || []).length, host && !this.presenter);
+        if (need) {
+            this.showStartButton = false;
+            this.panel = null;
+            this.lobby.message = need;
+        }
+        this.lobby.sub = this.lobby.sub || t.lobbyMode;
     }
 
     /**
@@ -557,6 +583,11 @@ export class GameStagingComponent implements OnInit, OnDestroy {
                 if (err && err.code === 'NOT_HOST') {
                     // Only the host's phone may start this game; the server said this is not it.
                     this.errorMsg = this.t.onlyHostStarts;
+                    return;
+                }
+                if (err && err.code === 'SPY_TOO_FEW') {
+                    // A player left between the count and the press: the imposter game needs 3.
+                    this.errorMsg = spyStrings(this.locale).needMoreGuest;
                     return;
                 }
                 reportError(err, 'startGame', { pin: this.pin });

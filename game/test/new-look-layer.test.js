@@ -95,7 +95,7 @@ test('the class is on for the pages before a game, and off for every other page'
         '/no-such-page', '/game-staging', '/c/a/b'];
     on.forEach((u) => assert.strictEqual(look.newLookAt(u), true, u));
     const off = ['/game-staging/ABCD', '/round-intro/ABCD', '/show-question/ABCD', '/show-answers/ABCD', '/reveal-the-truth/ABCD',
-        '/score-board/ABCD', '/score-board-final/ABCD', '/step/ABCD', '/c/abc123', '/he/c/abc123', '/challenge/ABCD',
+        '/score-board/ABCD', '/score-board-final/ABCD', '/step/ABCD', '/spy/ABCD', '/c/abc123', '/he/c/abc123', '/challenge/ABCD',
         '/he/challenge/ABCD?via=challenge-whatsapp', '/present-game/ABCD'];
     off.forEach((u) => assert.strictEqual(look.newLookAt(u), false, u));
     // Every route of the app is on one list or the other.

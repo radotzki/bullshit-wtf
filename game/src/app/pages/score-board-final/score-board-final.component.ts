@@ -20,7 +20,9 @@ import { happyTime } from './../../portal/portal';
 import { SOLO_RUN_LIVES } from './../../game-model';
 import { finalStrings, FinalStrings } from './final-strings';
 import { rematchMove, rematchStrings, showHostAsk } from './../../components/host-ask/host-ask';
-import { GameState, seatPicture } from './../../game-model';
+import { GameState, seatPicture, spyOf } from './../../game-model';
+import { spyStrings, SpyStrings } from './../spy-strings';
+import { awards } from './../spy/spy-view';
 import { StorageService } from './../../services/storage.service';
 import { GAMES_KEY, addGame, isRepeatGroup, parseGames } from './repeat-group';
 import { biggestBullshitters } from './biggest';
@@ -41,6 +43,9 @@ export interface FinalPlayer {
     biggest?: boolean;
     // Laughs on lies: this player wrote the game's funniest lie (the most laughed-at), with its count.
     funniest?: { text: string; laughs: number };
+    // The imposter game's awards (state.spy escapes and rightVotes): the count, for the leaders only.
+    sneakiest?: number;
+    sharpest?: number;
 }
 
 @Component({
@@ -151,6 +156,11 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
 
     /** Nobody played question 1, so the game ended there: the final screen says so. */
     idle = false;
+    /** An imposter game (its final state carries state.spy): its own lines, and none of the lies'. */
+    spyGame = false;
+    /** The imposter game ended early: fewer than 3 players were left. */
+    spyTooFew = false;
+    sw: SpyStrings = spyStrings('en');
 
     ngOnInit() {
         this.pin = this.activatedRoute.snapshot.params['pin'];
@@ -166,7 +176,8 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             this.apiService.getGameLocale(this.pin).catch(() => 'en'),
             this.apiService.getTaste(this.pin),
             this.apiService.getIdle(this.pin),
-        ]).then(([resp, highlights, from, locale, taste, idle]: any[]) => {
+            this.apiService.getGameStateInfo(this.pin).then(read => read.state, () => null),
+        ]).then(([resp, highlights, from, locale, taste, idle, state]: any[]) => {
             if (gameGone(resp)) {
                 // An old game: its players are no longer readable. The join page says "Game over".
                 this.leaveForJoinPage(locale);
@@ -176,6 +187,14 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             // The words are in the game's language from the first paint.
             this.locale = locale === 'he' ? 'he' : 'en';
             this.t = finalStrings[this.locale];
+            const spy = state && state.id === GameState.ScoreBoardFinal ? spyOf(state) : null;
+            if (spy) {
+                this.spyGame = true;
+                this.spyTooFew = spy.ended === 'tooFew';
+                this.sw = spyStrings(this.locale);
+                // "Same players, new words": the rest of the final screen's words are the same.
+                this.t = Object.assign({}, this.t, { rematchHint: this.sw.rematchHint });
+            }
             this.tasteWords = tasteStrings(this.locale);
             this.counselorWords = counselorStrings(this.locale);
             this.runWords = runStrings(this.locale);
@@ -190,7 +209,7 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             if (this.crewId) {
                 this.crewService.remember(this.crewId, this.crewName, this.myNickname);
             }
-            this.setPlayers(resp, highlights || {}, user ? user.pid : undefined);
+            this.setPlayers(resp, highlights || {}, user ? user.pid : undefined, spy);
             if (this.soloRunEnd) {
                 this.runBest = keepRunScore(this.locale, this.pin, this.taste.found);
                 if (this.runBest.isNew) {
@@ -504,7 +523,8 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
         return !!this.repeatGroup && this.hadCrew === false && !this.presenter && !this.soloTaste && !this.nextWeekOn;
     }
 
-    private setPlayers(resp, highlights: Highlights, myPid: string) {
+    private setPlayers(resp, highlights: Highlights, myPid: string, spy: any = null) {
+        const prizes = spy ? awards(spy) : { sneakiest: {}, sharpest: {} };
         const players = Object.keys(resp)
             .map((pid, i) => ({
                 pid,
@@ -530,6 +550,8 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             // Every player tied for most fooled is a biggest bullshitter; nobody when no lie fooled anyone.
             biggest: biggest.indexOf(p.pid) >= 0,
             funniest: funny[p.pid],
+            sneakiest: prizes.sneakiest[p.pid],
+            sharpest: prizes.sharpest[p.pid],
         }));
         this.winners = this.displayPlayers.filter(p => p.place === 1);
         this.mine = this.displayPlayers.find(p => p.me);

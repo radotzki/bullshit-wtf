@@ -5,6 +5,16 @@ import {
     WaitingRow, waitingRow, AnswerSelection, pickIsFor,
 } from './../game-model';
 import { About, CrewNight, aboutOf, aboutMissedOf, sentMark } from './../game-model';
+
+/** What the spyRole function answers (SpyRoleAnswer in the functions' controllers/spy.ts). */
+export interface SpyRoleAnswer {
+    step: number;
+    round: number | null;
+    role: 'word' | 'imposter' | 'wait' | null;
+    word?: string;
+    hint?: string;
+    options?: string[];
+}
 import { SessionService } from './session.service';
 import { answersList } from './answers-list';
 import { newHostKey, rememberHostKey, hostKeyFor } from './host-key';
@@ -814,6 +824,41 @@ export class ApiService {
     /** This browser holds the host key for this game (it created or replayed it). */
     holdsHostKey(pin: string): boolean {
         return !!hostKeyFor(pin.toUpperCase());
+    }
+
+    /**
+     * The imposter game (controllers/spy.ts in the functions): this phone's own role in the round on now,
+     * the word, or the imposter's hint and, when caught, the words to guess from. The seat is proven by the
+     * phone's Firebase ID token, since every phone can read every seat's pid.
+     */
+    async spyRole(pin: string): Promise<SpyRoleAnswer> {
+        pin = pin.toUpperCase();
+        return this.post<SpyRoleAnswer>('spyRole', { pin, pid: this.myPid() || null, idToken: await this.idToken() });
+    }
+
+    /** GOT IT (ready), DONE (said), VOTE NOW (voteNow), a vote (value: a pid) or the guess (value: a word). */
+    async spyAct(pin: string, act: 'ready' | 'said' | 'voteNow' | 'vote' | 'guess', value?: string): Promise<{ taken: boolean }> {
+        pin = pin.toUpperCase();
+        const body: any = { pin, pid: this.myPid() || null, idToken: await this.idToken(), act };
+        if (typeof value === 'string') {
+            body.value = value;
+        }
+        return this.post<{ taken: boolean }>('spyAct', body);
+    }
+
+    /** This browser's Firebase ID token, or null when sign-in failed (the server then takes the seat at its word). */
+    private async idToken(): Promise<string | null> {
+        try {
+            const user = await this.warmUpSignIn();
+            return user ? await user.getIdToken() : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    /** The server's time now, as this phone reckons it (clock-sync.ts), for the imposter game's timers. */
+    serverTime(): Promise<number> {
+        return this.serverNow();
     }
 
     /**
