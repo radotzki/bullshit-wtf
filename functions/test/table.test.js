@@ -296,3 +296,72 @@ test('the invitation\'s presses are counted in shares; anything else is dropped'
     // Today's ask keeps its rows.
     assert.ok(analytics.cleanShare({ content_type: 'after-game', method: 'create' }));
 });
+
+// After an imposter game the guest's table is an imposter table: both halves of the invite test then
+// name and open the same game (the other half's "start your own game" opens Create with mode=spy).
+async function spyTable(locale = 'en', options = {}) {
+    const names = locale === 'he' ? ['דנה', 'נועה', 'גיל'] : ['Dana', 'Noa', 'Gil'];
+    db.gameCounter = (db.gameCounter || 200) + 50;
+    const pin = await newGame(locale, 4, 'u1', Object.assign({ mode: 'spy' }, options));
+    for (const [i, nick] of names.entries()) await join(pin, nick, 'u' + (i + 1));
+    db.games[pin].state = { id: ScoreBoardFinal, timestamp: Date.now() };
+    const time = friday();
+    const r = await call('createTable', { pin, pid: pidOf(pin, names[1]), time, uid: 'u2' });
+    return { pin, time, r };
+}
+
+test('after an imposter game the table is an imposter table, with the game\'s rounds; its lobby opens an imposter game', async () => {
+    const { pin, r } = await spyTable();
+    assert.strictEqual(db.games[pin].pack, 'spy');
+    assert.strictEqual(r.code, 200);
+    assert.strictEqual(r.body.name, "Noa's table");
+    const t = db.crews[r.body.id];
+    assert.strictEqual(t.game, 'spy');
+    assert.strictEqual(t.totalQ, 4);
+    // The invite test's marks are the bluffing table's: campaign `table`, the guest's seat, the game it came from.
+    assert.strictEqual(t.campaign, 'table');
+    assert.strictEqual(t.from, pin);
+    assert.strictEqual(t.test, undefined);
+    const opened = await call('crewRematch', { crew: r.body.id, uid: 'u2', hostKey: 'k'.repeat(20), serverStart: true });
+    assert.strictEqual(opened.code, 200);
+    const g = db.games[opened.body.pin];
+    assert.strictEqual(g.pack, 'spy');
+    assert.strictEqual(g.totalQ, 4);
+    assert.strictEqual(g.crew, r.body.id);
+    assert.strictEqual(g.origin, 'crew');
+    assert.strictEqual(g.campaign, 'table');
+    assert.strictEqual(g.hostKey, 'k'.repeat(20));
+    assert.strictEqual(g.serverStart, true);
+    assert.strictEqual((g.qids || []).length, 0);
+});
+
+test('an imposter table from a test game is a test crew, and its games are test imposter games', async () => {
+    const { r } = await spyTable('he', { campaign: 'test' });
+    assert.strictEqual(r.body.name, 'השולחן של נועה');
+    const t = db.crews[r.body.id];
+    assert.strictEqual(t.game, 'spy');
+    assert.strictEqual(t.locale, 'he');
+    assert.strictEqual(t.test, 'test');
+    const opened = await call('crewRematch', { crew: r.body.id, uid: 'u2' });
+    const g = db.games[opened.body.pin];
+    assert.strictEqual(g.pack, 'spy');
+    assert.strictEqual(g.locale, 'he');
+    assert.strictEqual(g.campaign, 'test');
+});
+
+test('a table after a bluffing game has no game mark and still opens a bluffing game; a crew saved from an imposter game too', async () => {
+    const { r } = await table();
+    assert.strictEqual(db.crews[r.body.id].game, undefined);
+    seedQuestions();
+    const opened = await call('crewRematch', { crew: r.body.id, uid: 'u2' });
+    assert.notStrictEqual(db.games[opened.body.pin].pack, 'spy');
+    assert.ok(db.games[opened.body.pin].qids.length > 0);
+
+    // Saving the imposter group as a crew is unchanged: its Rematch plays the bluffing game.
+    const { pin } = await spyTable();
+    const saved = await call('createCrew', { pin, name: 'The Cohens', uid: 'u1' });
+    assert.strictEqual(db.crews[saved.body.id].game, undefined);
+    seedQuestions();
+    const again = await call('crewRematch', { crew: saved.body.id, uid: 'u1' });
+    assert.notStrictEqual(db.games[again.body.pin].pack, 'spy');
+});

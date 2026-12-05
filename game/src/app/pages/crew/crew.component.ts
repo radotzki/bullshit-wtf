@@ -109,7 +109,7 @@ export class CrewComponent implements OnInit, OnDestroy {
 
     /** The page's words, in the crew's language. */
     get t(): CrewStrings {
-        return crewStrings(this.locale);
+        return crewStrings(this.locale, this.crew && this.crew.game);
     }
 
     get myNickname() {

@@ -109,5 +109,6 @@ test('the Hanukkah pack: playable in both languages, its own season, its own ico
 test('a new game and a crew rematch take a pack only in a language it has questions in', () => {
     const src = f => fs.readFileSync(path.join(__dirname, '..', 'src', 'controllers', f), 'utf8');
     assert.match(src('new-game.ts'), /const pack = packFits\(options\.pack, locale\) \? options\.pack : undefined;/);
-    assert.match(src('crew.ts'), /pack: seasonalPack\(Date\.now\(\), crew\.locale \|\| 'en'\)/);
+    // An imposter table's lobby takes no pack (the imposter game has no questions); every other crew's takes its language's.
+    assert.match(src('crew.ts'), /pack: spy \? undefined : seasonalPack\(Date\.now\(\), crew\.locale \|\| 'en'\)/);
 });

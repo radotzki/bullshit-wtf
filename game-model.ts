@@ -674,6 +674,10 @@ export interface Crew {
     // A guest's table: the pin of the finished game it was made from, so a table that brought new
     // people can be told from one where the same group played again.
     from?: string;
+    // A guest's table made after an imposter game: SPY_PACK. Its lobby button and Rematch open imposter
+    // games (crewRematch), and its page says what the imposter game is. Absent on every other crew,
+    // whose games are bluffing games.
+    game?: string;
 }
 
 /** The campaign tag of a guest's table (see Crew.campaign), and of the games its lobby button opens. */

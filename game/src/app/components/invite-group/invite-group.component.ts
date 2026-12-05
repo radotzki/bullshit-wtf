@@ -59,6 +59,12 @@ export class InviteGroupComponent implements OnInit {
     @Input() best: BestLie = null;
     /** 'ask': INVITE ANOTHER GROUP on a guest's final screen. 'plan': PLAN IT FOR LATER in the lone host's lobby. */
     @Input() mode: 'ask' | 'plan' = 'ask';
+    /**
+     * The game's pack, when the page has read it already (null: none); else this reads it. After a Hanukkah
+     * game the message speaks of a Hanukkah night; after an imposter game ('spy') the ask, the sheet and
+     * the message name the imposter game, and "or start a game right now" opens it.
+     */
+    @Input() pack: string;
     /** The sheet opened (true) or closed (false): a started rematch waits for a player who is mid-send. */
     @Output() sheet = new EventEmitter<boolean>();
     /** Plan mode: the planTable function could not be reached; the lobby hides the card. */
@@ -76,8 +82,6 @@ export class InviteGroupComponent implements OnInit {
     calendarSaved: boolean;
     /** The night as it was last sent or saved: "Friday 20 November, 21:00". */
     sentWhen: string;
-    /** The game's seasonal pack: after a Hanukkah game, the message speaks of a Hanukkah night. */
-    pack: string = null;
 
     constructor(
         private router: Router,
@@ -88,7 +92,7 @@ export class InviteGroupComponent implements OnInit {
     ) { }
 
     ngOnInit() {
-        if (this.pin) {
+        if (this.pin && this.pack === undefined) {
             this.apiService.getGamePack(this.pin).then(pack => this.pack = typeof pack === 'string' ? pack : null, () => { });
         }
         if (this.plan) {
@@ -121,7 +125,7 @@ export class InviteGroupComponent implements OnInit {
     }
 
     get t(): InviteStrings {
-        return inviteWords(this.locale);
+        return inviteWords(this.locale, this.pack);
     }
 
     get rtl() {
@@ -233,7 +237,10 @@ export class InviteGroupComponent implements OnInit {
     }
 
     get googleUrl() {
-        return this.ready ? googleEventUrl(this.night, inviteEvent(this.night, this.table.id, this.table.name, this.locale)) : '';
+        if (!this.ready) {
+            return '';
+        }
+        return googleEventUrl(this.night, inviteEvent(this.night, this.table.id, this.table.name, this.locale, this.pack));
     }
 
     /**
@@ -274,7 +281,7 @@ export class InviteGroupComponent implements OnInit {
             return;
         }
         const night = this.night;
-        const ics = buildEventIcs(night, inviteEvent(night, this.table.id, this.table.name, this.locale), new Date());
+        const ics = buildEventIcs(night, inviteEvent(night, this.table.id, this.table.name, this.locale, this.pack), new Date());
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
         const a = document.createElement('a');
         a.href = url;
@@ -320,10 +327,14 @@ export class InviteGroupComponent implements OnInit {
         this.router.navigate((this.rtl ? ['he'] : []).concat(['c', this.table.id]));
     }
 
-    /** "or start a game right now": today's START MY OWN GAME, as a text link. */
+    /** "or start a game right now": today's START MY OWN GAME, as a text link (after an imposter game, that game). */
     createNow() {
         this.count('create-now');
         this.gameService.unregister();
-        this.router.navigate(['/create-game'], { queryParams: { via: INVITE_NOW_TAG, lang: this.rtl ? 'he' : 'en' } });
+        const queryParams: any = { via: INVITE_NOW_TAG, lang: this.rtl ? 'he' : 'en' };
+        if (this.pack === 'spy') {
+            queryParams.mode = 'spy';
+        }
+        this.router.navigate(['/create-game'], { queryParams });
     }
 }
