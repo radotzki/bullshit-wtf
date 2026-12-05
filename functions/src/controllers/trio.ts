@@ -4,12 +4,18 @@
  *
  * At a table of three, 45% (English) to 52% (Hebrew) of rounds fooled nobody. In a trio game
  * (trio: true) each player is offered house lies of their own (the lie helper's ideas, pickIdeas, on
- * every question, so an offer is never shared) and picks one as their decoy, with one tap on the
- * writing screen, exactly as in a pair game. Decoys are scored as in a pair game (scoring.ts): a decoy
- * that fools pays its chooser half a lie's points per player fooled, and whoever fell for it loses
- * nothing. Neutral house lies only top the table up to MIN_OPTIONS answers, counting the decoys, so the
- * pick list doesn't grow: with three lies written there are none, and each phone lists five answers
- * (the truth, the two other lies and the two other decoys), as many as today.
+ * every question, so an offer is never shared) and gets one as their decoy, choosing with one tap on
+ * the writing screen when there are two, exactly as in a pair game. Decoys are scored as in a pair game
+ * (scoring.ts): a decoy that fools pays its chooser half a lie's points per player fooled, and whoever
+ * fell for it loses nothing. Neutral house lies only top the table up to MIN_OPTIONS answers, counting
+ * the decoys, so the pick list doesn't grow: with three lies written there are none, and each phone
+ * lists five answers (the truth, the two other lies and the two other decoys), as many as today.
+ *
+ * Most questions carry three house lies, so at three players each player usually has one offer and no
+ * choice, and both halves show a phone the same five answers: the truth, two lies and two of the
+ * question's house lies. What changes is who scores when one of those house lies is picked, and the
+ * DECOY row at the reveal. So the test's read compares rounds where some pick missed the truth, and
+ * the truth share, in both halves (functions/bigquery/2026-12-trio-decoys.sql), not decoy picks alone.
  *
  * The half is drawn once at START, for games with exactly three players that are not a taste, by game:
  * one bit of a hash of the PIN with its own salt ('trio:'), independent of the pair test and of the

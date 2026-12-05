@@ -192,7 +192,7 @@ export interface GameScheme {
     // players at START, a taste, or started before the test). Readable: the first question's card says so.
     pair?: boolean;
     // Decoys at three players, a 50/50 test on three-player games, set at START (see trio.ts in the
-    // functions). true: each player also picks a decoy, as in a pair game, and neutral house lies only
+    // functions). true: each player also gets a decoy, as in a pair game, and neutral house lies only
     // top the table up to six answers. false: in the test, plays as before. Absent: not in the test.
     // Readable: the writing screen and the first question's card follow it.
     trio?: boolean;

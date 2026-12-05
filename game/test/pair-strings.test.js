@@ -131,4 +131,9 @@ test('three players: the card line, and the other two names in the chooser\'s li
     assert.ok(/^Three players/.test(en.trioIntro) && /other two/.test(en.trioIntro));
     assert.ok(/[֐-׿]/.test(he.trioIntro) && /[֐-׿]/.test(he.others));
     assert.notStrictEqual(en.trioIntro, en.intro);
+    // Each player gets a decoy (most questions give one offer, so nothing to pick), and Hebrew stays gender-neutral.
+    assert.strictEqual(en.trioIntro, 'Three players: each of you also gets a decoy. Every answer you see is the truth or a trap from the other two.');
+    assert.strictEqual(he.trioIntro, 'שלושה שחקנים: כל אחד מקבל גם פיתיון. כל תשובה שתראו היא האמת או מלכודת מהשאר.');
+    assert.strictEqual(he.others, 'השאר');
+    assert.ok(!/picks/.test(en.trioIntro) && !/בוחר/.test(he.trioIntro) && !/האחרים/.test(he.trioIntro + he.others));
 });

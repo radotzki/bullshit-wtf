@@ -33,7 +33,9 @@ export interface PairStrings {
     /**
      * Decoys at three players (a trio game in the decoy half, see trio.ts in the functions): the first
      * question's card, the word between the other two names in the chooser's lines ("Dana or Ben"), and
-     * in place of those names when they cannot be read. Every other line is the pair game's.
+     * in place of those names when they cannot be read. Every other line is the pair game's. The card
+     * says "gets", not "picks": most questions carry three house lies, so each player has one offer.
+     * Hebrew stays gender-neutral: "השאר", not "השניים האחרים".
      */
     trioIntro: string;
     or: string;
@@ -50,7 +52,7 @@ const en: PairStrings = {
     flash: names => `Your decoy fooled ${names}!`,
     fooled: (names, points) => `Your decoy fooled ${names}! ${points}`,
     friend: 'your friend',
-    trioIntro: 'Three players: each of you also picks a decoy. Every answer you see is the truth or a trap from the other two.',
+    trioIntro: 'Three players: each of you also gets a decoy. Every answer you see is the truth or a trap from the other two.',
     or: ' or ',
     others: 'the other two',
 };
@@ -67,9 +69,9 @@ const he: PairStrings = {
     flash: names => `הפיתיון שלך עבד על ${names}!`,
     fooled: (names, points) => `הפיתיון שלך עבד על ${names}! ${points}`,
     friend: 'הצד השני',
-    trioIntro: 'שלושה שחקנים: כל אחד בוחר גם פיתיון. כל תשובה שתראו היא האמת או מלכודת של השניים האחרים.',
+    trioIntro: 'שלושה שחקנים: כל אחד מקבל גם פיתיון. כל תשובה שתראו היא האמת או מלכודת מהשאר.',
     or: ' או ',
-    others: 'השניים האחרים',
+    others: 'השאר',
 };
 
 export function pairStrings(locale: string): PairStrings {
