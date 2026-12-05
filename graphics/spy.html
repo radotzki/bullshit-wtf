@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Link previews (1200x630) for the Imposter game ("המתחזה"):
+     og-spy-he / og-spy-en: the search pages /he/imposter-game and /imposter-game.
+     og-spy-invite-he / og-spy-invite-en: a join link (/join-game/<PIN>) of a game whose pack is 'spy'.
+     Same frame as the other cards in graphics/: the logo word, a kicker, a line, the orange band.
+     Drawn here, no other game's art. Render: node graphics/render-spy.js game/src/assets -->
+<link href="https://fonts.googleapis.com/css?family=Luckiest+Guy|Suez+One" rel="stylesheet">
+<style>
+html,body{margin:0;background:#888}
+.card{width:1200px;height:630px;display:flex;align-items:center;position:relative;overflow:hidden;font-family:"Luckiest Guy","Suez One",sans-serif;background:#97374e;margin-bottom:20px;color:#fff}
+.dots{position:absolute;inset:0;background:
+ radial-gradient(circle at 9% 13%,rgba(243,212,103,.45) 0 4px,transparent 5px),
+ radial-gradient(circle at 46% 7%,rgba(255,255,255,.25) 0 3px,transparent 4px),
+ radial-gradient(circle at 87% 10%,rgba(243,212,103,.4) 0 3px,transparent 4px),
+ radial-gradient(circle at 64% 40%,rgba(255,255,255,.18) 0 3px,transparent 4px),
+ radial-gradient(circle at 96% 62%,rgba(243,212,103,.35) 0 4px,transparent 5px),
+ radial-gradient(circle at 3% 60%,rgba(255,255,255,.2) 0 3px,transparent 4px)}
+.band{position:absolute;left:0;right:0;bottom:0;height:96px;background:#db7151;color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;letter-spacing:1px;text-align:center}
+.art{direction:ltr;width:370px;height:370px;margin:0 30px 90px 60px;display:block;flex:none;position:relative}
+.text{flex:1;padding-right:60px;margin-bottom:90px;position:relative}
+h1{margin:0;font-size:128px;line-height:1;color:#fff;-webkit-text-stroke:5px #f3d467;text-shadow:6px 8px 0 rgba(0,0,0,.3);font-weight:normal}
+h1.q{font-size:88px;line-height:1.02}
+.inv .kicker{font-size:46px}
+.kicker{margin:16px 0 0;font-size:54px;line-height:1.1;color:#f3d467}
+p{margin:12px 0 0;font-size:38px;line-height:1.2;color:#fff;text-wrap:balance}
+.kicker,h1{text-wrap:balance}
+.he{direction:rtl;font-family:"Suez One",sans-serif}
+.he .art{margin:0 60px 90px 30px}
+.he .text{padding-right:0;padding-left:60px}
+.he h1{font-size:136px}
+.he h1.q{font-size:120px}
+.he .kicker{font-size:56px}
+</style></head><body>
+
+<!-- Three players on their phones. Two see the secret word (the same gold card); the one in the middle,
+     in glasses and a fake moustache, sees only a "?": the imposter. -->
+<template id="imposter">
+<svg class="art" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <!-- side players: face + phone showing the word -->
+  <g stroke="#2b2523" stroke-width="7">
+    <circle cx="68" cy="150" r="50" fill="#f3d467"/>
+    <circle cx="332" cy="150" r="50" fill="#7fd1c7"/>
+  </g>
+  <g fill="#2b2523"><circle cx="52" cy="142" r="6"/><circle cx="82" cy="142" r="6"/><circle cx="318" cy="142" r="6"/><circle cx="348" cy="142" r="6"/></g>
+  <g fill="none" stroke="#2b2523" stroke-width="6" stroke-linecap="round"><path d="M52 168 Q68 180 84 168"/><path d="M316 168 Q332 180 348 168"/></g>
+  <g stroke="#2b2523" stroke-width="7" fill="#fff"><rect x="20" y="222" width="96" height="150" rx="14"/><rect x="284" y="222" width="96" height="150" rx="14"/></g>
+  <g fill="#f3d467" stroke="#2b2523" stroke-width="4"><rect x="34" y="262" width="68" height="44" rx="8"/><rect x="298" y="262" width="68" height="44" rx="8"/></g>
+  <g fill="#db7151"><rect x="44" y="278" width="48" height="12" rx="6"/><rect x="308" y="278" width="48" height="12" rx="6"/></g>
+  <g fill="#e6d9cc"><rect x="38" y="322" width="60" height="10" rx="5"/><rect x="302" y="322" width="60" height="10" rx="5"/></g>
+  <!-- the imposter, a bit bigger, in front -->
+  <circle cx="200" cy="140" r="78" fill="#fff" stroke="#2b2523" stroke-width="8"/>
+  <!-- disguise glasses -->
+  <g stroke="#2b2523" stroke-width="7" fill="#fff"><circle cx="170" cy="126" r="22"/><circle cx="230" cy="126" r="22"/></g>
+  <path d="M192 126 h16" stroke="#2b2523" stroke-width="7"/>
+  <path d="M148 120 l-18 -6 M252 120 l18 -6" stroke="#2b2523" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#2b2523"><circle cx="174" cy="130" r="7"/><circle cx="234" cy="130" r="7"/></g>
+  <!-- eyebrows, one raised -->
+  <path d="M150 96 Q170 84 190 94" fill="none" stroke="#2b2523" stroke-width="8" stroke-linecap="round"/>
+  <path d="M212 98 Q232 92 250 100" fill="none" stroke="#2b2523" stroke-width="8" stroke-linecap="round"/>
+  <!-- big nose and moustache -->
+  <path d="M200 134 q22 22 4 40 q-14 4 -20 -4" fill="#db7151" stroke="#2b2523" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M158 186 q20 -18 42 -6 q22 -12 42 6 q-22 14 -42 4 q-20 10 -42 -4z" fill="#2b2523"/>
+  <!-- the imposter's phone: no word, just "?" -->
+  <rect x="148" y="230" width="104" height="160" rx="16" fill="#fff" stroke="#2b2523" stroke-width="8"/>
+  <rect x="162" y="252" width="76" height="100" rx="10" fill="#2b2523"/>
+  <text x="200" y="336" text-anchor="middle" font-family="Luckiest Guy" font-size="84" fill="#f3d467">?</text>
+  <!-- a sweat drop -->
+  <path d="M272 72 q10 16 0 24 q-10 -8 0 -24z" fill="#7fd1c7" stroke="#2b2523" stroke-width="4"/>
+</svg></template>
+
+<!-- Search pages -->
+<div class="card he" id="spy-he"><div class="dots"></div><span data-art="imposter"></span>
+  <div class="text"><h1>המתחזה</h1><div class="kicker">מי מכם לא יודע את המילה?</div><p>כולם מקבלים מילה סודית, חוץ מאחד. כל אחד משחק מהטלפון שלו.</p></div>
+  <div class="band">3 עד 12 שחקנים · חינם · BULLSHIT.WTF</div></div>
+
+<div class="card" id="spy-en"><div class="dots"></div><span data-art="imposter"></span>
+  <div class="text"><h1>IMPOSTER</h1><div class="kicker">Who doesn't know the word?</div><p>Everyone gets the secret word but one. Each plays on their own phone.</p></div>
+  <div class="band">3 TO 12 PLAYERS · FREE · BULLSHIT.WTF</div></div>
+
+<!-- Invite (join link of a spy game). The title of the chat preview names the host; this picture
+     names the game. Words from spyShareStrings (inviteTitle, inviteText) and join-preview's "הוזמנת". -->
+<div class="card he" id="spy-invite-he"><div class="dots"></div><span data-art="imposter"></span>
+  <div class="text"><h1 class="q">מי המתחזה?</h1><div class="kicker">הוזמנת למשחק המתחזה</div><p>אחד מאיתנו לא יודע את המילה. בואו לגלות מי!</p></div>
+  <div class="band">לוחצים על הקישור ומצטרפים · BULLSHIT.WTF</div></div>
+
+<div class="card inv" id="spy-invite-en"><div class="dots"></div><span data-art="imposter"></span>
+  <div class="text"><h1 class="q">WHO'S THE IMPOSTER?</h1><div class="kicker">You're invited to a game of Imposter</div><p>One of us doesn't know the word. Come find out who!</p></div>
+  <div class="band">TAP THE LINK TO JOIN · BULLSHIT.WTF</div></div>
+
+<script>
+document.querySelectorAll('[data-art]').forEach(function (el) {
+  el.replaceWith(document.getElementById(el.getAttribute('data-art')).content.cloneNode(true));
+});
+</script>
+</body></html>

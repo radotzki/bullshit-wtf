@@ -636,3 +636,29 @@ test('the bluffing game\'s functions say nothing of the imposter game', async ()
     assert.strictEqual(r.body.code, 'NOT_SPY');
     assert.strictEqual(spy.roomIn(game(pin), Date.now()), false);
 });
+
+test('Replay of an imposter game is an imposter game: kids switch and played words carried, no bluffing draws', async () => {
+    db.questions = db.questions || {};
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa'], { pack: 'kids' });
+    await call('startGame', { pin, hostKey: KEY });
+    const played = secret(pin).used.slice();
+    assert.strictEqual(secret(pin).kids, true);
+    // The game is over (as after its last round): Replay from Dana's phone.
+    db.games[pin].state = { id: ScoreBoardFinal, timestamp: Date.now(), spy: { round: 2, rounds: 3, order: [] } };
+    const r = await call('fork', { pin, uid: 'u-dana', pid: pids.dana, hostKey: 'R'.repeat(24) });
+    assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+    const next = game(r.body.pin);
+    assert.strictEqual(next.pack, model.SPY_PACK);
+    assert.strictEqual(next.totalQ, 3);
+    assert.deepStrictEqual(next.spy, { kids: true, used: played });
+    assert.ok(!next.qids || next.qids.length === 0, 'no questions');
+    assert.strictEqual(next.coach, undefined);
+    assert.strictEqual(next.bigReveal, undefined);
+    assert.strictEqual(next.aboutUs, undefined);
+    assert.strictEqual(next.state.id, GameStaging);
+    // Its first deal plays none of the words played before.
+    await call('startGame', { pin: r.body.pin, hostKey: 'R'.repeat(24) });
+    const first = secret(r.body.pin).round;
+    assert.ok(played.indexOf(spy.wordKey(first.category, first.word)) < 0);
+    assert.strictEqual(secret(r.body.pin).kids, true);
+});

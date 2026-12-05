@@ -18,6 +18,38 @@
         opacity: 0.85;
     }
 
+    // The game switch: each game's few words beside its name; the imposter game's note and how-to card.
+    .game-switch small {
+        display: block;
+        margin-inline-start: 1.6em;
+        margin-top: -0.2em;
+        font-size: 0.65em;
+        letter-spacing: 0;
+        opacity: 0.8;
+    }
+
+    .spy-how {
+        display: block;
+        margin-top: 0.25em;
+        text-decoration: underline;
+    }
+
+    .spy-learn {
+        font-size: 0.65em;
+        letter-spacing: 0;
+        line-height: 1.4;
+        margin: 0 0 0.9em;
+
+        ol {
+            padding-inline-start: 1.2em;
+            margin-bottom: 0.4em;
+        }
+
+        li + li {
+            margin-top: 0.25em;
+        }
+    }
+
     .controls {
         background: #fff;
         padding: 20px;

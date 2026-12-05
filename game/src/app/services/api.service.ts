@@ -206,6 +206,23 @@ export class ApiService {
         return resp;
     }
 
+    /**
+     * The imposter game (new-game.ts newSpyGame in the functions): `rounds` (3 to 5) is sent as the count,
+     * and "Kids are playing" as pack 'kids', its kids' word lists. Hosted like any game: the host key,
+     * START through startGame. None of the bluffing game's tests are offered (staged reveal, About us).
+     */
+    async createSpyGame(locale: string, rounds: number, kids: boolean, campaign?: string): Promise<{ pin: string }> {
+        const { uid, waitedMs } = await this.uidWithin(SIGN_IN_WAIT_MS);
+        const hostKey = newHostKey();
+        const resp = await this.post<{ pin: string }>(`newGame`, {
+            arrival: newGameArrival(),
+            locale, count: rounds, uid, mode: 'spy', pack: kids ? 'kids' : null, campaign: campaign || null,
+            clientWaitMs: waitedMs, hostKey, serverStart: true,
+        });
+        rememberHostKey(resp && resp.pin, hostKey);
+        return resp;
+    }
+
     // The holiday the next createGame's kids game keeps (createKidsGame); taken once.
     private kidsHoliday: string;
 

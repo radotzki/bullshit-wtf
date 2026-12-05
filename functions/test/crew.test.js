@@ -179,6 +179,20 @@ test('a crew saved after Replay was pressed also claims the replayed game', asyn
     assert.strictEqual(db.games[db.games[first].fork].crew, body.id);
 });
 
+test('a crew saved from an imposter game rematches as a whole bluffing game, not one of its 3 rounds', async () => {
+    seedQuestions();
+    const pin = await playGame([['Dana', 'u1', 300], ['Avi', 'u2', 150], ['Noa', 'u3', 50]]);
+    db.games[pin].pack = 'spy';
+    db.games[pin].totalQ = 3;
+    const { body } = await call('createCrew', { pin, name: 'Spies', uid: 'u1' });
+    assert.strictEqual(db.crews[body.id].totalQ, 7);
+    const r = await call('crewRematch', { crew: body.id, uid: 'u1' });
+    assert.strictEqual(r.code, 200);
+    const g = db.games[r.body.pin];
+    assert.strictEqual(g.totalQ, 7);
+    assert.notStrictEqual(g.pack, 'spy');
+});
+
 test('Rematch makes one crew game with fresh questions, and later taps join the same lobby', async () => {
     seedQuestions();
     const first = await playGame([['Dana', 'u1', 3000], ['Avi', 'u2', 1500], ['Noa', 'u3', 200]]);

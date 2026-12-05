@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { SPY_PACK } from './../game-model';
+import { spyShareStrings } from './../pages/spy-strings';
 import { warmInviteLink } from './invite-warm';
 import { PORTAL_SHARE_STRINGS, inPortal, portalGameLink, portalInviteUrl } from '../portal/portal';
 
@@ -74,10 +76,14 @@ function ordinal(n: number) {
 @Injectable()
 export class ShareService {
 
-    strings(locale: string) {
+    /** `pack`: an imposter game (pack 'spy') invites and shares with its own words (spy-strings.ts). */
+    strings(locale: string, pack?: string) {
         const lang = locale === 'he' ? 'he' : 'en';
         // The CrazyGames version: its texts send no one to bullshit.wtf (portal/portal.ts).
-        return inPortal() ? Object.assign({}, strings[lang], PORTAL_SHARE_STRINGS[lang]) : strings[lang];
+        if (inPortal()) {
+            return Object.assign({}, strings[lang], PORTAL_SHARE_STRINGS[lang]);
+        }
+        return pack === SPY_PACK ? Object.assign({}, strings[lang], spyShareStrings(lang)) : strings[lang];
     }
 
     /**

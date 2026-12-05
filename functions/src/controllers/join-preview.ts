@@ -17,7 +17,7 @@
 //   always gets the app.
 // - The page itself is fetched from the site (Hosting's CDN), so it always names the site's current
 //   scripts. A copy is kept in memory and checked again with its ETag when it is older than SHELL_FRESH_MS.
-import { GameScheme, GameState, isPack } from '../game-model';
+import { GameScheme, GameState, isPack, SPY_PACK } from '../game-model';
 import { nameFlag, NICKNAME_MAX, SWAP_NAMES } from '../name-flag';
 import { isGameOver } from './game-over';
 import { readPart } from './old-games';
@@ -128,6 +128,29 @@ const TEXT = {
 
 type PreviewText = typeof TEXT.en;
 
+/**
+ * An imposter game's invite (pack 'spy'): its own title, line and picture's words, so a friend knows which
+ * game waits (the copy read of 26 Nov, point 3). The titles are spyShareStrings().inviteTitle's.
+ */
+const SPY_TEXT: { [locale in PreviewLocale]: PreviewText } = {
+    en: {
+        named: (host: string) => startsRightToLeft(host)
+            ? `You're invited by ${host}: who's the imposter?`
+            : `${host} invited you to play Imposter`,
+        nameless: 'Who\'s the imposter?',
+        description: (pin: string) =>
+            `Tap to join game ${pin}. One of you doesn't know the secret word: find out who. Everyone plays on their own phone. Free, no download.`,
+        alt: 'Imposter: who doesn\'t know the word?',
+    },
+    he: {
+        named: (host: string) => `מי המתחזה? ${host} מחכה לך`,
+        nameless: 'מי המתחזה?',
+        description: (pin: string) =>
+            `הקישור מצרף אותך ישר למשחק ${pin}. אחד מכם לא יודע את המילה הסודית: גלו מי. כל אחד משחק מהטלפון, בחינם ובלי הורדה.`,
+        alt: 'המתחזה: מי מכם לא יודע את המילה?',
+    },
+};
+
 // A Hanukkah-pack game's invite says so: the family group sees tonight's Hanukkah game, not a generic
 // card. Same shape as TEXT, and no question's text, so nothing is given away before the game.
 const HANUKKAH: { [locale in PreviewLocale]: PreviewText } = {
@@ -150,8 +173,11 @@ const HANUKKAH: { [locale in PreviewLocale]: PreviewText } = {
     },
 };
 
-/** The words of a game's invite: the Hanukkah pack's own, else the language's. */
+/** The words of a game's invite: the imposter game's or the Hanukkah pack's own, else the language's. */
 export function textOf(locale: PreviewLocale, pack: any): PreviewText {
+    if (pack === SPY_PACK) {
+        return SPY_TEXT[locale];
+    }
     return isPack(pack) && pack === 'hanukkah' ? HANUKKAH[locale] : TEXT[locale];
 }
 
@@ -159,6 +185,10 @@ export function textOf(locale: PreviewLocale, pack: any): PreviewText {
 export function imageOf(locale: PreviewLocale, pack: any, origin: string = SITE): string {
     if (isPack(pack) && pack === 'hanukkah') {
         return `${origin}/assets/og-hanukkah-${locale}.png`;
+    }
+    // The imposter game is no question pack (isPack), so it is named here on its own.
+    if (pack === SPY_PACK) {
+        return `${origin}/assets/og-spy-invite-${locale}.png`;
     }
     return `${origin}/assets/${locale === 'he' ? 'og-image-he.png' : 'og-image.png'}`;
 }

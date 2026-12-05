@@ -6,6 +6,7 @@ import { markHosted, markVisit, arrivalCampaign, createCampaign, preferredLocale
 import { inPortal } from '../../portal/portal';
 import { questionPacks, seasonalPack, packFits, packIcon, KIDS_PACK, chosenPack, kidsSeasonPack } from '../../game-model';
 import { CreateStrings, createStrings } from './create-strings';
+import { spyCreateStrings, SpyCreateStrings, spyLearnStrings, SpyLearnStrings } from './../spy-strings';
 
 @Component({
     standalone: false,
@@ -20,6 +21,14 @@ export class CreateGameComponent implements OnInit {
     // The page's own words: the visitor's language as they arrived. The form's pick does not change it.
     t: CreateStrings = createStrings('en');
     length = 7;
+    /** Which game: the bluffing game (the default) or the imposter game (?mode=spy picks it). */
+    mode: 'bullshit' | 'spy' = 'bullshit';
+    /** The imposter game's rounds, 3 to 5 (sent as the count). */
+    rounds = 3;
+    /** The imposter game's how-to card, opened from the switch. */
+    showHow = false;
+    s: SpyCreateStrings = spyCreateStrings('en');
+    learn: SpyLearnStrings = spyLearnStrings('en');
     loading: boolean;
     errorMsg: string;
     // The pack asked for with ?pack=, if any, and whether a pack on offer is switched on.
@@ -44,6 +53,11 @@ export class CreateGameComponent implements OnInit {
         const params = this.route.snapshot.queryParams || {};
         this.locale = params.lang === 'he' || params.lang === 'en' ? params.lang : preferredLocale();
         this.t = createStrings(this.locale);
+        // The switch and its card speak the page's language, like the rest of the page.
+        this.s = spyCreateStrings(this.t.lang);
+        this.learn = spyLearnStrings(this.t.lang);
+        // ?mode=spy: the imposter game's search pages start here with it picked.
+        this.mode = !this.portal && params.mode === 'spy' ? 'spy' : 'bullshit';
 
         this.campaign = typeof params.via === 'string' ? readCampaign(`?via=${encodeURIComponent(params.via)}`) : null;
 
@@ -86,7 +100,14 @@ export class CreateGameComponent implements OnInit {
         return this.pack ? questionPacks[this.pack].label[lang] : '';
     }
 
+    get spy(): boolean {
+        return this.mode === 'spy';
+    }
+
     submit() {
+        if (this.spy) {
+            return this.submitSpy();
+        }
         this.loading = true;
         this.errorMsg = '';
         // One pack a game: with kids playing, the kid questions take the seasonal pack's place.
@@ -116,4 +137,28 @@ export class CreateGameComponent implements OnInit {
             });
     }
 
+    /**
+     * The imposter game: its rounds as the count, "Kids are playing" as its kids switch (the kids' word
+     * lists); no seasonal pack, no questions.
+     */
+    private submitSpy() {
+        this.loading = true;
+        this.errorMsg = '';
+        // A play-test tab's games stay test games, also from the imposter page's own Start (as submit).
+        const campaign = createCampaign(this.campaign, arrivalCampaign());
+        this.apiService.createSpyGame(this.locale, this.rounds, this.kids, campaign)
+            .then(resp => {
+                this.loading = false;
+                markHosted(resp.pin);
+                markVisit('create');
+                // The nickname page in this page's language, as for the bluffing game (submit).
+                const lang = this.t.lang !== preferredLocale() ? { lang: this.t.lang } : {};
+                this.router.navigate(['/join-game', resp.pin], { queryParams: lang });
+            })
+            .catch(err => {
+                this.loading = false;
+                reportError(err, 'createGame', { locale: this.locale, count: this.rounds, mode: 'spy' });
+                this.errorMsg = this.t.error;
+            });
+    }
 }
