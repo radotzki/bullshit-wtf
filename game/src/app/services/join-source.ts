@@ -31,6 +31,16 @@ function clean(via: string): string | null {
     return known.indexOf(via) >= 0 ? via : 'other';
 }
 
+/**
+ * Whether the join page's PIN came in an invite link, not typed. The home's code box and the portal's
+ * box put a typed PIN on the address too, tagged home or pin: those stay typed, so a game that is over
+ * still says to check the PIN.
+ */
+export function pinFromLink(pinInUrl: boolean, routeVia: string): boolean {
+    const via = clean(routeVia);
+    return !!pinInUrl && via !== 'home' && via !== 'pin';
+}
+
 export function readVia(search: string): string | null {
     const match = /[?&]via=([^&#]*)/.exec(search || '');
     return match ? clean(decodeURIComponent(match[1])) : null;

@@ -20,6 +20,8 @@ export interface JoinStrings {
     join: string;
     gameOverTitle: string;
     gameOverText: (pin: string) => string;
+    // The same, for a PIN that came in an invite link: no typo to fix, so no "check the PIN".
+    gameOverLinkText: (pin: string) => string;
     rematchText: (pin: string) => string;
     justEnded: string;
     joinRematch: (pin: string) => string;
@@ -57,6 +59,7 @@ const en: JoinStrings = {
     join: 'JOIN',
     gameOverTitle: 'Game over',
     gameOverText: pin => `Game ${pin} has finished. Check the PIN and try again.`,
+    gameOverLinkText: pin => `Game ${pin} has already finished.`,
     rematchText: pin => `Its players started a new game: ${pin}.`,
     justEnded: 'If they play again, ask for the new PIN.',
     joinRematch: pin => `JOIN ${pin}`,
@@ -88,6 +91,7 @@ const he: JoinStrings = {
     join: 'הצטרפות',
     gameOverTitle: 'המשחק נגמר',
     gameOverText: pin => `המשחק ${pin} הסתיים. בדקו את הקוד ונסו שוב.`,
+    gameOverLinkText: pin => `המשחק ${pin} כבר הסתיים.`,
     rematchText: pin => `השחקנים שלו פתחו משחק חדש: ${pin}.`,
     justEnded: 'אם הם משחקים שוב, בקשו את הקוד החדש.',
     joinRematch: pin => `הצטרפות למשחק ${pin}`,

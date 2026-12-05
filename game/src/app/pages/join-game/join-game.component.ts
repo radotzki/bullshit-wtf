@@ -4,7 +4,7 @@ import { SessionService } from './../../services/session.service';
 import { ApiService } from './../../services/api.service';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { takeJoinSource, markVisit, preferredLocale } from '../../services/join-source';
+import { takeJoinSource, markVisit, preferredLocale, pinFromLink } from '../../services/join-source';
 import { CrewService } from '../../services/crew.service';
 import { crewStandings } from '../../game-model';
 import { JoinStrings, joinStrings, joinLocale, pinError } from './join-strings';
@@ -104,6 +104,15 @@ export class JoinGameComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.stopTableWatch();
+    }
+
+    /**
+     * A game that is over, reached by its invite link (not a typed PIN), with no rematch to join: the
+     * guest has no other PIN to try, so "Start your own game" comes first and TRY ANOTHER PIN goes under it.
+     */
+    get leadWithOwn(): boolean {
+        return !!this.gameOver && !this.gameOver.rematch
+            && pinFromLink(this.pinInUrl, (this.activatedRoute.snapshot.queryParams || {})['via']);
     }
 
     /** The line under the nickname heading: which holiday's game this is, if any. */

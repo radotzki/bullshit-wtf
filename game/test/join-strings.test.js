@@ -49,6 +49,8 @@ test('English visitors keep the English pages word for word', () => {
         join: 'JOIN',
         gameOverTitle: 'Game over',
         gameOverText: 'Game @@ has finished. Check the PIN and try again.',
+        // An invite link's PIN: no typo to fix (old-link-game-over.test.js).
+        gameOverLinkText: 'Game @@ has already finished.',
         rematchText: 'Its players started a new game: @@.',
         justEnded: 'If they play again, ask for the new PIN.',
         joinRematch: 'JOIN @@',
@@ -78,7 +80,7 @@ test('Hebrew visitors get every word in Hebrew, right to left', () => {
         }
     }
     // The PIN and the crew's name are shown where they belong.
-    for (const key of ['crewHeading', 'gameOverText', 'rematchText', 'joinRematch']) {
+    for (const key of ['crewHeading', 'gameOverText', 'gameOverLinkText', 'rematchText', 'joinRematch']) {
         assert.ok(all[key].indexOf('@@') >= 0, key);
     }
     assert.deepStrictEqual(Object.keys(he).sort(), Object.keys(joinStrings('en')).sort());
