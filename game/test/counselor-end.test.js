@@ -25,7 +25,7 @@ const hebrew = /[֐-׿]/;
 const latin = /[A-Za-z]/;
 
 test('a game from a group page or a counselors\' post gets the counselor\'s ending', () => {
-    for (const tag of ['peula-net', 'seo-he-youth', 'seo-he-gibush', 'bnei-akiva', 'zofim', 'pitch-he-zofim', 'pop-edu', 'wa-he-madrichim']) {
+    for (const tag of ['peula-net', 'peula-net-year', 'seo-he-youth', 'seo-he-gibush', 'bnei-akiva', 'zofim', 'pitch-he-zofim', 'pop-edu', 'wa-he-madrichim']) {
         assert.strictEqual(groupTag(tag), tag, tag);
         assert.strictEqual(groupTag(tag.toUpperCase()), tag, tag + ' in capitals');
     }
@@ -34,6 +34,8 @@ test('a game from a group page or a counselors\' post gets the counselor\'s endi
 test('a play-test of a group tag gets it too, and keeps its test tag on the saved link', () => {
     assert.strictEqual(groupTag('test-peula-net'), 'peula-net');
     assert.strictEqual(activityLink('test-peula-net'), 'https://bullshit.wtf/he/youth-group?via=test-peula-net');
+    assert.strictEqual(groupTag('test-peula-net-year'), 'peula-net-year');
+    assert.strictEqual(activityLink('test-peula-net-year'), 'https://bullshit.wtf/he/youth-group?via=test-peula-net-year');
 });
 
 test('every other game keeps the ordinary ending', () => {
@@ -47,6 +49,8 @@ test('every other game keeps the ordinary ending', () => {
 
 test('the saved link is the post\'s page with the same tag, so the day\'s game counts as the post\'s', () => {
     assert.strictEqual(activityLink('peula-net'), 'https://bullshit.wtf/he/youth-group?via=peula-net');
+    // The all-year counselors' activity.
+    assert.strictEqual(activityLink('peula-net-year'), 'https://bullshit.wtf/he/youth-group?via=peula-net-year');
     assert.strictEqual(activityLink('seo-he-youth'), 'https://bullshit.wtf/he/youth-group?via=seo-he-youth');
     assert.strictEqual(activityLink('bnei-akiva'), 'https://bullshit.wtf/he/youth-group?via=bnei-akiva');
     assert.strictEqual(activityLink('seo-he-gibush'), 'https://bullshit.wtf/he/gibush?via=seo-he-gibush');

@@ -111,6 +111,8 @@ export function counselorStrings(locale: string): CounselorStrings {
  */
 const GROUP_PAGES: { [tag: string]: string } = {
     'peula-net': '/he/youth-group',
+    // The all-year counselors' activity (its own tag, so its games count apart from the Hanukkah post's).
+    'peula-net-year': '/he/youth-group',
     'seo-he-youth': '/he/youth-group',
     'bnei-akiva': '/he/youth-group',
     'zofim': '/he/youth-group',
