@@ -832,11 +832,17 @@ and `game/`. It takes about five minutes.
 - Nothing in the game's code changes for them. **Every release adds them itself**, in its last step
   (see "Question files the release adds" below). By hand, if that step is ever refused:
   `npx firebase database:update /questions functions/data/everyday-questions-2026-11.json --instance bullshit-wtf-prod -P bullshit-wtf-prod`
-  An update writes only these 100 ids and leaves every other question as it is.
+  An update writes only these 150 ids and leaves every other question as it is.
 - **Edit these questions in the file, never in the Firebase console:** each release rewrites them.
-- `functions/test/everyday-questions.test.js` checks the shape (as for the strange facts), 50 per
-  language with ids from 01, and that no question's text, nor a truth longer than six letters in the
-  same language, repeats any other question file in `functions/data`.
+- **50 more Hebrew (December 2026):** `everyday-26-he-51..100`, in the same file and the same shape,
+  for returning Hebrew groups, who had used most of the 218 normal Hebrew questions. The id rule in
+  `load-pack-questions.js` allows two digits plus exactly one more id, `100`, so the set stays in one
+  file. Each truth's page and the sentence that backs it are in the pull request's sources file
+  (`docs/everyday-hebrew-51-100-sources.md`), not in the game file.
+- `functions/test/everyday-questions.test.js` checks the shape (as for the strange facts), 50 English
+  and 100 Hebrew with ids from 01, no longer truth twice in a language inside the file, and that no
+  question's text, nor a truth longer than six letters in the same language, repeats any other
+  question file in `functions/data`.
 - Repeats: checked by hand against every question file in the repository, the kids' set, and the
   last copy of the bank kept in git (`functions/raw-data.json`, removed in 2017). A fact added to the
   live bank by hand after that may repeat: retire the double in `retired-questions.ts`.
@@ -861,8 +867,9 @@ puts the questions of the repository's reviewed question files there itself, in 
     question with `pack: "christmas"` (see "Christmas and New Year pack" below);
   - `functions/data/kids-questions.json`, ids `kids-26-en-NN` and `kids-26-he-NN`, every question
     with `pack: "kids"` (see "Kids are playing" below);
-  - `functions/data/everyday-questions-2026-11.json`, ids `everyday-26-en-NN` and `everyday-26-he-NN`,
-    questions of the normal bank like the strange facts (see "Everyday questions: 100 more" above).
+  - `functions/data/everyday-questions-2026-11.json`, ids `everyday-26-en-NN` and `everyday-26-he-NN`
+    (plus `everyday-26-he-100`), questions of the normal bank like the strange facts (see "Everyday
+    questions: 100 more" above).
 - **What it sends:** one update (`PATCH`) to `questions.json` at the database's own address, whose
   body is exactly those files. Every key must be an id of the file it stands in, and every value a
   whole question in that id's language with that file's fields and no other, or nothing is sent for
