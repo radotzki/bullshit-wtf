@@ -1155,14 +1155,14 @@
         "lang": "he"
     },
     "everyday-26-he-56": {
-        "questionText": "את מנהרת הטמפלרים בעכו גילה ב־1994 $blank$",
-        "realAnswer": "שרברב",
+        "questionText": "את מנהרת הטמפלרים בעכו גילו ב־1994, אחרי שתושבים התלוננו על $blank$",
+        "realAnswer": "ביוב סתום",
         "fakeAnswers": [
-            "ילד ששיחק מחבואים",
-            "מדביר",
-            "חשמלאי"
+            "רעשים מוזרים בלילה",
+            "סדקים בקירות",
+            "עכברים במרתף"
         ],
-        "citation": "https://www.timeout.com/israel/attractions/templars-tunnel",
+        "citation": "https://www.israel-in-photos.com/templar-tunnel.html",
         "lang": "he"
     },
     "everyday-26-he-57": {
@@ -1254,7 +1254,7 @@
         "lang": "he"
     },
     "everyday-26-he-65": {
-        "questionText": "קודמתה של הנוטלה, שנמכרה באיטליה ב־1946, הייתה $blank$ שחותכים בסכין",
+        "questionText": "קודמתה של הנוטלה, שנוצרה באיטליה ב־1946, הייתה $blank$ שחותכים בסכין",
         "realAnswer": "גוש מוצק",
         "fakeAnswers": [
             "גלידה",
@@ -1287,14 +1287,14 @@
         "lang": "he"
     },
     "everyday-26-he-68": {
-        "questionText": "את הסטים הראשונים של רמיקוב ייצר הממציא שלו, אפרים הרצנו, ב$blank$",
+        "questionText": "בישראל, את הסטים הראשונים של רמיקוב ייצר הממציא שלו, אפרים הרצנו, ב$blank$",
         "realAnswer": "חצר הבית שלו",
         "fakeAnswers": [
             "מפעל של אסם",
             "בית כלא",
             "קיבוץ"
         ],
-        "citation": "https://en.wikipedia.org/wiki/Rummikub",
+        "citation": "https://en.wikipedia.org/wiki/Ephraim_Hertzano",
         "lang": "he"
     },
     "everyday-26-he-69": {
@@ -1309,7 +1309,7 @@
         "lang": "he"
     },
     "everyday-26-he-70": {
-        "questionText": "משפחת שטראוס התחילה ב־1936 עם שתי פרות ב$blank$",
+        "questionText": "משפחת שטראוס התחילה את דרכה עם שתי פרות ב$blank$",
         "realAnswer": "נהריה",
         "fakeAnswers": [
             "רחובות",
@@ -1420,7 +1420,7 @@
     },
     "everyday-26-he-80": {
         "questionText": "ג'וזפין קוקרן המציאה את מדיח הכלים הראשון שהצליח מסחרית, כי $blank$",
-        "realAnswer": "כלי החרסינה שלה נסדקו בשטיפה",
+        "realAnswer": "כלי החרסינה שלה נפגמו בשטיפה",
         "fakeAnswers": [
             "היא שנאה ריח של סבון",
             "רצתה לחסוך במים",
@@ -1529,14 +1529,14 @@
         "lang": "he"
     },
     "everyday-26-he-90": {
-        "questionText": "הכיפה הלבנה של היכל הספר במוזיאון ישראל מזכירה בצורתה את $blank$",
-        "realAnswer": "הכדים שבהם נמצאו המגילות",
+        "questionText": "הכיפה הלבנה של היכל הספר במוזיאון ישראל מוקפת $blank$",
+        "realAnswer": "בריכת מים",
         "fakeAnswers": [
-            "כיפת הסלע",
-            "כובע של טבח",
-            "דיונה במדבר"
+            "שדה חמניות",
+            "מבוך של שיחים",
+            "מסילה של רכבת צעצוע"
         ],
-        "citation": "https://www.britannica.com/place/Shrine-of-the-Book",
+        "citation": "https://en.wikipedia.org/wiki/Shrine_of_the_Book",
         "lang": "he"
     },
     "everyday-26-he-91": {
@@ -1595,7 +1595,7 @@
         "lang": "he"
     },
     "everyday-26-he-96": {
-        "questionText": "בגיל 16 ג'רי סיינפלד התנדב ב$blank$ בישראל",
+        "questionText": "כנער, ג'רי סיינפלד התנדב ב$blank$ בישראל",
         "realAnswer": "קיבוץ",
         "fakeAnswers": [
             "שמורת טבע",

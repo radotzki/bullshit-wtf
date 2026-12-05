@@ -1,6 +1,6 @@
 # Sources: Hebrew everyday questions 51 to 100
 
-Not shown to players. One entry per question `everyday-26-he-51` to `everyday-26-he-100` of `functions/data/everyday-questions-2026-11.json`: the truth, the page in its `citation` field, what that page says, and what was kept out of the house lies and why. Every page was read on 5 December 2026.
+Not shown to players. One entry per question `everyday-26-he-51` to `everyday-26-he-100` of `functions/data/everyday-questions-2026-11.json`: the truth, the page in its `citation` field, what that page says, and what was kept out of the house lies and why. Every page was read on 5 December 2026. After the second look the same day, eight entries were reworded or re-sourced (he-56, 65, 68, 70, 80, 90, 95, 96) and he-85 got a note.
 
 Written in Hebrew for Israeli groups who replay: everyday things, food and brands, words that came into Hebrew, Israeli places, people and pop culture, with nothing rude, scary or adult. Each truth was chosen to be short, little known and easy to lie around; school-taught place-name origins were avoided, since the question-duds read of 28 November found those are guessed too often.
 
@@ -33,10 +33,10 @@ Source says: Twice a year, before Passover and Rosh Hashanah, "the notes are rem
 House lies: רגש קטן, פרצוף מצחיק, הודעה שמחה  
 Source says: "The word emoji comes from Japanese e (絵; 'picture') + moji (文字; 'character')"; "the resemblance to the English words emotion and emoticon is purely coincidental." The lie "small emotion" is the common false guess.
 
-**he-56. שרברב** · https://www.timeout.com/israel/attractions/templars-tunnel  
-את מנהרת הטמפלרים בעכו גילה ב־1994 ____  
-House lies: ילד ששיחק מחבואים, מדביר, חשמלאי  
-Source says: Time Out Israel: "Hidden for 500 years, this well-preserved site was discovered by a local plumber in 1994." Israel-in-photos: residents "complained about clogged sewerage", "and when the plumber looked into it, he found the tunnel." Kept out of the lies: archaeologist (they came in after the find).
+**he-56. ביוב סתום** · https://www.israel-in-photos.com/templar-tunnel.html  
+את מנהרת הטמפלרים בעכו גילו ב־1994, אחרי שתושבים התלוננו על ____  
+House lies: רעשים מוזרים בלילה, סדקים בקירות, עכברים במרתף  
+Source says: Israel-in-photos: residents "complained about clogged sewerage", "and when the plumber looked into it, he found the tunnel." Time Out Israel: "this well-preserved site was discovered by a local plumber in 1994." Rewritten after the second look: the find is told two ways (a plumber, or a woman living above, as BibleWalks and Ancient Origins tell it), but both tell of a blocked sewer, so the blank is now the complaint, not who found it. Kept out of the lies: anything about a bad smell, which a blocked sewer brings.
 
 **he-57. צמח שגדל בביצות** · https://en.wikipedia.org/wiki/Marshmallow  
 המרשמלו נקרא על שם ____  
@@ -79,9 +79,9 @@ House lies: מכונת כתיבה, סוסה, ספינה
 Source says: The mudir of Qisarya "exposed Nili when he intercepted one of its carrier pigeons." Other causes are named on the page, so the question says "among other things".
 
 **he-65. גוש מוצק** · https://www.nutella.com/us/en/history  
-קודמתה של הנוטלה, שנמכרה באיטליה ב־1946, הייתה ____ שחותכים בסכין  
+קודמתה של הנוטלה, שנוצרה באיטליה ב־1946, הייתה ____ שחותכים בסכין  
 House lies: גלידה, חטיף על מקל, גבינה  
-Source says: "The sweet paste of the first recipe was shaped into a loaf that could be sliced and spread on bread"; "The knife used for cutting the Giandujot loaf into slices" (Nutella's history page). Wikipedia: "Originally sold as a solid block". The 1946 product was Giandujot, Nutella's forerunner, so the question says "Nutella's forerunner". Kept out of the lies: cake (close to a sliced loaf).
+Source says: "The sweet paste of the first recipe was shaped into a loaf that could be sliced and spread on bread"; "The knife used for cutting the Giandujot loaf into slices" (Nutella's history page, which dates the first recipe to 1946). Wikipedia (Nutella): "Originally sold as a solid block". The 1946 product was Giandujot, Nutella's forerunner, so the question says "Nutella's forerunner"; after the second look it says "created" (נוצרה) in 1946, which is what the cited page dates. Kept out of the lies: cake (close to a sliced loaf).
 
 **he-66. סופר עובד** · https://en.wikipedia.org/wiki/Shmuel_Yosef_Agnon  
 אחרי שש"י עגנון התלונן על רעש המכוניות, עיריית ירושלים סגרה את הרחוב שלו לתנועה ותלתה שלט, כי ____  
@@ -93,10 +93,10 @@ Source says: Agnon complained that "traffic noise near his home was disturbing h
 House lies: גנן של מלך צרפת, רופא צבאי, נווט בצי הצרפתי  
 Source says: "named in honor of Clément Rodier, a French missionary who first discovered and propagated the cultivar in Algeria". The page says missionary (a religious brother), not monk; the question says only that he found it in Algeria.
 
-**he-68. חצר הבית שלו** · https://en.wikipedia.org/wiki/Rummikub  
-את הסטים הראשונים של רמיקוב ייצר הממציא שלו, אפרים הרצנו, ב____  
+**he-68. חצר הבית שלו** · https://en.wikipedia.org/wiki/Ephraim_Hertzano  
+בישראל, את הסטים הראשונים של רמיקוב ייצר הממציא שלו, אפרים הרצנו, ב____  
 House lies: מפעל של אסם, בית כלא, קיבוץ  
-Source says: "He hand-made the first sets with his family in the backyard of his home." (Rummikub); "the former perfume seller developed the first sets with his family in the backyard of his home in Bat Yam." (Ephraim Hertzano)
+Source says: "the former perfume seller developed the first sets with his family in the backyard of his home in Bat Yam." (Ephraim Hertzano); "He hand-made the first sets with his family in the backyard of his home." (Rummikub). Worded "in Israel" after the second look: Kveller ("The Jewish roots of Rummikub") says he began the game in Romania and made his first sets there from recycled airplane canopies, so only the first sets made in Israel were made in the Bat Yam backyard.
 
 **he-69. עיר נמל בספרד** · https://en.wikipedia.org/wiki/Mayonnaise  
 לפי ההסבר הנפוץ, המיונז נקרא על שם ____  
@@ -104,9 +104,9 @@ House lies: ממציאה בשם מאיה, חודש מאי, תרנגולת מפו
 Source says: "A common theory is that it is named for Mahón (Maó in Catalan)". The page lists other theories, so the question says "by the common explanation".
 
 **he-70. נהריה** · https://en.wikipedia.org/wiki/Strauss_Group  
-משפחת שטראוס התחילה ב־1936 עם שתי פרות ב____  
+משפחת שטראוס התחילה את דרכה עם שתי פרות ב____  
 House lies: רחובות, פתח תקווה, הרצליה  
-Source says: The founders "immigrated in 1936 to Nahariya... and started a dairy farm" with two cows; the dairy itself came in 1939. So the question says the family started with two cows, not "a dairy in 1936".
+Source says: The founders "immigrated in 1936 to Nahariya... and started a dairy farm" with two cows; the page's timeline says "1937 – Settling in Nahariya, they buy two cows". The page gives two years, so after the second look the question names no year; both passages put the two cows in Nahariya. The dairy itself came in 1939, so the question says the family started with two cows, not with a dairy.
 
 **he-71. שעון כיס** · https://levistrauss.com/2017/01/12/pockets-full-history/  
 הכיס הקטן שבתוך הכיס הקדמי של הג'ינס נועד במקור ל____  
@@ -153,10 +153,10 @@ Source says: "Shakshuka is a word for \"mixture\" in Algerian Arabic, and \"mixe
 House lies: קוד של העיר, סימן לזכר או נקבה, ספרה מקרית  
 Source says: "Identity number (Mispar Zehut) comprising nine digits, the last of which is a check digit calculated using the Luhn algorithm".
 
-**he-80. כלי החרסינה שלה נסדקו בשטיפה** · https://lemelson.mit.edu/resources/josephine-cochrane  
+**he-80. כלי החרסינה שלה נפגמו בשטיפה** · https://lemelson.mit.edu/resources/josephine-cochrane  
 ג'וזפין קוקרן המציאה את מדיח הכלים הראשון שהצליח מסחרית, כי ____  
 House lies: היא שנאה ריח של סבון, רצתה לחסוך במים, בעלה סירב לשטוף  
-Source says: Lemelson-MIT: her fine china "would often chip when being scrubbed in the sink"; "the first commercially successful dishwashing machine". Wikipedia: "some of the heirloom dishes were chipped while being washed". Not used: the popular "servants broke her plates" and "wealthy woman" (History.com says census records don't show multiple servants, and she was in debt). Wikipedia names a second motive (to relieve housewives); no lie says that.
+Source says: Lemelson-MIT: her fine china "would often chip when being scrubbed in the sink"; "the first commercially successful dishwashing machine". Wikipedia: "some of the heirloom dishes were chipped while being washed". The truth says נפגמו (chipped), not נסדקו (cracked), after the second look. Not used: the popular "servants broke her plates" and "wealthy woman" (History.com says census records don't show multiple servants, and she was in debt). Wikipedia names a second motive (to relieve housewives); no lie says that.
 
 **he-81. אחיו של אחד המייסדים** · https://en.wikipedia.org/wiki/Mahane_Yehuda_Market  
 שכונת מחנה יהודה, שעל שמה נקרא השוק בירושלים, נקראה על שם ____  
@@ -181,7 +181,7 @@ Source says: "The name of the dish comes from the Middle High German kugel meani
 **he-85. האוקיינוס ההודי** · https://en.wikipedia.org/wiki/Rhopilema_nomadica  
 המדוזות שמגיעות בכל קיץ לחופי ישראל באו במקור מ____  
 House lies: האוקיינוס האטלנטי, הים השחור, הים הצפוני  
-Source says: Rhopilema nomadica is "indigenous to tropical warm waters of the Indian and Pacific Oceans" and reached the Mediterranean through the Suez Canal. LiveScience: it "invaded the Mediterranean from the Indian Ocean by using the Suez Canal"; "Jellyfish are a common sight off the coast of Israel during the summer". Not used: "the Red Sea" (a way through, not the origin).
+Source says: Rhopilema nomadica is "indigenous to tropical warm waters of the Indian and Pacific Oceans" and reached the Mediterranean through the Suez Canal. LiveScience: it "invaded the Mediterranean from the Indian Ocean by using the Suez Canal"; "Jellyfish are a common sight off the coast of Israel during the summer". Not used: "the Red Sea" (a way through, not the origin). The second look noted that a 2024 paper calls the native range uncertain (Indo-Pacific or the Red Sea); the Red Sea is an arm of the Indian Ocean, so the truth holds either way, and no lie is near it.
 
 **he-86. מוסקבה** · https://en.wikipedia.org/wiki/Wissotzky_Tea  
 חברת התה ויסוצקי נוסדה ב־1849 ב____  
@@ -203,10 +203,10 @@ Source says: German Wikipedia, Halli Galli: "Autor des Spiels ist Haim Shafir" (
 House lies: סערה, מטבח, מלחמה  
 Source says: "from Persian: بالاخانه, balaχanä, \"balcony\", \"upper room\"". The word reached Hebrew through Yiddish and Russian, so the question says its distant origin is Persian. Kept out of the lies: market (the Russian balagan was a fairground booth). "Upper room" is the other gloss; a player who writes it has written the truth.
 
-**he-90. הכדים שבהם נמצאו המגילות** · https://www.britannica.com/place/Shrine-of-the-Book  
-הכיפה הלבנה של היכל הספר במוזיאון ישראל מזכירה בצורתה את ____  
-House lies: כיפת הסלע, כובע של טבח, דיונה במדבר  
-Source says: Britannica: the Shrine of the Book, "whose pagoda-like dome is reminiscent of the shape of the ancient jars in which the scrolls were found in 1947." Worded "reminds by its shape", since the dome also carries a Sons of Light symbolism.
+**he-90. בריכת מים** · https://en.wikipedia.org/wiki/Shrine_of_the_Book  
+הכיפה הלבנה של היכל הספר במוזיאון ישראל מוקפת ____  
+House lies: שדה חמניות, מבוך של שיחים, מסילה של רכבת צעצוע  
+Source says: "The shrine is built as a white dome, covering a structure placed two-thirds below the ground, that is reflected in a pool of water that surrounds it." Rewritten after the second look: the old truth (the dome recalls the scroll jars, as Britannica says) was arguable, since markers at the site and other guides say the jars' lids. Kept out of the lies: a wall (the page: "Across from the white dome is a black basalt wall").
 
 **he-91. 20,000** · https://en.wikipedia.org/wiki/Ben-Gurion_House  
 בבית בן־גוריון בתל אביב יש ספרייה של כ־____ ספרים  
@@ -231,12 +231,12 @@ Source says: "Police registration plates are rectangular with red background and
 **he-95. תרנגולת** · https://www.thewrap.com/how-did-the-chicken-cross-the-euro-pop-charts-starring-in-a-metoo-music-anthem/  
 בשיר 'טוי', שזכה באירוויזיון 2018, נטע ברזילי מחקה קולות של ____  
 House lies: חתול, פרה, ברווז  
-Source says: TheWrap: "Barzilai decided to wing it, making chicken sounds throughout the track." Wikipedia (Toy): the song won the 2018 contest. The staging used lucky-cat figures but no cat sounds.
+Source says: TheWrap (5 May 2018, before the final): "Barzilai decided to wing it, making chicken sounds throughout the track." The win is on Wikipedia's page for the song (https://en.wikipedia.org/wiki/Toy_(Netta_Barzilai_song)), which says it won the 2018 contest. The staging used lucky-cat figures but no cat sounds.
 
 **he-96. קיבוץ** · https://en.wikipedia.org/wiki/Jerry_Seinfeld  
-בגיל 16 ג'רי סיינפלד התנדב ב____ בישראל  
+כנער, ג'רי סיינפלד התנדב ב____ בישראל  
 House lies: שמורת טבע, גן חיות, בית אבות  
-Source says: "At 16, he spent time volunteering in Kibbutz Sa'ar in Israel."
+Source says: "At 16, he spent time volunteering in Kibbutz Sa'ar in Israel." Worded "as a teenager" after the second look: Seinfeld himself told the Times of Israel he was 15 on the kibbutz, and another account says 17; every account has him a teenager on a kibbutz.
 
 **he-97. אני בשפת הבי"ת** · https://en.wikipedia.org/wiki/A-Ba-Ni-Bi  
 המילה 'אבניבי', מהשיר שזכה באירוויזיון 1978, היא בעצם ____  
