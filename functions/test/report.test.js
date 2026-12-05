@@ -19,7 +19,8 @@ const stand = {
     'new-game': controller(['newGame']),
     'on-answer-selection': controller(['onAnswerSelection']),
     'on-reveal-done': controller(['onRevealDone']),
-    'seat-gone': controller(['onSeatGone']),
+    // The imposter vote's look at its grace's end runs beside the gameState trigger; its faults are caught there.
+    'seat-gone': Object.assign(controller(['onSeatGone']), { onSpyVote: async () => false }),
     'join': controller(['join']),
     'fork': controller(['fork']),
     'same-table': controller(['sameTable']),

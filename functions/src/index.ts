@@ -10,7 +10,7 @@ import { openChallenge } from './controllers/challenge';
 import { onAnswerSelection } from './controllers/on-answer-selection';
 import { newPickers, eventTime } from './controllers/answer-times';
 import { onRevealDone } from './controllers/on-reveal-done';
-import { onSeatGone } from './controllers/seat-gone';
+import { onSeatGone, onSpyVote } from './controllers/seat-gone';
 import { join } from './controllers/join';
 import { fork } from './controllers/fork';
 import { sameTable } from './controllers/same-table';
@@ -707,7 +707,9 @@ exports.gameState = functions.database.ref('games/{pin}/state').onWrite(watched(
     const pin = event.params.pin;
     // Also moves old games' private parts out of phones' reach, at most once a minute for the whole
     // project (see controllers/old-games.ts): this trigger keeps no phone waiting. sweepOldGames never rejects.
-    return Promise.all([analytics.onStateChange(pin), sweepOldGames()]).then(([done]) => done);
+    // An imposter game's vote: one more look when its grace ends (controllers/seat-gone.ts onSpyVote).
+    const spyVote = onSpyVote(pin, change.after.val()).catch(e => console.error(`[PIN: ${pin}] onSpyVote failed`, e));
+    return Promise.all([analytics.onStateChange(pin), sweepOldGames(), spyVote]).then(([done]) => done);
 }));
 
 exports.onFork = functions.database.ref('games/{pin}/fork').onWrite(watched('onFork', (change, event) => {

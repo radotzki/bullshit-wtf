@@ -99,7 +99,7 @@ const spy = require(path.join(dist, 'controllers', 'spy'));
 const words = require(path.join(dist, 'controllers', 'spy-words'));
 const { advance } = require(path.join(dist, 'controllers', 'tick'));
 const { maxPhaseDuration } = require(path.join(dist, 'controllers', 'phase'));
-const { endIfEveryoneIn, onSeatGone } = require(path.join(dist, 'controllers', 'seat-gone'));
+const { endIfEveryoneIn, onSeatGone, onSpyVote } = require(path.join(dist, 'controllers', 'seat-gone'));
 const analytics = require(path.join(dist, 'controllers', 'analytics'));
 const api = require(path.join(dist, 'index'));
 
@@ -634,6 +634,15 @@ function away(pin, pidsAway) {
     db.games[pin].seen = Object.fromEntries(Object.keys(game(pin).players).map(p => [p, p in pidsAway ? Date.now() - pidsAway[p] : true]));
 }
 const LEFT = model.SPY_LEFT_MS;
+const GRACE = model.SPY_VOTE_GRACE_MS;
+/** Moves the open step's start back, as if `ms` had passed since it opened. */
+function since(pin, ms) {
+    const old = model.sentMark(game(pin).state);
+    db.games[pin].state.timestamp -= ms;
+    db.games[pin].state.deadline -= ms;
+    const mark = model.sentMark(game(pin).state);
+    Object.values(game(pin).players).forEach(p => { if (p.sent === old) p.sent = mark; });
+}
 
 test('a phone away longer than one step\'s clock is gone where phones are in hand, still at the table for "too few"', () => {
     assert.strictEqual(LEFT, model.spyDurations[SpyStep.Vote], 'one step\'s clock');
@@ -656,7 +665,7 @@ test('GOT IT doesn\'t wait for a phone that left: the others\' taps end the step
     assert.strictEqual(game(pin).state.id, SpyStep.Clues);
 });
 
-test('the vote doesn\'t wait for a phone that left; it waits for one back in hand', async () => {
+test('the vote waits the grace for a dark phone, then not for one that left; it waits for one back in hand', async () => {
     const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
     await call('startGame', { pin, hostKey: KEY });
     const imposter = secret(pin).round.imposter;
@@ -671,7 +680,11 @@ test('the vote doesn\'t wait for a phone that left; it waits for one back in han
     for (const n of voters) await act(pin, pids, n, 'vote', pids[n] === imposter ? sleeper : imposter);
     assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the sleeper is back in hand: waited for');
     await act(pin, pids, nameOf(pids, sleeper), 'vote', imposter);
-    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id), 'not waited for the phone that left');
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the phone that left is still at the table: the grace');
+    assert.strictEqual(await endIfEveryoneIn(pin), false);
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await endIfEveryoneIn(pin), true);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id), 'after the grace, not waited for the phone that left');
 });
 
 test('the seat-gone check ends the vote once the phone that left has been away one step\'s clock', async () => {
@@ -686,8 +699,120 @@ test('the seat-gone check ends the vote once the phone that left has been away o
     }
     assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the leaver\'s page is here');
     away(pin, { [leaver]: LEFT + 1000 });
+    since(pin, GRACE + 1000);
     await onSeatGone(pin, leaver, game(pin).seen[leaver]);
     assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id));
+});
+
+test('a phone dark through the talk holds the vote for the grace; it votes when it wakes and is dealt in next round', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    const dark = Object.values(pids).find(p => p !== imposter);
+    // Its screen went dark after its clue and stayed dark through the talk (60 s: past one step's clock).
+    away(pin, { [dark]: 60000 });
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote);
+    const victim = Object.values(pids).find(p => p !== imposter && p !== dark);
+    for (const p of Object.values(pids).filter(p => p !== dark)) await act(pin, pids, nameOf(pids, p), 'vote', p === imposter ? victim : imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'every phone in hand voted, but the dark one is at the table: waited for');
+    assert.strictEqual(await endIfEveryoneIn(pin), false);
+    assert.ok(spy.voteGraceLeft(game(pin), Date.now()) > 0);
+    // It wakes inside the grace (its page is back) and votes.
+    away(pin, {});
+    const r = await act(pin, pids, nameOf(pids, dark), 'vote', imposter);
+    assert.strictEqual(r.code, 200);
+    assert.strictEqual(r.body.taken, true, 'its vote is taken');
+    assert.strictEqual(game(pin).state.id, SpyStep.Guess, 'everyone voted: the vote ends at once');
+    await advance(pin, game(pin).state);              // no guess in time: the group's round
+    const s = game(pin).state;
+    assert.strictEqual(s.spy.winner, 'group');
+    assert.strictEqual(s.spy.points[dark], model.SPY_POINTS.groupWin + model.SPY_POINTS.rightVote, 'its vote counted');
+    await advance(pin, game(pin).state);
+    const next = game(pin).state;
+    assert.strictEqual(next.id, SpyStep.Role);
+    assert.ok(next.spy.order.includes(dark), 'dealt into the next round');
+    assert.strictEqual(next.spy.order.length, 5);
+});
+
+test('a phone dark past 150 s through a long talk still gets the grace, and votes when it wakes', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    away(pin, { [imposter]: model.SPY_AWAY_MS + 30000 });
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'it gave its clue: the vote, not a new deal');
+    const victim = Object.values(pids).find(p => p !== imposter);
+    for (const p of Object.values(pids).filter(p => p !== imposter)) await act(pin, pids, nameOf(pids, p), 'vote', p === victim ? imposter : victim);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'waited for inside the grace');
+    away(pin, {});
+    const r = await act(pin, pids, nameOf(pids, imposter), 'vote', victim);
+    assert.strictEqual(r.body.taken, true);
+    assert.strictEqual(game(pin).state.id, SpyStep.Result, 'everyone voted: at once');
+    assert.strictEqual(game(pin).state.spy.outcome.votes[imposter], victim, 'its vote counted');
+});
+
+test('with every phone dark through the talk, one phone that wakes and votes doesn\'t close the vote', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    const all = Object.values(pids);
+    away(pin, Object.fromEntries(all.map(p => [p, 60000])));
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'all five dark is still a table of five');
+    const [first, second, third] = all.filter(p => p !== imposter);
+    const wake = (...ps) => away(pin, Object.fromEntries(all.filter(p => !ps.includes(p)).map(p => [p, 60000])));
+    wake(first);
+    await act(pin, pids, nameOf(pids, first), 'vote', imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'no single-vote close');
+    assert.strictEqual(await endIfEveryoneIn(pin), false);
+    wake(first, second, third);
+    await act(pin, pids, nameOf(pids, second), 'vote', imposter);
+    await act(pin, pids, nameOf(pids, third), 'vote', imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'inside the grace, the dark phones are waited for');
+    // The look at the grace's end: the phones in hand have all voted, so the vote ends there.
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await onSpyVote(pin, game(pin).state), true);
+    const s = game(pin).state;
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(s.id));
+});
+
+test('a player who left doesn\'t hold the vote 45 s: only its grace, however long they have been gone', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    const leaver = Object.values(pids).find(p => p !== imposter);
+    away(pin, { [leaver]: model.SPY_AWAY_MS + 1000 });
+    await advance(pin, game(pin).state);
+    for (const p of Object.values(pids).filter(p => p !== leaver)) await act(pin, pids, nameOf(pids, p), 'vote', p === imposter ? leaver : imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'gone past 150 s, as a phone dark through a long talk: the grace');
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await endIfEveryoneIn(pin), true);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id));
+
+    const two = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin: two.pin, hostKey: KEY });
+    const imp2 = secret(two.pin).round.imposter;
+    await toTalk(two.pin, two.pids);
+    const left = Object.values(two.pids).find(p => p !== imp2);
+    away(two.pin, { [left]: 60000 });             // closed the page during the talk
+    await advance(two.pin, game(two.pin).state);
+    const opened = game(two.pin).state;
+    for (const p of Object.values(two.pids).filter(p => p !== left)) await act(two.pin, two.pids, nameOf(two.pids, p), 'vote', p === imp2 ? left : imp2);
+    assert.strictEqual(game(two.pin).state.id, SpyStep.Vote, 'inside the grace');
+    // The trigger on the vote's start looks again when the grace ends, 15 s in: not at 45 s.
+    assert.strictEqual(await onSpyVote(two.pin, opened, opened.timestamp - 60000), false, 'too far off: no look');
+    assert.strictEqual(await onSpyVote(two.pin, { id: SpyStep.Talk, timestamp: opened.timestamp }), false, 'not the vote');
+    since(two.pin, GRACE + 1000);
+    const stale = { id: SpyStep.Vote, timestamp: game(two.pin).state.timestamp - 1 };
+    assert.strictEqual(await onSpyVote(two.pin, stale), false, 'a stale start: the vote moved on, or was opened again');
+    assert.strictEqual(await onSpyVote(two.pin, game(two.pin).state), true);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(two.pin).state.id));
+    assert.ok(GRACE < model.spyDurations[SpyStep.Vote]);
 });
 
 test('an imposter who left and isn\'t caught wins the round with no points and no escape', async () => {
@@ -702,6 +827,9 @@ test('an imposter who left and isn\'t caught wins the round with no points and n
     await act(pin, pids, nameOf(pids, a), 'vote', b);
     await act(pin, pids, nameOf(pids, c), 'vote', b);
     await act(pin, pids, nameOf(pids, b), 'vote', a);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'away 60 s, still at the table: the grace');
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await endIfEveryoneIn(pin), true);
     const s = game(pin).state;
     assert.strictEqual(s.id, SpyStep.Result);
     assert.strictEqual(s.spy.winner, 'imposter');
@@ -747,8 +875,11 @@ test('the talk\'s end with the imposter away plays the vote, not a new deal; cau
     assert.deepStrictEqual(v.spy.order, order);
     assert.strictEqual(secret(pin).round.word, first.word);
     for (const p of order.filter(p => p !== first.imposter)) await act(pin, pids, nameOf(pids, p), 'vote', first.imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the dark phone gets the vote\'s grace');
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await endIfEveryoneIn(pin), true);
     const s = game(pin).state;
-    assert.strictEqual(s.id, SpyStep.Result, 'no guess to wait for, and the vote didn\'t wait for the dark phone');
+    assert.strictEqual(s.id, SpyStep.Result, 'no guess to wait for, and the vote didn\'t wait out its clock for the dark phone');
     assert.strictEqual(s.spy.winner, 'group');
     assert.strictEqual(s.spy.guess, null);
 });

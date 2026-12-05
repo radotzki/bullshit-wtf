@@ -1532,6 +1532,15 @@ export const SPY_AWAY_MS = SPY_LONGEST_STEP_MS + 30 * 1000;
 export const SPY_LEFT_MS = 45 * 1000;
 
 /**
+ * The vote comes right after the clues and the talk, where phones lie on the table and screens go dark.
+ * A long talk at a big table keeps a phone dark past SPY_AWAY_MS. So the vote closes early when every
+ * player of the round has voted, or when every phone in hand has voted and the vote has been open this
+ * long: a dark phone picked up within it still votes, and a seat that left costs the room this, not
+ * the vote's clock (spy.ts roomIn, seat-gone.ts onSpyVote).
+ */
+export const SPY_VOTE_GRACE_MS = 15 * 1000;
+
+/**
  * Points. The group's round: the imposter was voted out and missed the word; every other player of the
  * round scores. The imposter's round: not voted out (a wrong pick, a tie, no votes), or voted out and
  * guessed the word. A right vote scores on its own too, whoever wins the round.
