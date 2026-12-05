@@ -99,7 +99,7 @@ const spy = require(path.join(dist, 'controllers', 'spy'));
 const words = require(path.join(dist, 'controllers', 'spy-words'));
 const { advance } = require(path.join(dist, 'controllers', 'tick'));
 const { maxPhaseDuration } = require(path.join(dist, 'controllers', 'phase'));
-const { endIfEveryoneIn } = require(path.join(dist, 'controllers', 'seat-gone'));
+const { endIfEveryoneIn, onSeatGone } = require(path.join(dist, 'controllers', 'seat-gone'));
 const analytics = require(path.join(dist, 'controllers', 'analytics'));
 const api = require(path.join(dist, 'index'));
 
@@ -625,6 +625,199 @@ test('a speaker whose page left is passed, by the seat-gone check', async () => 
     const next = game(pin).state;
     assert.ok(next.id === SpyStep.Talk || model.spySpeaker(next) !== leaver);
     assert.ok(next.id === SpyStep.Talk || next.spy.turn > at);
+});
+
+// ---------------------------------------------------------------- a player who leaves (SPY_LEFT_MS)
+
+/** Marks seats' pages as away since `ms` ago (the database writes the time a page left), the rest here. */
+function away(pin, pidsAway) {
+    db.games[pin].seen = Object.fromEntries(Object.keys(game(pin).players).map(p => [p, p in pidsAway ? Date.now() - pidsAway[p] : true]));
+}
+const LEFT = model.SPY_LEFT_MS;
+
+test('a phone away longer than one step\'s clock is gone where phones are in hand, still at the table for "too few"', () => {
+    assert.strictEqual(LEFT, model.spyDurations[SpyStep.Vote], 'one step\'s clock');
+    assert.ok(LEFT < model.SPY_AWAY_MS);
+    const g = { players: { a: {}, b: {}, c: {}, d: {} }, seen: { a: true, b: Date.now() - LEFT + 5000, c: Date.now() - LEFT - 1000, d: Date.now() - model.SPY_AWAY_MS - 1000 } };
+    assert.deepStrictEqual(spy.inHand(g, Date.now()), ['a', 'b']);
+    assert.deepStrictEqual(spy.atTable(g, Date.now()), ['a', 'b', 'c']);
+});
+
+test('GOT IT doesn\'t wait for a phone that left: the others\' taps end the step', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    const leaver = Object.values(pids).find(p => p !== imposter);
+    away(pin, { [leaver]: LEFT - 15000 });
+    for (const n of Object.keys(pids).filter(n => pids[n] !== leaver)) await act(pin, pids, n, 'ready');
+    assert.strictEqual(game(pin).state.id, SpyStep.Role, 'away 30 s: still waited for');
+    away(pin, { [leaver]: LEFT + 1000 });
+    assert.strictEqual(await endIfEveryoneIn(pin), true);
+    assert.strictEqual(game(pin).state.id, SpyStep.Clues);
+});
+
+test('the vote doesn\'t wait for a phone that left; it waits for one back in hand', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    const [leaver, sleeper] = Object.values(pids).filter(p => p !== imposter);
+    // Through the talk both phones went dark; the sleeper picks theirs up to vote (its mark turns true).
+    away(pin, { [leaver]: 90000, [sleeper]: 90000 });
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote);
+    away(pin, { [leaver]: 90000 });
+    const voters = Object.keys(pids).filter(n => pids[n] !== leaver && pids[n] !== sleeper);
+    for (const n of voters) await act(pin, pids, n, 'vote', pids[n] === imposter ? sleeper : imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the sleeper is back in hand: waited for');
+    await act(pin, pids, nameOf(pids, sleeper), 'vote', imposter);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id), 'not waited for the phone that left');
+});
+
+test('the seat-gone check ends the vote once the phone that left has been away one step\'s clock', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    await advance(pin, game(pin).state);
+    const leaver = Object.values(pids).find(p => p !== imposter);
+    for (const n of Object.keys(pids).filter(n => pids[n] !== leaver)) {
+        await act(pin, pids, n, 'vote', pids[n] === imposter ? leaver : imposter);
+    }
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, 'the leaver\'s page is here');
+    away(pin, { [leaver]: LEFT + 1000 });
+    await onSeatGone(pin, leaver, game(pin).seen[leaver]);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id));
+});
+
+test('an imposter who left and isn\'t caught wins the round with no points and no escape', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    away(pin, { [imposter]: 60000 });
+    await advance(pin, game(pin).state);              // VOTE NOW, or the talk's clock
+    const [a, b, c] = Object.values(pids).filter(p => p !== imposter);
+    // A wrong player out: the imposter's round.
+    await act(pin, pids, nameOf(pids, a), 'vote', b);
+    await act(pin, pids, nameOf(pids, c), 'vote', b);
+    await act(pin, pids, nameOf(pids, b), 'vote', a);
+    const s = game(pin).state;
+    assert.strictEqual(s.id, SpyStep.Result);
+    assert.strictEqual(s.spy.winner, 'imposter');
+    assert.strictEqual(s.spy.points[imposter], 0);
+    assert.strictEqual(game(pin).players[imposter].score || 0, 0);
+    assert.deepStrictEqual(secret(pin).escapes || {}, {});
+});
+
+test('a player who left scores nothing for the round, even when the group wins it', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    await advance(pin, game(pin).state);
+    const [leaver, ...stay] = Object.values(pids).filter(p => p !== imposter);
+    await act(pin, pids, nameOf(pids, leaver), 'vote', imposter);
+    for (const p of stay) await act(pin, pids, nameOf(pids, p), 'vote', imposter);
+    away(pin, { [leaver]: LEFT + 1000 });
+    await act(pin, pids, nameOf(pids, imposter), 'vote', leaver);
+    assert.strictEqual(game(pin).state.id, SpyStep.Guess);
+    await advance(pin, game(pin).state);              // no guess in time: the group's round
+    const s = game(pin).state;
+    const P = model.SPY_POINTS;
+    assert.strictEqual(s.spy.winner, 'group');
+    assert.strictEqual(s.spy.points[leaver], 0);
+    assert.strictEqual(game(pin).players[leaver].score || 0, 0);
+    stay.forEach(p => assert.strictEqual(s.spy.points[p], P.groupWin + P.rightVote));
+});
+
+test('the talk\'s end with the imposter away plays the vote, not a new deal; caught, the group takes the round', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const first = secret(pin).round;
+    await toTalk(pin, pids);
+    const order = game(pin).state.spy.order;
+    assert.strictEqual(secret(pin).round.spoke, true, 'the imposter gave their clue, phone in hand');
+    // The imposter's phone locked after its clue, through a long talk at a big table: past SPY_AWAY_MS.
+    away(pin, { [first.imposter]: model.SPY_AWAY_MS + 5000 });
+    await advance(pin, game(pin).state);
+    const v = game(pin).state;
+    assert.strictEqual(v.id, SpyStep.Vote, 'the vote, not the round dealt again');
+    assert.strictEqual(v.spy.redealt, undefined);
+    assert.deepStrictEqual(v.spy.order, order);
+    assert.strictEqual(secret(pin).round.word, first.word);
+    for (const p of order.filter(p => p !== first.imposter)) await act(pin, pids, nameOf(pids, p), 'vote', first.imposter);
+    const s = game(pin).state;
+    assert.strictEqual(s.id, SpyStep.Result, 'no guess to wait for, and the vote didn\'t wait for the dark phone');
+    assert.strictEqual(s.spy.winner, 'group');
+    assert.strictEqual(s.spy.guess, null);
+});
+
+test('an imposter who left before their own clue still has the round dealt again at the talk\'s end', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const first = secret(pin).round;
+    for (const n of Object.keys(pids)) await act(pin, pids, n, 'ready');
+    const order = game(pin).state.spy.order;
+    // The imposter's page closed before their turn: their turn runs out on its clock, their phone gone.
+    away(pin, { [first.imposter]: LEFT + 1000 });
+    while (game(pin).state.id === SpyStep.Clues) {
+        const speaker = model.spySpeaker(game(pin).state);
+        if (speaker === first.imposter) await advance(pin, game(pin).state);   // the turn's clock
+        else await act(pin, pids, nameOf(pids, speaker), 'said');
+    }
+    assert.strictEqual(game(pin).state.id, SpyStep.Talk);
+    assert.strictEqual(secret(pin).round.spoke, false);
+    away(pin, { [first.imposter]: model.SPY_AWAY_MS + 1000 });
+    await advance(pin, game(pin).state);
+    const s = game(pin).state;
+    assert.strictEqual(s.id, SpyStep.Role, 'dealt again');
+    assert.strictEqual(s.spy.redealt, nameOf(pids, first.imposter));
+    assert.ok(!s.spy.order.includes(first.imposter));
+    assert.ok(order.length === s.spy.order.length + 1);
+});
+
+test('a caught imposter whose phone left is not waited for: no guess step', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    await advance(pin, game(pin).state);
+    await act(pin, pids, nameOf(pids, imposter), 'vote', Object.values(pids).find(p => p !== imposter));
+    away(pin, { [imposter]: LEFT + 1000 });
+    for (const p of Object.values(pids).filter(p => p !== imposter)) await act(pin, pids, nameOf(pids, p), 'vote', imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Result);
+    assert.strictEqual(game(pin).state.spy.winner, 'group');
+});
+
+test('the next round deals in only the phones in hand; with too few in hand, everyone at the table', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
+    await call('startGame', { pin, hostKey: KEY });
+    await toTalk(pin, pids);
+    await advance(pin, game(pin).state);
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Result);
+    const leaver = pids.eli;
+    away(pin, { [leaver]: LEFT + 1000 });
+    await advance(pin, game(pin).state);
+    const s = game(pin).state;
+    assert.strictEqual(s.id, SpyStep.Role);
+    assert.strictEqual(s.spy.round, 1);
+    assert.ok(!s.spy.order.includes(leaver), 'not dealt in');
+    assert.strictEqual(s.spy.order.length, 3);
+    assert.notStrictEqual(secret(pin).round.imposter, leaver);
+
+    // Round 2: two of the three phones dark through the vote. Fewer than 3 in hand, but 3 at the table:
+    // all three dealt in, and the game goes on (the "too few" line stays SPY_AWAY_MS).
+    await toTalk(pin, Object.fromEntries(Object.entries(pids).filter(([, p]) => p !== leaver)));
+    await advance(pin, game(pin).state);
+    await advance(pin, game(pin).state);
+    away(pin, { [leaver]: model.SPY_AWAY_MS + 1000, [pids.dana]: LEFT + 5000, [pids.ben]: LEFT + 5000 });
+    await advance(pin, game(pin).state);
+    const t = game(pin).state;
+    assert.strictEqual(t.id, SpyStep.Role, 'not ended as too few');
+    assert.strictEqual(t.spy.round, 2);
+    assert.deepStrictEqual(t.spy.order.slice().sort(), [pids.dana, pids.ben, pids.noa].sort());
 });
 
 test('the bluffing game\'s functions say nothing of the imposter game', async () => {

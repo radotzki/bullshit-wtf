@@ -23,7 +23,7 @@
  */
 import {
     GameScheme, GameState, GameStateInfo, SpyStep, SpyPublic, SpyOutcome, SpySecret, SpyRoundSecret, SpyState,
-    SPY_AWAY_MS, SPY_MIN_PLAYERS, SPY_POINTS, isSpy, isSpyStep, sentMark, spyDurations, spyOf, spyRounds, spySpeaker,
+    SPY_AWAY_MS, SPY_LEFT_MS, SPY_MIN_PLAYERS, SPY_POINTS, isSpy, isSpyStep, sentMark, spyDurations, spyOf, spyRounds, spySpeaker,
 } from '../game-model';
 import { gamesRef } from '../firebase';
 import { readGame, isMoved } from './old-games';
@@ -57,6 +57,19 @@ export function atTable(game: GameScheme, now: number): string[] {
     const seen = (game && game.seen) || {};
     return seated(game).filter(pid => typeof seen[pid] === 'number'
         ? now - seen[pid] < SPY_AWAY_MS
+        : !seatGone(game, pid, now));
+}
+
+/**
+ * The seats whose phone is in hand: away less than SPY_LEFT_MS (one step's clock). Where phones are in
+ * hand (GOT IT, the vote, the guess), at a round's points and at the next round's deal, a seat away
+ * longer has left: the room doesn't wait for it, it scores nothing, and it isn't dealt in. A phone that
+ * locked through the talk is back in hand when its player picks it up to vote (its mark turns true).
+ */
+export function inHand(game: GameScheme, now: number): string[] {
+    const seen = (game && game.seen) || {};
+    return seated(game).filter(pid => typeof seen[pid] === 'number'
+        ? now - seen[pid] < SPY_LEFT_MS
         : !seatGone(game, pid, now));
 }
 
@@ -217,14 +230,24 @@ function nickname(game: GameScheme, pid: string): string {
 }
 
 /**
- * Deals round `index`: the players here, a new imposter and word, the clue order. Under SPY_MIN_PLAYERS
- * here, the game ends instead, at the scores so far. `redealt`: the nickname of the imposter who left.
+ * Deals round `index`: a new imposter and word, the clue order. Under SPY_MIN_PLAYERS at the table, the
+ * game ends instead, at the scores so far. Who is dealt in:
+ * - 'lobby': the seats here in the lobby (present);
+ * - 'next': the next round, from the Result: the phones in hand (inHand), so a seat that left during
+ *   the round is not dealt in and waited for again. If that leaves under SPY_MIN_PLAYERS while the
+ *   table still has them (a phone locked through the vote), everyone at the table is dealt in instead:
+ *   a dark phone is better than an ended game;
+ * - 'again': the same round dealt again because its imposter left (`redealt`, their nickname), during
+ *   GOT IT or the clues, where phones lie on the table: everyone at the table (atTable).
  */
-function deal(game: GameScheme, index: number, rng: Rng, now: number, redealt?: string, fromLobby = false): Partial<GameScheme> {
-    const players = fromLobby ? present(game, now) : atTable(game, now);
-    if (players.length < SPY_MIN_PLAYERS) {
+function deal(game: GameScheme, index: number, rng: Rng, now: number, who: 'lobby' | 'next' | 'again', redealt?: string)
+    : Partial<GameScheme> {
+    const table = who === 'lobby' ? present(game, now) : atTable(game, now);
+    if (table.length < SPY_MIN_PLAYERS) {
         return final(game, now, 'tooFew');
     }
+    const held = inHand(game, now).filter(pid => table.indexOf(pid) >= 0);
+    const players = who === 'next' && held.length >= SPY_MIN_PLAYERS ? held : table;
     const secret = secretOf(game);
     const imposter = pickImposter(players, rng);
     const { category, word } = pickWord(spyList(game.locale, !!secret.kids), secret.used, lastCategory(secret), rng);
@@ -278,7 +301,11 @@ function nextTurn(game: GameScheme, order: string[], from: number, now: number):
     return -1;
 }
 
-/** The round's end: points on the players' scores, the awards' counts, and the Result step. */
+/**
+ * The round's end: points on the players' scores, the awards' counts, and the Result step. A player of
+ * the round whose phone has left (not inHand) scores nothing, and an imposter who left gets no escape:
+ * nobody wins a round from outside the room. The round's winner is still the vote's.
+ */
 function result(game: GameScheme, outcome: SpyOutcome, guess: string | null, now: number): Partial<GameScheme> {
     const secret = secretOf(game);
     const round = secret.round;
@@ -286,6 +313,8 @@ function result(game: GameScheme, outcome: SpyOutcome, guess: string | null, now
     const category = categoryOf(game, round);
     const guessRight = outcome.caught && sameWord(guess, round.word);
     const { winner, points } = roundPoints(order, round.imposter, outcome, guessRight);
+    const held = inHand(game, now);
+    order.filter(pid => held.indexOf(pid) < 0).forEach(pid => points[pid] = 0);
     const before = spyOf(game.state);
     const spy: SpyPublic = {
         round: before.round,
@@ -302,7 +331,7 @@ function result(game: GameScheme, outcome: SpyOutcome, guess: string | null, now
         points,
     };
     const escapes = Object.assign({}, secret.escapes || {});
-    if (winner === 'imposter') {
+    if (winner === 'imposter' && held.indexOf(round.imposter) >= 0) {
         escapes[round.imposter] = (escapes[round.imposter] || 0) + 1;
     }
     const rightVotes = Object.assign({}, secret.rightVotes || {});
@@ -336,7 +365,7 @@ export function spyStep(pin: string, game: GameScheme, rng: Rng = Math.random, n
             // Thrown, so advance() gives the lobby back: START stays possible once a third player is in.
             throw { message: `The imposter game needs at least ${SPY_MIN_PLAYERS} players`, code: 'SPY_TOO_FEW' };
         }
-        return Object.assign(deal(game, 0, rng, now, undefined, true), { totalQ: rounds(game) });
+        return Object.assign(deal(game, 0, rng, now, 'lobby'), { totalQ: rounds(game) });
     }
 
     if (!isSpyStep(id) || !spyOf(game.state)) {
@@ -349,14 +378,19 @@ export function spyStep(pin: string, game: GameScheme, rng: Rng = Math.random, n
     const round = secret.round;
     const here = atTable(game, now);
 
-    // Before the vote is counted: a round whose imposter left is dealt again, and a table under
-    // SPY_MIN_PLAYERS ends. From the vote on, the round plays out with whoever is here.
+    // Before the vote: a table under SPY_MIN_PLAYERS ends, and a round whose imposter left is dealt again.
+    // But not at the talk's end for an imposter who gave their clue with the phone in hand (round.spoke):
+    // a phone locked from its own clue through a long talk at a big table looks the same as one that
+    // left, and the clues are said. So the vote is played: phones are back in hand then, an absent
+    // imposter caught by the vote gives the group the round (no guess to wait for), and one not caught
+    // scores nothing (result).
     if (id === SpyStep.Role || id === SpyStep.Clues || id === SpyStep.Talk) {
         if (here.length < SPY_MIN_PLAYERS) {
             return final(game, now, 'tooFew');
         }
-        if (!round || here.indexOf(round.imposter) < 0) {
-            return deal(game, spy.round, rng, now, round ? nickname(game, round.imposter) : undefined);
+        const voteAnyway = id === SpyStep.Talk && !!round && round.spoke === true;
+        if (!voteAnyway && (!round || here.indexOf(round.imposter) < 0)) {
+            return deal(game, spy.round, rng, now, 'again', round ? nickname(game, round.imposter) : undefined);
         }
     }
 
@@ -365,10 +399,14 @@ export function spyStep(pin: string, game: GameScheme, rng: Rng = Math.random, n
         case SpyStep.Clues: {
             const from = id === SpyStep.Role ? 0 : (spy.turn || 0) + 1;
             const turn = nextTurn(game, spy.order, from, now);
-            if (turn < 0) {
-                return { state: stepState(SpyStep.Talk, { round: spy.round, rounds: spy.rounds, order: spy.order }, now) };
+            const next: { [path: string]: any } = turn < 0
+                ? { state: stepState(SpyStep.Talk, { round: spy.round, rounds: spy.rounds, order: spy.order }, now) }
+                : { state: stepState(SpyStep.Clues, { round: spy.round, rounds: spy.rounds, order: spy.order, turn }, now) };
+            // The imposter's own clue turn ends: was their phone in hand (see round.spoke)?
+            if (id === SpyStep.Clues && spySpeaker(game.state) === round.imposter) {
+                next['spy/round/spoke'] = inHand(game, now).indexOf(round.imposter) >= 0;
             }
-            return { state: stepState(SpyStep.Clues, { round: spy.round, rounds: spy.rounds, order: spy.order, turn }, now) };
+            return next as Partial<GameScheme>;
         }
 
         case SpyStep.Talk:
@@ -376,7 +414,8 @@ export function spyStep(pin: string, game: GameScheme, rng: Rng = Math.random, n
 
         case SpyStep.Vote: {
             const outcome = tallyVotes(round.votes, spy.order, round.imposter);
-            if (outcome.caught && here.indexOf(round.imposter) >= 0) {
+            // The guess waits only for an imposter whose phone is in hand.
+            if (outcome.caught && inHand(game, now).indexOf(round.imposter) >= 0) {
                 return {
                     state: stepState(SpyStep.Guess, {
                         round: spy.round, rounds: spy.rounds, order: spy.order, outcome, imposter: round.imposter,
@@ -395,7 +434,7 @@ export function spyStep(pin: string, game: GameScheme, rng: Rng = Math.random, n
             if (spy.round + 1 >= spy.rounds) {
                 return final(game, now);
             }
-            return deal(game, spy.round + 1, rng, now);
+            return deal(game, spy.round + 1, rng, now, 'next');
     }
     return undefined;
 }
@@ -509,10 +548,12 @@ const actStep: { [act: string]: number } = {
 };
 
 /**
- * Whether the room is in for the step the game is on, so it may end before its clock: everyone here
- * tapped GOT IT (Role) or voted (Vote); the speaker is gone (Clues); more than half of the round's
- * players here tapped VOTE NOW (Talk); the caught imposter guessed or is gone (Guess). `marks` are
- * the seats' sent marks as they are now (players/<pid>/sent, see sentMark).
+ * Whether the room is in for the step the game is on, so it may end before its clock: everyone whose
+ * phone is in hand tapped GOT IT (Role) or voted (Vote); the speaker has left the table (Clues); more
+ * than half of the round's players at the table tapped VOTE NOW (Talk); the caught imposter guessed or
+ * their phone is not in hand (Guess). Where phones are in hand, a seat away SPY_LEFT_MS is not waited
+ * for; through the clues and the talk, where phones lie on the table, only one away SPY_AWAY_MS.
+ * The marks are the seats' sent marks as they are now (players/<pid>/sent, see sentMark).
  */
 export function roomIn(game: GameScheme, now: number): boolean {
     const id = game && game.state && game.state.id;
@@ -520,22 +561,24 @@ export function roomIn(game: GameScheme, now: number): boolean {
     if (!isSpy(game) || !isSpyStep(id) || !spy) {
         return false;
     }
-    const here = atTable(game, now).filter(pid => spy.order.indexOf(pid) >= 0);
+    const ofRound = (list: string[]) => list.filter(pid => spy.order.indexOf(pid) >= 0);
+    const here = ofRound(atTable(game, now));
+    const held = ofRound(inHand(game, now));
     const mark = sentMark(game.state);
-    const marked = here.filter(pid => game.players[pid].sent === mark);
+    const marked = (list: string[]) => list.filter(pid => game.players[pid].sent === mark);
     const round = game.spy && game.spy.round;
     switch (id) {
         case SpyStep.Role:
         case SpyStep.Vote:
-            return here.length > 0 && marked.length === here.length;
+            return held.length > 0 && marked(held).length === held.length;
         case SpyStep.Clues: {
             const speaker = spySpeaker(game.state);
             return !!speaker && here.indexOf(speaker) < 0;
         }
         case SpyStep.Talk:
-            return here.length > 0 && marked.length * 2 > here.length;
+            return here.length > 0 && marked(here).length * 2 > here.length;
         case SpyStep.Guess:
-            return !!round && (typeof round.guess === 'string' || here.indexOf(round.imposter) < 0);
+            return !!round && (typeof round.guess === 'string' || held.indexOf(round.imposter) < 0);
     }
     return false;
 }

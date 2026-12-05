@@ -182,3 +182,19 @@ test('a seasonal banner costs a computer host no height: a chip on the count\'s 
     assert.match(wide, /\.pack-chip \{\s*display: inline-block;[\s\S]*?font-size: 16px;/);
     assert.match(scss, /\n\.pack-chip \{\s*display: none;\s*\}/);
 });
+
+test('a lone host in an imposter lobby gets the inline invite and the nudge, but no game alone', () => {
+    const dir = path.join(__dirname, '..', 'src', 'app', 'pages', 'game-staging');
+    const src = fs.readFileSync(path.join(dir, 'game-staging.component.ts'), 'utf8');
+    const html = fs.readFileSync(path.join(dir, 'game-staging.component.html'), 'utf8');
+    // The lobby's own alone stays false in an imposter lobby (no start-alone link, no game alone)...
+    assert.match(src, /const view = this\.spyGame && hostView\.alone \? Object\.assign\(\{\}, hostView, \{ alone: false \}\) : hostView;/);
+    assert.match(html, /<div \*ngIf="lobby\?\.alone" class="start-alone"/);
+    // ...while the invite and the nudge follow the real one.
+    assert.match(src, /this\.inviteAlone = !!hostView\.alone;/);
+    assert.match(src, /this\.updateNudge\(this\.inviteAlone\);/);
+    assert.match(html, /<app-invite \*ngIf="!presenter" [^>]*\[inline\]="inviteAlone \|\| !!help\?\.show"/);
+    assert.match(html, /\[compact\]="!!help\?\.show && !inviteAlone"/);
+    // No "Two can play" under "one more player needed": that line is the bluffing game's.
+    assert.match(src, /this\.spyGame \? loneHostStrings\(this\.locale\)\.best : bestLine\(count, this\.locale\)/);
+});

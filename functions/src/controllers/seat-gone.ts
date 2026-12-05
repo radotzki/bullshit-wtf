@@ -1,4 +1,4 @@
-import { GameState, isSpy, isSpyStep } from '../game-model';
+import { GameState, SPY_LEFT_MS, isSpy, isSpyStep } from '../game-model';
 import { readGame, isMoved } from './old-games';
 import { advance } from './tick';
 import { everyoneSent, leftOutGuardWait, revealEndWait, GONE_MS } from './seats';
@@ -23,17 +23,29 @@ export const SEAT_GONE_MAX_WAIT_MS = 60 * 1000;
  * left, and ends the phase if everyone still waited for is in. A phone that is back by then has set its
  * mark to true again, and is waited for as before. `mark` is the value written; true (a page that is
  * here) does nothing.
+ * The imposter game waits for a seat whose phone is in hand until it has been away SPY_LEFT_MS (spy.ts
+ * inHand), so in an imposter game that the first look did not move on, it looks once more then.
  */
 export async function onSeatGone(pin: string, pid: string, mark: any, now = Date.now()) {
     if (typeof mark !== 'number' || !pin || !pid) {
         return;
     }
-    const wait = mark + GONE_MS + margin - now;
-    // A mark far in the past (written again by an old page) or the future (clock trouble): look now.
-    if (wait > 0 && wait <= GONE_MS + margin) {
-        await sleep(wait);
+    pin = pin.toUpperCase();
+    // Sleeps until the seat has been gone `ms`; a mark far in the past (written again by an old page) or
+    // the future (clock trouble): looks now.
+    const until = async (ms: number, from: number) => {
+        const wait = mark + ms + margin - from;
+        if (wait > 0 && wait <= ms + margin) {
+            await sleep(wait);
+        }
+    };
+    await until(GONE_MS, now);
+    const first = await lookOnce(pin);
+    if (first.moved || !first.spy) {
+        return first.moved;
     }
-    return endIfEveryoneIn(pin.toUpperCase());
+    await until(SPY_LEFT_MS, Date.now());
+    return endIfEveryoneIn(pin);
 }
 
 /**
@@ -44,9 +56,14 @@ export async function onSeatGone(pin: string, pid: string, mark: any, now = Date
  * and with the other checks. Returns whether it moved the game on.
  */
 export async function endIfEveryoneIn(pin: string, waited = false): Promise<boolean> {
+    return (await lookOnce(pin, waited)).moved;
+}
+
+/** endIfEveryoneIn, also saying whether the game is an imposter game in a step of its own. */
+async function lookOnce(pin: string, waited = false): Promise<{ moved: boolean; spy: boolean }> {
     const game = await readGame(pin);
     if (!game || !game.state || isMoved(game)) {
-        return false;
+        return { moved: false, spy: false };
     }
     const now = Date.now();
     const id = game.state.id;
@@ -58,21 +75,23 @@ export async function endIfEveryoneIn(pin: string, waited = false): Promise<bool
         wait = everyoneSent(game, playerPicks(game), now) ? leftOutGuardWait(game, now) : undefined;
     } else if (id === GameState.RevealTheTruth) {
         wait = revealEndWait(game, now);
-    } else if (isSpy(game) && isSpyStep(id)) {
+    }
+    const spy = isSpy(game) && isSpyStep(id);
+    if (spy) {
         // The imposter game (spy.ts): everyone still here is in, or the speaker who left is passed.
         wait = roomIn(game, now) ? 0 : undefined;
     }
     if (wait === undefined) {
-        return false;
+        return { moved: false, spy };
     }
     if (wait > 0) {
         if (waited || wait > SEAT_GONE_MAX_WAIT_MS) {
-            return false;
+            return { moved: false, spy };
         }
         await sleep(wait + margin);
-        return endIfEveryoneIn(pin, true);
+        return lookOnce(pin, true);
     }
     console.log(`[PIN: ${pin}] Everyone still here is in; not waiting for a seat that is gone`);
     await advance(pin, game.state);
-    return true;
+    return { moved: true, spy };
 }

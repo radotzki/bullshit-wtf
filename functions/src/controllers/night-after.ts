@@ -16,8 +16,11 @@
 // - Only a game that reached its final scoreboard with 2 or more players gets a recap; a taste, a game
 //   that died in the lobby or mid-game, a stale one and a game in its first minutes after the end with an
 //   open rematch lobby keep today's page (the rematch comes first, as before).
+// - An imposter game (pack spy) has no lies: its recap says so (game 'spy'), counts rounds, and in place of
+//   the lies each row counts the rounds that player got away with as the imposter (the final screen's
+//   "sneakiest imposter" count), and the most of them marks the sneakiest; no lie of the night.
 import { createHash } from 'crypto';
-import { GameScheme, GameState, Highlights, finalPlaces, isTestCampaign } from '../game-model';
+import { GameScheme, GameState, Highlights, finalPlaces, isSpy, isTestCampaign } from '../game-model';
 import { nameFlag } from '../name-flag';
 import { hostOf, shownName } from './join-preview';
 
@@ -43,7 +46,10 @@ export interface RecapRow {
     name: string;
     score: number;
     place: number;
-    /** Players fooled by this player's lies over the whole game (the final screen's count). */
+    /**
+     * Players fooled by this player's lies over the whole game (the final screen's count). In an imposter
+     * game: the rounds this player got away with as the imposter.
+     */
     fooled: number;
     biggest?: boolean;
 }
@@ -62,7 +68,10 @@ export interface NightAfter {
     rows: RecapRow[];
     /** Players at the table (rows may be cut at RECAP_ROWS). */
     played: number;
+    /** Questions, or an imposter game's rounds. */
     questions: number;
+    /** An imposter game: the page speaks of the imposter game, and its buttons start one. */
+    game?: 'spy';
     /** Every time anyone fell for a player's lie, summed over the game. */
     fooledTotal: number;
     /** The lie that fooled the most players, its count and its writer's nickname; null when none may be shown. */
@@ -88,6 +97,14 @@ function seats(game: GameScheme): string[] {
     const players = game && game.players && typeof game.players === 'object' ? game.players : {};
     return Object.keys(players).filter(k => players[k] && typeof players[k] === 'object'
         && typeof players[k].nickname === 'string' && players[k].nickname.trim() !== '');
+}
+
+/** An imposter game's escapes per seat: the server's own count, else the final screen's. */
+function spyEscapes(game: GameScheme): { [pid: string]: number } {
+    const own = game.spy && game.spy.escapes;
+    const shown = game.state && (game.state as any).spy && (game.state as any).spy.escapes;
+    const e = own && typeof own === 'object' ? own : shown && typeof shown === 'object' ? shown : {};
+    return e;
 }
 
 /** The lie of the night: the players' best lies, most fooled first; the first one the filter passes. */
@@ -134,8 +151,12 @@ export function nightAfter(pin: string, game: GameScheme, now: number, uid?: any
     if (pids.length < 2) {
         return null;
     }
-    const highlights: Highlights = game.highlights || {};
-    const fooledBy = (p: string) => highlights[p] ? Number(highlights[p].total) || 0 : 0;
+    const spy = isSpy(game);
+    const highlights: Highlights = spy ? {} : game.highlights || {};
+    const escapes = spy ? spyEscapes(game) : {};
+    const fooledBy = spy
+        ? (p: string) => Number(escapes[p]) || 0
+        : (p: string) => highlights[p] ? Number(highlights[p].total) || 0 : 0;
     const order = pids.slice().sort((a, b) => (Number(game.players[b].score) || 0) - (Number(game.players[a].score) || 0)
         || (a < b ? -1 : 1));
     const places = finalPlaces(order.map(p => Number(game.players[p].score) || 0));
@@ -159,6 +180,9 @@ export function nightAfter(pin: string, game: GameScheme, now: number, uid?: any
         fooledTotal: order.reduce((n, p) => n + fooledBy(p), 0),
         lie: lieOfTheNight(game, highlights),
     };
+    if (spy) {
+        recap.game = 'spy';
+    }
     if (typeof game.crew === 'string' && /^[a-z0-9]{1,32}$/i.test(game.crew)) {
         recap.crew = game.crew;
     }

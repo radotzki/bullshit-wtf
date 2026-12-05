@@ -694,8 +694,9 @@ exports.onRevealDone = functions.database.ref('games/{pin}/revealDone').onWrite(
 }));
 
 // A seat's page went away (the database marks the time in games/{pin}/seen/{pid}): once it has been
-// gone 20 seconds, end the phase if everyone still here is in (see controllers/seat-gone.ts).
-// It waits those 20 seconds, and at most a minute more, hence the longer timeout.
+// gone 20 seconds, end the phase if everyone still here is in (see controllers/seat-gone.ts); an imposter
+// game's step looks again at 45 seconds (SPY_LEFT_MS). It waits those, and at most a minute more, hence the
+// longer timeout.
 exports.onSeatGone = functions
     .runWith({ timeoutSeconds: 120, memory: '128MB' })
     .database.ref('games/{pin}/seen/{pid}').onWrite(watched('onSeatGone', (change, context) => {
