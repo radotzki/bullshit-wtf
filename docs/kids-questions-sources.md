@@ -507,3 +507,305 @@ Source says: Birds "constitute the only known living dinosaurs"; "Birds are the 
 A popcorn kernel pops because the tiny bit of ____ inside it turns into steam  
 House lies: sugar, salt, electricity  
 Source says: "As the oil and water in the kernel are heated, they turn into steam." Kept out of the lies: oil and air.
+
+Added 5 December 2026 for the Hanukkah nights, so a family that plays every evening keeps getting kid questions: en-51 to en-80 and he-51 to he-80. Every cited page was opened and read on 5 December 2026, and each house lie checked against it and against what popular sites repeat. No blank sets a lower or upper limit (no "at least", "up to" or "can last"). Each was checked for a repeat of its fact by searching every question file in the repository, in both languages, and the old bank kept in git (functions/raw-data.json, removed in 2017); the live bank outside the repository could not be searched. The English follows the rule above (no word that differs between American and British children, no miles or kilometres). The Hebrew questions are written in Hebrew for Israeli children, about different facts from the English ones. Their sources are English pages, as before: this session could not open the Hebrew Wikipedia.
+
+**en-51. stomach** · https://en.wikipedia.org/wiki/Starfish  
+A sea star eats by pushing its ____ out of its body and around its food  
+House lies: tongue, heart, eyes  
+Source says: "the cardial stomach can be everted from the organism's body to engulf and digest food". The page also gives sea stars a heart and eyespots at the ends of the arms, so the lies are things they have but never push out.
+
+**en-52. berry** · https://en.wikipedia.org/wiki/Avocado  
+Scientists say an avocado is really a big ____ with one seed inside  
+House lies: nut, root, kind of bean  
+Source says: The fruit is a "single-seeded berry, due to the imperceptible endocarp covering the seed". Kept out of the lies: drupe (the page names it as what the avocado is not, but a parent could argue it).
+
+**en-53. dimples** · https://en.wikipedia.org/wiki/Golf_ball  
+Most golf balls have about 300 to 500 little ____ on them  
+House lies: stripes, stars, stitches  
+Source says: "Most modern golf balls have about 300–500 dimples, though there have been balls with more than 1000 dimples." Kept out of the lies: holes (dimples are often called little holes), and bars or lines (practice balls carry a few printed ones).
+
+**en-54. silver** · https://en.wikipedia.org/wiki/Olympic_medal  
+Olympic gold medals today are made mostly of ____  
+House lies: gold, copper, chocolate  
+Source says: The gold medal "is composed at least 92.5% of silver, plated with 6 grams of gold." Copper is the bronze medal's metal ("97% copper"). The question says "today": early gold medals were solid gold.
+
+**en-55. bee** · https://en.wikipedia.org/wiki/Bee_hummingbird  
+The smallest living bird in the world is called the ____ hummingbird  
+House lies: ant, button, thumb  
+Source says: "The bee hummingbird is the smallest living bird." Its other names on the page are zunzuncito and Helena hummingbird.
+
+**en-56. snakes** · https://en.wikipedia.org/wiki/Fauna_of_Ireland  
+Ireland has no ____ living in the wild  
+House lies: foxes, frogs, hedgehogs  
+Source says: "In reality, no species of snake ever inhabited Ireland". The lies all live wild there: "the red fox, European hedgehog, stoat, otter, pygmy shrew, and badger are common"; "the common European brown frog, the smooth newt, and the natterjack toad." Kept out of the lies: rabbits and other animals that people brought to Ireland ("no wild" would still be false, but a parent could argue about native).
+
+**en-57. 32** · https://en.wikipedia.org/wiki/Telstar_(ball)  
+The classic black-and-white ball first used at the 1970 World Cup is made of ____ patches  
+House lies: 64, 50, 100  
+Source says: The Telstar is a ball "consisting of 12 black pentagonal and 20 white hexagonal panels". Kept out of the lies: 12 and 20 (the counts of each shape), and 8 or fewer (some modern balls have that many panels).
+
+**en-58. bean** · https://en.wikipedia.org/wiki/Kangaroo  
+A newborn baby kangaroo is about the size of a ____  
+House lies: tennis ball, cat, loaf of bread  
+Source says: "When the joey is born, it is about the size of a lima bean."
+
+**en-59. five** · https://en.wikipedia.org/wiki/Bee  
+A honeybee has ____ eyes  
+House lies: four, eight, twelve  
+Source says: "A pair of large compound eyes which cover much of the surface of the head." / "Between and above these are three small simple eyes (ocelli)". Kept out of the lies: two (many people say a bee has two big eyes) and thousands (the compound eyes are made of many tiny parts).
+
+**en-60. 60%** · https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body  
+About ____ of a grown-up's body is water  
+House lies: 10%, 25%, 95%  
+Source says: "Up to 60% of the human adult body is water." (US Geological Survey). Wikipedia's Body water page gives 65% on average, and studies of 58% for men and 48% for women. The lies are far from every figure given.
+
+**en-61. tooth** · https://en.wikipedia.org/wiki/Narwhal  
+A narwhal's long spiral tusk is really a giant ____  
+House lies: horn, nose, fin  
+Source says: The tusk "is a canine tooth that projects from the left side of the upper jaw". The page also says the narwhal has "a shallow dorsal ridge, rather than a dorsal fin". Horn is the old unicorn myth, which the page sets right.
+
+**en-62. daylight** · https://en.wikipedia.org/wiki/Arctic_tern  
+The Arctic tern flies between the two polar summers, so it sees more ____ than any other animal  
+House lies: snow, rain, darkness  
+Source says: "The long journey ensures that this bird sees two summers per year and more daylight than any other creature on the planet."
+
+**en-63. never stop growing** · https://en.wikipedia.org/wiki/Rabbit  
+A rabbit's teeth ____  
+House lies: fall out every summer, are made of bone, are see-through  
+Source says: In rabbits "all of their teeth continue to grow, whereas for most rodents, only their incisors continue to grow." Rabbits lose their baby teeth once, when young, not every summer.
+
+**en-64. flower buds** · https://en.wikipedia.org/wiki/Broccoli  
+The bumpy green top of broccoli that we eat is made of tiny ____  
+House lies: roots, seeds, berries  
+Source says: Broccoli is picked "immediately after the head is fully formed yet the flowers are still in their bud stage." Kept out of the lies: leaves and stalks (also eaten).
+
+**en-65. orchid** · https://en.wikipedia.org/wiki/Vanilla  
+Vanilla comes from the pods of a kind of ____  
+House lies: cactus, palm tree, rose  
+Source says: "Vanilla is a spice derived from orchids of the genus Vanilla", "obtained from the seed pods". Kept out of the lies: vine and bean (the plant climbs, and the pods are called vanilla beans).
+
+**en-66. moth** · https://en.wikipedia.org/wiki/Software_bug  
+In 1947, engineers found a real ____ stuck inside their computer, and taped it into their notebook as a bug  
+House lies: beetle, spider, grasshopper  
+Source says: "The moth was removed from the mechanism and taped in a log book with the note "First actual case of bug being found."" The question does not claim this was the first use of the word "bug", which is older.
+
+**en-67. mirror** · https://en.wikipedia.org/wiki/John_Joseph_Merlin  
+In the 1700s, inventor John Joseph Merlin showed off his new roller skates at a party, playing the violin, and crashed into a ____  
+House lies: wedding cake, fish pond, christmas tree  
+Source says: "he would proceed to crash into and break a mirror, along with the violin he was playing". No year or city: the pages on Merlin and on roller skates give different places for the party.
+
+**en-68. eight** · https://www.crayola.com/faq/your-history/what-were-the-original-eight-8-colors-in-the-1903-box-of-crayola-crayons/  
+The very first box of Crayola crayons, sold in 1903, had ____ crayons in it  
+House lies: three, twenty-four, a hundred  
+Source says: "Sold for a nickel, this box included red, orange, yellow, green, blue, violet, brown, and black." (Crayola's own history page; Wikipedia's Crayola page lists the same eight as of 1903).
+
+**en-69. three days** · https://en.wikipedia.org/wiki/Isner%E2%80%93Mahut_match_at_the_2010_Wimbledon_Championships  
+The longest professional tennis match, at Wimbledon in 2010, was played over ____  
+House lies: two hours, a whole week, a month  
+Source says: It is "the longest tennis match in professional history", played "in 11 hours and 5 minutes over three days." Worded "played over" so that "11 hours" of play does not argue with it.
+
+**en-70. feathers** · https://en.wikipedia.org/wiki/Shuttlecock  
+A badminton shuttlecock for top players is made with 16 ____  
+House lies: paper petals, horse hairs, plastic spoons  
+Source says: The feathered shuttlecock "has 16 feathers with each feather 62 to 70 mm"; they are "usually goose or duck". The answer is feathers, not goose feathers, since the page allows duck.
+
+**en-71. 108** · https://en.wikipedia.org/wiki/Baseball_(ball)  
+A baseball is sewn together with ____ double stitches  
+House lies: 12, 50, 500  
+Source says: "There are 108 double stitches on a baseball, or 216 individual stitches." Kept out of the lies: 216 (the single stitches).
+
+**en-72. breathe** · https://en.wikipedia.org/wiki/Swallowing  
+You can't ____ and swallow at the same time  
+House lies: blink, think, wiggle your toes  
+Source says: The airway closes as you swallow: "This means that it is briefly impossible to breathe during this phase of swallowing".
+
+**en-73. fingernails** · https://en.wikipedia.org/wiki/Keratin  
+Your hair is made of the same stuff as your ____  
+House lies: bones, blood, muscles  
+Source says: Keratins "form the hair (including wool), the outer layer of skin, horns, nails, claws and hooves of mammals". Kept out of the lies: teeth (a US health institute page says hair keratin helps form tooth enamel), skin, tongue and eyes.
+
+**en-74. orange** · https://en.wikipedia.org/wiki/Beaver  
+A beaver's front teeth are ____, because there is iron in them  
+House lies: white, black, blue  
+Source says: "The incisors are covered in a thick enamel that is colored orange or reddish-brown by iron compounds."
+
+**en-75. green, with lakes** · https://en.wikipedia.org/wiki/African_humid_period  
+About 8,000 years ago, the Sahara Desert was ____  
+House lies: covered in ice, under the sea, a giant city  
+Source says: In the African humid period "lakes, rivers, wetlands and vegetation including grass and trees covered the Sahara". It began about 14,500 years ago and ended 6,000 to 5,000 years ago. 8,000 years ago sits well inside the period. The Sahara was under the sea and under ice only millions of years earlier.
+
+**en-76. parliament** · https://en.wikipedia.org/wiki/Owl  
+A group of owls is called a ____  
+House lies: council, library, classroom  
+Source says: "A group of owls is called a "parliament" in English venery." Kept out of the lies: stare, wisdom, bazaar, looming and the other group names for owls that bird sites list.
+
+**en-77. 40 minutes** · https://en.wikipedia.org/wiki/Mars  
+A day on Mars is only about ____ longer than a day on Earth  
+House lies: two weeks, ten hours, a whole year  
+Source says: "The solar day (or sol) on Mars is only slightly longer than an Earth day: 24 hours, 39 minutes, and 35.244 seconds."
+
+**en-78. female** · https://en.wikipedia.org/wiki/Mosquito  
+Only ____ mosquitoes bite people  
+House lies: male, baby, black  
+Source says: "Males only drink sugary fluids, and have less specialized mouthparts"; the females' mouthparts are "highly adapted to piercing skin and sucking blood." Baby mosquitoes live in water and do not bite; biting mosquitoes come brown and striped as well as dark. The question says "only female", not that every female bites (a few kinds never take blood).
+
+**en-79. 68** · https://en.wikipedia.org/wiki/Hiccup  
+Charles Osborne had the hiccups for ____ years, a world record  
+House lies: 2, 10, 150  
+Source says: "Charles Osborne (1893/1894–1991) had hiccups for 68 years, from 1922 to 1990."
+
+**en-80. continents** · https://en.wikipedia.org/wiki/Olympic_symbols  
+The five Olympic rings stand for five ____  
+House lies: oceans, planets, sports  
+Source says: "The five rings on the flag represent the inhabited continents of the world (the Americas considered as one continent)." Coubertin's own words: "These five rings represent the five parts of the world now won over to Olympism". No ring stands for one continent in particular, so the question pairs no colour with a continent.
+
+**he-51. תירס** · https://en.wikipedia.org/wiki/Bamba_(snack)  
+במבה עשויה מ____ ומחמאת בוטנים  
+House lies: אורז, תפוחי אדמה, חיטה  
+Source says: "Bamba is made from peanut-butter-flavored puffed maize." Not a repeat: opener-he-30 asks about Bamba's first flavour, a different fact, and gives nothing away.
+
+**he-52. מיליוני שערות זעירות** · https://en.wikipedia.org/wiki/Gecko_feet  
+השממית מסוגלת ללכת על התקרה בזכות ____ בכפות הרגליים  
+House lies: כוסות יניקה, דבק דביק, מגנטים קטנים  
+Source says: "The bottom surface of a gecko's foot will consist of millions of hairy structures called setae." The Gecko page adds that they cling "without the use of liquids or surface tension". Suction cups are a popular myth, and false.
+
+**he-53. לב** · https://en.wikipedia.org/wiki/Lung  
+הריאה השמאלית קטנה יותר מהימנית, כדי להשאיר מקום ל____  
+House lies: קיבה, כבד, מעיים  
+Source says: "the left lung shares space in the chest with the heart", in a hollow called the "cardiac notch". The liver sits on the right, under the right lung; the stomach and intestines are below the diaphragm.
+
+**he-54. בבטן של אמא** · https://en.wikipedia.org/wiki/Fingerprint  
+טביעות האצבעות שלנו נוצרות כבר ____  
+House lies: בגיל שנה, בגן חובה, כשמתחילים לכתוב  
+Source says: "These unique features are formed at around the 15th week of fetal development".
+
+**he-55. ירוק** · https://en.wikipedia.org/wiki/Dog_anatomy  
+כלבים רואים צבעים, אבל מתקשים להבדיל בין אדום ל____  
+House lies: כחול, לבן, שחור  
+Source says: Dogs "have difficulty differentiating between red and green"; they see "yellows, blues and grays". Red looks yellowish to a dog, so red and blue are easy to tell apart, and white and black differ in brightness.
+
+**he-56. הטמפרטורה** · https://en.wikipedia.org/wiki/Sea_turtle  
+אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה הוא ____ של החול  
+House lies: הצבע, הריח, הטעם  
+Source says: "The temperature of the sand has a big impact on the sex of the sea turtle." Not "החום": without vowels it also reads as "the brown", next to the lie "הצבע".
+
+**he-57. הרגליים הקדמיות** · https://en.wikipedia.org/wiki/Cricket_(insect)  
+האוזניים של הצרצר נמצאות על ____ שלו  
+House lies: הכנפיים, האנטנות, הגב  
+Source says: "The tibiae of the front legs bear one or more tympani which are used for the reception of sound." The page gives the antennae touch and smell, not hearing. All four options are definite, so none stands out.
+
+**he-58. דבק חזק במיוחד** · https://en.wikipedia.org/wiki/Post-it_note  
+הפתקים הצהובים הדביקים, פוסט-איט, נולדו בזכות מדען שניסה להמציא ____ ונכשל  
+House lies: נייר שלא נקרע, עט שלא נגמר, צבע זוהר בחושך  
+Source says: "In 1968, Spencer Silver, a scientist at 3M in the United States, attempted to develop a super-strong adhesive."
+
+**he-59. הנמוך ביותר** · https://en.wikipedia.org/wiki/Sea_of_Galilee  
+הכינרת היא אגם המים המתוקים ____ בעולם  
+House lies: העמוק ביותר, הגדול ביותר, הקר ביותר  
+Source says: "It is the lowest freshwater lake on Earth and the second-lowest lake in the world". The page gives it a greatest depth of about 43 m and an area of about 167 km², far from the deepest or largest.
+
+**he-60. חצי מיליון קילו** · https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh  
+ענן לבן ותפוח, בגודל של קילומטר לכל כיוון, שוקל בערך ____  
+House lies: חמישה קילו, חמש מאות קילו, חצי מיליארד קילו  
+Source says: For a cumulus cloud a kilometre across: "That is about 500,000 kilograms or 1.1 million pounds (about 551 tons)." (US Geological Survey) The size is in the question, because a small cloud weighs far less.
+
+**he-61. עיגול שלם** · https://en.wikipedia.org/wiki/Rainbow  
+ממטוס אפשר לפעמים לראות קשת בענן בצורת ____  
+House lies: משולש, ריבוע, קו ישר  
+Source says: "From above the Earth such as in an aeroplane, it is sometimes possible to see a rainbow as a full circle."
+
+**he-62. שש** · https://en.wikipedia.org/wiki/Snowflake  
+לפתית שלג בצורת כוכב, כמו בציורים, יש ____ זרועות  
+House lies: חמש, שמונה, ארבע  
+Source says: "The six "arms" of the snowflake, or dendrites, then grow independently from each of the corners of the hexagon." Not "almost always": the page says most snow is irregular. Kept out of the lies: three and twelve (rare flakes have them).
+
+**he-63. שנתיים** · https://en.wikipedia.org/wiki/Elephant  
+פילה נושאת את הגור שלה בבטן כמעט ____  
+House lies: חודש, חצי שנה, חמש שנים  
+Source says: "Gestation in elephants typically lasts between one and a half and two years."
+
+**he-64. בעלי חיים** · https://en.wikipedia.org/wiki/Coral  
+האלמוגים בשונית של אילת נראים כמו צמחים, אבל הם בעצם ____  
+House lies: פטריות, גושי בוץ, חיידקים  
+Source says: "Corals are colonial marine invertebrates within the subphylum Anthozoa of the phylum Cnidaria." Kept out of the lies: plants and algae (algae live inside corals), stones, crystals and salt (the skeleton is a mineral), and sponges (also animals).
+
+**he-65. פה** · https://en.wikipedia.org/wiki/Sarotherodon_galilaeus  
+דג אמנון הגליל שומר על הביצים שלו ב____  
+House lies: סנפירים, זנב, כיס בבטן  
+Source says: In this fish "either male or female or both male and female, protects and carries the eggs in their mouth." A belly pouch belongs to the seahorse.
+
+**he-66. הכלנית** · https://en.wikipedia.org/wiki/Anemone_coronaria  
+ב-2013 נבחר הפרח הלאומי של ישראל: ____  
+House lies: הרקפת, הנרקיס, החרצית  
+Source says: "In 2013 Anemone coronaria was elected as the national flower of the State of Israel." Not a repeat: fact-26-he-13 is about the national bird.
+
+**he-67. שיניים** · https://en.wikipedia.org/wiki/Tooth_enamel  
+החומר הקשה ביותר בגוף שלנו נמצא ב____  
+House lies: גולגולת, ברכיים, ציפורניים  
+Source says: "Enamel is the hardest substance in the human body".
+
+**he-68. לשמור על שיווי המשקל** · https://en.wikipedia.org/wiki/Inner_ear  
+האוזניים שלנו לא רק שומעות. הן גם עוזרות לנו ____  
+House lies: להריח טוב יותר, לנשום כשהאף סתום, לטעום אוכל חריף  
+Source says: "The vestibular system of the inner ear is responsible for the sensations of balance and motion."
+
+**he-69. הרחק מהשמש** · https://en.wikipedia.org/wiki/Comet  
+הזנב של שביט לא תמיד נגרר מאחוריו: הוא תמיד מצביע ____  
+House lies: לכיוון השמש, לכיוון כדור הארץ, למטה  
+Source says: "The ion tail points directly away from the Sun following magnetic field lines." The dust tail bends a little ("a gentle arc shape") but also points away from the Sun.
+
+**he-70. שחורים** · https://www.astronomy.com/observing/how-is-it-that-in-space-despite-the-suns-presence-the-surroundings-look-black-apollo-photos-show-a-black-sky-even-with-strong-sunlight-on-the-surface/  
+על הירח, גם באמצע היום, השמיים ____  
+House lies: כחולים, ורודים, לבנים  
+Source says: "The Moon owes its black sky to not having an atmosphere that can scatter photons." (Astronomy magazine) From the Moon the Earth looks blue, but the sky does not.
+
+**he-71. השמש** · https://en.wikipedia.org/wiki/Sun  
+הכוכב הכי קרוב לכדור הארץ הוא ____  
+House lies: כוכב הצפון, סיריוס, פרוקסימה קנטאורי  
+Source says: "The Sun is the star located at the centre of the Solar System"; the next one is "the closest star to the Sun, the small red dwarf Proxima Centauri". Kept out of the lies: the Moon and Venus (in everyday Hebrew "כוכב" can mean any light in the sky).
+
+**he-72. חלודה** · https://en.wikipedia.org/wiki/Mars  
+מאדים נראה אדום כי האדמה שלו מלאה ב____  
+House lies: אבני אודם, אצות אדומות, נחושת  
+Source says: "The red-orange appearance of the Martian surface is caused by iron(III) oxide", the stuff of rust. Kept out of the lies: lava (much of the surface is old cooled lava).
+
+**he-73. ליטר וחצי** · https://en.wikipedia.org/wiki/Saliva  
+בכל יום הפה שלנו מייצר בערך ____ של רוק  
+House lies: כפית, דלי, אמבטיה  
+Source says: "Production is estimated at 1,500 mL per day."
+
+**he-74. סרטנים זעירים בשם קריל** · https://en.wikipedia.org/wiki/Blue_whale  
+הלווייתן הכחול, החיה הגדולה ביותר בעולם, אוכל בעיקר ____  
+House lies: כרישים, דיונונים ענקיים, כלבי ים  
+Source says: Blue whales' "diet consists almost exclusively of krill." "Mostly" covers the odd squid found in one group's diet.
+
+**he-75. 20** · https://en.wikipedia.org/wiki/Common_ostrich  
+ביצה אחת של בת יענה שוקלת בערך כמו ____ ביצי תרנגולת  
+House lies: 3, 100, 500  
+Source says: An ostrich egg weighs about "1.4 kg (3.1 lb), over 20 times the weight of a chicken's egg".
+
+**he-76. על הגזע של העץ** · https://en.wikipedia.org/wiki/Theobroma_cacao  
+פירות הקקאו, שמהם מכינים שוקולד, צומחים ישר ____  
+House lies: מתחת לאדמה, על גפן מטפסת, בתוך המים  
+Source says: "The flowers are produced in clusters directly on the trunk and older branches; this is known as cauliflory." The pods grow from those flowers. Kept out of the lies: a low bush (cacao is a small tree, and farmed trees are kept short).
+
+**he-77. קליפה** · https://en.wikipedia.org/wiki/Cinnamon  
+קינמון עשוי מה____ של עצים מסוימים  
+House lies: שרף, קוצים, זרעים  
+Source says: "Cinnamon is a spice obtained from the inner bark of several tree species from the genus Cinnamomum." Kept out of the lies: roots, leaves and flowers (other spices and oils come from them).
+
+**he-78. צפת** · https://en.wikipedia.org/wiki/Safed  
+העיר הגבוהה ביותר בישראל היא ____  
+House lies: ירושלים, חיפה, אילת  
+Source says: "Safed is the highest city in the Galilee and in Israel."
+
+**he-79. הפרש** · https://en.wikipedia.org/wiki/Rules_of_chess  
+בשחמט, בתנועה רגילה, הכלי היחיד שיכול לקפוץ מעל כלים אחרים הוא ____  
+House lies: המלכה, הרץ, הרגלי  
+Source says: "Except for any move of the knight and castling, pieces cannot jump over other pieces." Kept out of the lies: the rook (it passes the king in castling, which "a normal move" leaves out).
+
+**he-80. לירות** · https://en.wikipedia.org/wiki/Porcupine  
+בניגוד למה שרבים חושבים, הדורבן לא יכול ____ את הקוצים שלו  
+House lies: להרים, לאבד, לגדל מחדש  
+Source says: "Despite what is commonly assumed and depicted in media, porcupines cannot launch their quills at range." The lies are all things a porcupine does: "Along with the raising of the quills"; quills "may drop out when the porcupine shakes its body"; "New quills grow to replace lost ones."

@@ -599,6 +599,366 @@
     "lang": "en",
     "pack": "kids"
   },
+  "kids-26-en-51": {
+    "questionText": "A sea star eats by pushing its $blank$ out of its body and around its food",
+    "realAnswer": "stomach",
+    "fakeAnswers": [
+      "tongue",
+      "heart",
+      "eyes"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Starfish",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-52": {
+    "questionText": "Scientists say an avocado is really a big $blank$ with one seed inside",
+    "realAnswer": "berry",
+    "fakeAnswers": [
+      "nut",
+      "root",
+      "kind of bean"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Avocado",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-53": {
+    "questionText": "Most golf balls have about 300 to 500 little $blank$ on them",
+    "realAnswer": "dimples",
+    "fakeAnswers": [
+      "stripes",
+      "stars",
+      "stitches"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Golf_ball",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-54": {
+    "questionText": "Olympic gold medals today are made mostly of $blank$",
+    "realAnswer": "silver",
+    "fakeAnswers": [
+      "gold",
+      "copper",
+      "chocolate"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Olympic_medal",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-55": {
+    "questionText": "The smallest living bird in the world is called the $blank$ hummingbird",
+    "realAnswer": "bee",
+    "fakeAnswers": [
+      "ant",
+      "button",
+      "thumb"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Bee_hummingbird",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-56": {
+    "questionText": "Ireland has no $blank$ living in the wild",
+    "realAnswer": "snakes",
+    "fakeAnswers": [
+      "foxes",
+      "frogs",
+      "hedgehogs"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Fauna_of_Ireland",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-57": {
+    "questionText": "The classic black-and-white ball first used at the 1970 World Cup is made of $blank$ patches",
+    "realAnswer": "32",
+    "fakeAnswers": [
+      "64",
+      "50",
+      "100"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Telstar_(ball)",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-58": {
+    "questionText": "A newborn baby kangaroo is about the size of a $blank$",
+    "realAnswer": "bean",
+    "fakeAnswers": [
+      "tennis ball",
+      "cat",
+      "loaf of bread"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Kangaroo",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-59": {
+    "questionText": "A honeybee has $blank$ eyes",
+    "realAnswer": "five",
+    "fakeAnswers": [
+      "four",
+      "eight",
+      "twelve"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Bee",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-60": {
+    "questionText": "About $blank$ of a grown-up's body is water",
+    "realAnswer": "60%",
+    "fakeAnswers": [
+      "10%",
+      "25%",
+      "95%"
+    ],
+    "citation": "https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-61": {
+    "questionText": "A narwhal's long spiral tusk is really a giant $blank$",
+    "realAnswer": "tooth",
+    "fakeAnswers": [
+      "horn",
+      "nose",
+      "fin"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Narwhal",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-62": {
+    "questionText": "The Arctic tern flies between the two polar summers, so it sees more $blank$ than any other animal",
+    "realAnswer": "daylight",
+    "fakeAnswers": [
+      "snow",
+      "rain",
+      "darkness"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Arctic_tern",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-63": {
+    "questionText": "A rabbit's teeth $blank$",
+    "realAnswer": "never stop growing",
+    "fakeAnswers": [
+      "fall out every summer",
+      "are made of bone",
+      "are see-through"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Rabbit",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-64": {
+    "questionText": "The bumpy green top of broccoli that we eat is made of tiny $blank$",
+    "realAnswer": "flower buds",
+    "fakeAnswers": [
+      "roots",
+      "seeds",
+      "berries"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Broccoli",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-65": {
+    "questionText": "Vanilla comes from the pods of a kind of $blank$",
+    "realAnswer": "orchid",
+    "fakeAnswers": [
+      "cactus",
+      "palm tree",
+      "rose"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Vanilla",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-66": {
+    "questionText": "In 1947, engineers found a real $blank$ stuck inside their computer, and taped it into their notebook as a bug",
+    "realAnswer": "moth",
+    "fakeAnswers": [
+      "beetle",
+      "spider",
+      "grasshopper"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Software_bug",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-67": {
+    "questionText": "In the 1700s, inventor John Joseph Merlin showed off his new roller skates at a party, playing the violin, and crashed into a $blank$",
+    "realAnswer": "mirror",
+    "fakeAnswers": [
+      "wedding cake",
+      "fish pond",
+      "christmas tree"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/John_Joseph_Merlin",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-68": {
+    "questionText": "The very first box of Crayola crayons, sold in 1903, had $blank$ crayons in it",
+    "realAnswer": "eight",
+    "fakeAnswers": [
+      "three",
+      "twenty-four",
+      "a hundred"
+    ],
+    "citation": "https://www.crayola.com/faq/your-history/what-were-the-original-eight-8-colors-in-the-1903-box-of-crayola-crayons/",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-69": {
+    "questionText": "The longest professional tennis match, at Wimbledon in 2010, was played over $blank$",
+    "realAnswer": "three days",
+    "fakeAnswers": [
+      "two hours",
+      "a whole week",
+      "a month"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Isner%E2%80%93Mahut_match_at_the_2010_Wimbledon_Championships",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-70": {
+    "questionText": "A badminton shuttlecock for top players is made with 16 $blank$",
+    "realAnswer": "feathers",
+    "fakeAnswers": [
+      "paper petals",
+      "horse hairs",
+      "plastic spoons"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Shuttlecock",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-71": {
+    "questionText": "A baseball is sewn together with $blank$ double stitches",
+    "realAnswer": "108",
+    "fakeAnswers": [
+      "12",
+      "50",
+      "500"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Baseball_(ball)",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-72": {
+    "questionText": "You can't $blank$ and swallow at the same time",
+    "realAnswer": "breathe",
+    "fakeAnswers": [
+      "blink",
+      "think",
+      "wiggle your toes"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Swallowing",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-73": {
+    "questionText": "Your hair is made of the same stuff as your $blank$",
+    "realAnswer": "fingernails",
+    "fakeAnswers": [
+      "bones",
+      "blood",
+      "muscles"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Keratin",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-74": {
+    "questionText": "A beaver's front teeth are $blank$, because there is iron in them",
+    "realAnswer": "orange",
+    "fakeAnswers": [
+      "white",
+      "black",
+      "blue"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Beaver",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-75": {
+    "questionText": "About 8,000 years ago, the Sahara Desert was $blank$",
+    "realAnswer": "green, with lakes",
+    "fakeAnswers": [
+      "covered in ice",
+      "under the sea",
+      "a giant city"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/African_humid_period",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-76": {
+    "questionText": "A group of owls is called a $blank$",
+    "realAnswer": "parliament",
+    "fakeAnswers": [
+      "council",
+      "library",
+      "classroom"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Owl",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-77": {
+    "questionText": "A day on Mars is only about $blank$ longer than a day on Earth",
+    "realAnswer": "40 minutes",
+    "fakeAnswers": [
+      "two weeks",
+      "ten hours",
+      "a whole year"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Mars",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-78": {
+    "questionText": "Only $blank$ mosquitoes bite people",
+    "realAnswer": "female",
+    "fakeAnswers": [
+      "male",
+      "baby",
+      "black"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Mosquito",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-79": {
+    "questionText": "Charles Osborne had the hiccups for $blank$ years, a world record",
+    "realAnswer": "68",
+    "fakeAnswers": [
+      "2",
+      "10",
+      "150"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Hiccup",
+    "lang": "en",
+    "pack": "kids"
+  },
+  "kids-26-en-80": {
+    "questionText": "The five Olympic rings stand for five $blank$",
+    "realAnswer": "continents",
+    "fakeAnswers": [
+      "oceans",
+      "planets",
+      "sports"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Olympic_symbols",
+    "lang": "en",
+    "pack": "kids"
+  },
   "kids-26-he-01": {
     "questionText": "בכל חורף עוצרים באגם החולה עשרות אלפי $blank$ בדרכם מפינלנד לאתיופיה, והחקלאים מאכילים אותם כדי שלא יאכלו את השדות",
     "realAnswer": "עגורים",
@@ -1196,6 +1556,366 @@
       "לטפס בעלייה"
     ],
     "citation": "https://en.wikipedia.org/wiki/Elephant",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-51": {
+    "questionText": "במבה עשויה מ$blank$ ומחמאת בוטנים",
+    "realAnswer": "תירס",
+    "fakeAnswers": [
+      "אורז",
+      "תפוחי אדמה",
+      "חיטה"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Bamba_(snack)",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-52": {
+    "questionText": "השממית מסוגלת ללכת על התקרה בזכות $blank$ בכפות הרגליים",
+    "realAnswer": "מיליוני שערות זעירות",
+    "fakeAnswers": [
+      "כוסות יניקה",
+      "דבק דביק",
+      "מגנטים קטנים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Gecko_feet",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-53": {
+    "questionText": "הריאה השמאלית קטנה יותר מהימנית, כדי להשאיר מקום ל$blank$",
+    "realAnswer": "לב",
+    "fakeAnswers": [
+      "קיבה",
+      "כבד",
+      "מעיים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Lung",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-54": {
+    "questionText": "טביעות האצבעות שלנו נוצרות כבר $blank$",
+    "realAnswer": "בבטן של אמא",
+    "fakeAnswers": [
+      "בגיל שנה",
+      "בגן חובה",
+      "כשמתחילים לכתוב"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Fingerprint",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-55": {
+    "questionText": "כלבים רואים צבעים, אבל מתקשים להבדיל בין אדום ל$blank$",
+    "realAnswer": "ירוק",
+    "fakeAnswers": [
+      "כחול",
+      "לבן",
+      "שחור"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Dog_anatomy",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-56": {
+    "questionText": "אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה הוא $blank$ של החול",
+    "realAnswer": "הטמפרטורה",
+    "fakeAnswers": [
+      "הצבע",
+      "הריח",
+      "הטעם"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Sea_turtle",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-57": {
+    "questionText": "האוזניים של הצרצר נמצאות על $blank$ שלו",
+    "realAnswer": "הרגליים הקדמיות",
+    "fakeAnswers": [
+      "הכנפיים",
+      "האנטנות",
+      "הגב"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Cricket_(insect)",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-58": {
+    "questionText": "הפתקים הצהובים הדביקים, פוסט-איט, נולדו בזכות מדען שניסה להמציא $blank$ ונכשל",
+    "realAnswer": "דבק חזק במיוחד",
+    "fakeAnswers": [
+      "נייר שלא נקרע",
+      "עט שלא נגמר",
+      "צבע זוהר בחושך"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Post-it_note",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-59": {
+    "questionText": "הכינרת היא אגם המים המתוקים $blank$ בעולם",
+    "realAnswer": "הנמוך ביותר",
+    "fakeAnswers": [
+      "העמוק ביותר",
+      "הגדול ביותר",
+      "הקר ביותר"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Sea_of_Galilee",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-60": {
+    "questionText": "ענן לבן ותפוח, בגודל של קילומטר לכל כיוון, שוקל בערך $blank$",
+    "realAnswer": "חצי מיליון קילו",
+    "fakeAnswers": [
+      "חמישה קילו",
+      "חמש מאות קילו",
+      "חצי מיליארד קילו"
+    ],
+    "citation": "https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-61": {
+    "questionText": "ממטוס אפשר לפעמים לראות קשת בענן בצורת $blank$",
+    "realAnswer": "עיגול שלם",
+    "fakeAnswers": [
+      "משולש",
+      "ריבוע",
+      "קו ישר"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Rainbow",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-62": {
+    "questionText": "לפתית שלג בצורת כוכב, כמו בציורים, יש $blank$ זרועות",
+    "realAnswer": "שש",
+    "fakeAnswers": [
+      "חמש",
+      "שמונה",
+      "ארבע"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Snowflake",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-63": {
+    "questionText": "פילה נושאת את הגור שלה בבטן כמעט $blank$",
+    "realAnswer": "שנתיים",
+    "fakeAnswers": [
+      "חודש",
+      "חצי שנה",
+      "חמש שנים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Elephant",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-64": {
+    "questionText": "האלמוגים בשונית של אילת נראים כמו צמחים, אבל הם בעצם $blank$",
+    "realAnswer": "בעלי חיים",
+    "fakeAnswers": [
+      "פטריות",
+      "גושי בוץ",
+      "חיידקים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Coral",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-65": {
+    "questionText": "דג אמנון הגליל שומר על הביצים שלו ב$blank$",
+    "realAnswer": "פה",
+    "fakeAnswers": [
+      "סנפירים",
+      "זנב",
+      "כיס בבטן"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Sarotherodon_galilaeus",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-66": {
+    "questionText": "ב-2013 נבחר הפרח הלאומי של ישראל: $blank$",
+    "realAnswer": "הכלנית",
+    "fakeAnswers": [
+      "הרקפת",
+      "הנרקיס",
+      "החרצית"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Anemone_coronaria",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-67": {
+    "questionText": "החומר הקשה ביותר בגוף שלנו נמצא ב$blank$",
+    "realAnswer": "שיניים",
+    "fakeAnswers": [
+      "גולגולת",
+      "ברכיים",
+      "ציפורניים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Tooth_enamel",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-68": {
+    "questionText": "האוזניים שלנו לא רק שומעות. הן גם עוזרות לנו $blank$",
+    "realAnswer": "לשמור על שיווי המשקל",
+    "fakeAnswers": [
+      "להריח טוב יותר",
+      "לנשום כשהאף סתום",
+      "לטעום אוכל חריף"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Inner_ear",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-69": {
+    "questionText": "הזנב של שביט לא תמיד נגרר מאחוריו: הוא תמיד מצביע $blank$",
+    "realAnswer": "הרחק מהשמש",
+    "fakeAnswers": [
+      "לכיוון השמש",
+      "לכיוון כדור הארץ",
+      "למטה"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Comet",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-70": {
+    "questionText": "על הירח, גם באמצע היום, השמיים $blank$",
+    "realAnswer": "שחורים",
+    "fakeAnswers": [
+      "כחולים",
+      "ורודים",
+      "לבנים"
+    ],
+    "citation": "https://www.astronomy.com/observing/how-is-it-that-in-space-despite-the-suns-presence-the-surroundings-look-black-apollo-photos-show-a-black-sky-even-with-strong-sunlight-on-the-surface/",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-71": {
+    "questionText": "הכוכב הכי קרוב לכדור הארץ הוא $blank$",
+    "realAnswer": "השמש",
+    "fakeAnswers": [
+      "כוכב הצפון",
+      "סיריוס",
+      "פרוקסימה קנטאורי"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Sun",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-72": {
+    "questionText": "מאדים נראה אדום כי האדמה שלו מלאה ב$blank$",
+    "realAnswer": "חלודה",
+    "fakeAnswers": [
+      "אבני אודם",
+      "אצות אדומות",
+      "נחושת"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Mars",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-73": {
+    "questionText": "בכל יום הפה שלנו מייצר בערך $blank$ של רוק",
+    "realAnswer": "ליטר וחצי",
+    "fakeAnswers": [
+      "כפית",
+      "דלי",
+      "אמבטיה"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Saliva",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-74": {
+    "questionText": "הלווייתן הכחול, החיה הגדולה ביותר בעולם, אוכל בעיקר $blank$",
+    "realAnswer": "סרטנים זעירים בשם קריל",
+    "fakeAnswers": [
+      "כרישים",
+      "דיונונים ענקיים",
+      "כלבי ים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Blue_whale",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-75": {
+    "questionText": "ביצה אחת של בת יענה שוקלת בערך כמו $blank$ ביצי תרנגולת",
+    "realAnswer": "20",
+    "fakeAnswers": [
+      "3",
+      "100",
+      "500"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Common_ostrich",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-76": {
+    "questionText": "פירות הקקאו, שמהם מכינים שוקולד, צומחים ישר $blank$",
+    "realAnswer": "על הגזע של העץ",
+    "fakeAnswers": [
+      "מתחת לאדמה",
+      "על גפן מטפסת",
+      "בתוך המים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Theobroma_cacao",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-77": {
+    "questionText": "קינמון עשוי מה$blank$ של עצים מסוימים",
+    "realAnswer": "קליפה",
+    "fakeAnswers": [
+      "שרף",
+      "קוצים",
+      "זרעים"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Cinnamon",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-78": {
+    "questionText": "העיר הגבוהה ביותר בישראל היא $blank$",
+    "realAnswer": "צפת",
+    "fakeAnswers": [
+      "ירושלים",
+      "חיפה",
+      "אילת"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Safed",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-79": {
+    "questionText": "בשחמט, בתנועה רגילה, הכלי היחיד שיכול לקפוץ מעל כלים אחרים הוא $blank$",
+    "realAnswer": "הפרש",
+    "fakeAnswers": [
+      "המלכה",
+      "הרץ",
+      "הרגלי"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Rules_of_chess",
+    "lang": "he",
+    "pack": "kids"
+  },
+  "kids-26-he-80": {
+    "questionText": "בניגוד למה שרבים חושבים, הדורבן לא יכול $blank$ את הקוצים שלו",
+    "realAnswer": "לירות",
+    "fakeAnswers": [
+      "להרים",
+      "לאבד",
+      "לגדל מחדש"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Porcupine",
     "lang": "he",
     "pack": "kids"
   }
