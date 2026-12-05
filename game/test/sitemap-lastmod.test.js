@@ -68,7 +68,8 @@ test('the Hebrew break and Friday-dinner pages are linked from the text of index
         assert.ok(byPath[to], `${to} is a page`);
         assert.strictEqual(byPath[from].site.lang, 'he', from);
         assert.ok(byPath[from].body.includes(`href="${to}"`), `${from} links ${to} in its text`);
-        assert.ok(byPath[from].updated >= '2026-11-23', `${from} names the day its text changed`);
+        // Its own day, or its language's menu day when that is later (the page then names none).
+        assert.ok((byPath[from].updated || byPath[from].site.updated) >= '2026-11-23', `${from} has a sitemap day no earlier than its text's`);
     });
 });
 
