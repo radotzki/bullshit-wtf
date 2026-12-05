@@ -16,6 +16,7 @@ import {
     playsAboutUs, slotKey, truthOf, withAbout, withAboutMissed,
 } from './about';
 import { withNextWeek } from './next-week';
+import { withMatch, matchAtStart } from './night-match';
 import { drawPair, pairDecoys } from './pair';
 
 // How long a run waits before its second try at leaving a phase of no length.
@@ -240,7 +241,9 @@ async function stepUpdate(pin: string, game: GameScheme, taste: boolean, run = f
             return Object.assign({
                 state: updateState(GameState.RoundIntro),
                 qids: await packClearOfAbout(game, qids, aboutPlan.aboutQs),
-            }, aboutPlan, await pairFor(pin, game));
+            }, aboutPlan, await pairFor(pin, game),
+            // Tonight's best of 3 (night-match.ts): who plays this game, judged as it starts.
+            matchAtStart(pin, game));
 
         case GameState.RoundIntro:
             if (taste) {
@@ -544,8 +547,9 @@ async function handleScoreBoardState(game: GameScheme, pin: string) {
         };
     } else if (gameOver) {
         res = {
-            // In the "Same time next week?" test, the final state says which half (next-week.ts).
-            state: withNextWeek(updateState(GameState.ScoreBoardFinal), pin, game),
+            // In the "Same time next week?" test, the final state says which half (next-week.ts), and in
+            // the new half of "The night as a match", where tonight's best of 3 stands (night-match.ts).
+            state: withMatch(withNextWeek(updateState(GameState.ScoreBoardFinal), pin, game), pin, game),
             // Who is still at the table, for a Replay (fork.ts seatsForReplay).
             lastSent: lastSentSeats(game),
             currentQ: {},

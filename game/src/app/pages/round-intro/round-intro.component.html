@@ -3,6 +3,11 @@
 
     <div class="game-main">
         <div class="screen-center" [class.final-question]="final" [class.taste-intro]="tasteIntro" *ngIf="ready">
+            <!-- The night as a match (components/night-match): which game of tonight's best of 3, and the tally. -->
+            <div class="match" *ngIf="match">
+                <p class="match-title">{{match.title}}</p>
+                <p class="match-tally" *ngIf="match.tally" [attr.dir]="t.rtl ? 'rtl' : 'auto'">{{match.tally}}</p>
+            </div>
             <h1 class="final-title" *ngIf="final">{{t.finalQuestion}}</h1>
             <p class="final-gap" *ngIf="final && gap">{{gap}}</p>
             <!-- A taste (a game started alone): what the five questions are, and no line about lies. -->

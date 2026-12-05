@@ -44,6 +44,45 @@ export interface GameStateInfo {
     // button that sets next week's date. false: in the test, and the screen stays as it was. Absent: not
     // in the test. The half follows the sitting (see functions/src/controllers/next-week.ts).
     nextWeek?: boolean;
+    // "The night as a match", a 50/50 test, on the final state only, in its new half: where tonight's
+    // best of 3 stands after this game (see functions/src/controllers/night-match.ts). Absent in the
+    // other half, and on every game outside the match, so those final screens stay as they were.
+    match?: MatchResult;
+}
+
+/** Tonight's best of 3 as one final screen shows it (GameStateInfo.match). */
+export interface MatchResult {
+    // This game's number in the match: 1, 2 or 3.
+    game: number;
+    // Everyone with a win tonight, most wins first: { name, wins }.
+    standings: { name: string; wins: number }[];
+    // The match is won: the champion's name (two or more on a tie).
+    champions?: string[];
+    // The match goes on: the next game's number, for REMATCH. Absent once it is won.
+    next?: number;
+    // The match this game's Replay carries on (server only; the screens do not read it).
+    carry?: NightMatch;
+}
+
+/**
+ * Tonight's best of 3 so far, on a Replay in the new half (GameScheme.match): written by the server
+ * as REMATCH makes the game, and judged again as the game starts, from who is playing it (another
+ * group or another night: game 1 of a new match). Readable by phones for the round's card. Players are
+ * keyed by their browser's id (a seat with none by its name), so a player who drops out of a Replay
+ * and joins it again keeps their wins.
+ */
+export interface NightMatch {
+    // This game's number in the match: 2 or 3 (1 when a new group or a new night starts its own).
+    game: number;
+    // The wins before this game: { key: { name, wins } }.
+    wins: { [key: string]: { name: string; wins: number } };
+    // The keys of the match's first game, and when that game was made: a Replay counts on only for the
+    // same group (most of its players from that game) on the same night. Empty until a first game whose
+    // players are not known yet starts.
+    first: string[];
+    since: number;
+    // The match was won (or its last game had no winner): the same group's next games tonight show nothing.
+    over?: boolean;
 }
 
 export interface GameScheme {
@@ -107,6 +146,8 @@ export interface GameScheme {
     // PIN of the first game of this sitting: copied from Replay to Replay. Absent on a sitting's first
     // game, which is its own root. A Replay of a taste starts a sitting (the taste was played alone).
     root?: string;
+    // Tonight's best of 3 so far (NightMatch): on a Replay in the new half of that test only. Readable.
+    match?: NightMatch;
     // Players who tapped NEXT on the reveal. When every player has, the reveal ends early.
     revealDone?: { [pid: string]: boolean };
     // Seats that have sent a lie or a pick in this game, stored as each question's picks close.

@@ -13,6 +13,7 @@ import { claimFork, forkOf, crewLobbyFor, NEXT_GAME_WAIT_MS } from './next-game'
 import { REMATCH_REUSE_MS } from './crew';
 import { HOST_AWAY_MIN_PLAYERS } from './start';
 import { seatGone } from './seats';
+import { nextMatch } from './night-match';
 
 /** How long a second Replay waits for the first one's game to be ready before it makes its own. */
 export const FORK_WAIT_MS = NEXT_GAME_WAIT_MS;
@@ -89,6 +90,9 @@ export async function joinNext(game: GameScheme, next: string, hostPid?: string,
 
 export function createFork(parent: string, game: GameScheme, qids: string[], creator?: string, hostPid?: string,
     hostKey?: string, stagedReveal = false, forkedPin = '', aboutUs = false): GameScheme {
+    // Tonight's best of 3 so far (night-match.ts): what the finished game carries on, whichever seats
+    // this Replay carries.
+    const match = nextMatch(parent, game);
     const forked: GameScheme = {
         state: {
             id: GameState.GameStaging,
@@ -145,6 +149,10 @@ export function createFork(parent: string, game: GameScheme, qids: string[], cre
     // from it, see next-week.ts). A taste was played alone: its Replay is the group's first game.
     if (!gameTaste(game)) {
         forked.root = game.root || parent;
+    }
+    // In the new half of "The night as a match", the match rides on the Replay (night-match.ts).
+    if (match) {
+        forked.match = match;
     }
 
     // Replay keeps counting for the same crew.

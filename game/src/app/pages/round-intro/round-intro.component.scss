@@ -13,6 +13,30 @@ $dark: #363636;
         margin-bottom: 50px;
     }
 
+    // The night as a match: which game of tonight's best of 3, and tonight's tally, above the points.
+    .match {
+        margin-bottom: 0.8em;
+        padding: 0 16px;
+
+        .match-title {
+            display: inline-block;
+            padding: 0.2em 0.7em;
+            border-radius: 0.5em;
+            background: $gold;
+            color: $dark;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+
+        .match-tally {
+            margin-top: 0.4em;
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+    }
+
     // A pair game's first question: how "Pick a decoy" plays, smaller than the points.
     .pair-intro {
         max-width: 28em;

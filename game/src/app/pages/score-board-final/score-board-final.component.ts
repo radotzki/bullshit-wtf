@@ -1,3 +1,5 @@
+import { FinalMatchView, finalMatchView, withMatchWords } from './../../components/night-match/night-match';
+import { MatchResult } from './../../game-model';
 import { Subscription } from 'rxjs';
 import { SessionService } from './../../services/session.service';
 import { Howl } from 'howler';
@@ -60,7 +62,27 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
     winners: FinalPlayer[] = [];
     mine: FinalPlayer;
     locale = 'en';
-    t: FinalStrings = finalStrings.en;
+    /**
+     * The final screen's words. In the new half of "The night as a match" (components/night-match),
+     * REMATCH and its hint name the match's next game: whatever sets the words, the match's stay on them.
+     */
+    get t(): FinalStrings {
+        const view = this.matchView;
+        if (this.wordsCache.words !== this.words || this.wordsCache.view !== view) {
+            this.wordsCache = { words: this.words, view, out: withMatchWords(this.words, view) };
+        }
+        return this.wordsCache.out;
+    }
+    set t(words: FinalStrings) {
+        this.words = words;
+    }
+    private words: FinalStrings = finalStrings.en;
+    private wordsCache: { words: FinalStrings; view: FinalMatchView | null; out: FinalStrings }
+        = { words: null, view: null, out: null };
+    /** Where tonight's best of 3 stands after this game (state.match), in the test's new half; else null. */
+    private matchResult: MatchResult | null = null;
+    private matchCache: { result: MatchResult | null; locale: string; view: FinalMatchView | null }
+        = { result: null, locale: '', view: null };
     wholeGame: boolean;
     /** The game was a taste (five pick-only questions for a host who started alone), or null. */
     taste: Taste = null;
@@ -208,6 +230,17 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
         this.crewSubscription = this.apiService.getGameCrewObservable(this.pin).subscribe(id => this.onCrew(id));
 
         this.forkGameSubscription = this.apiService.getForkGame(this.pin).subscribe(fork => this.onFork(fork));
+
+        // "The night as a match": null in the other half and outside the test, where nothing changes.
+        this.apiService.getMatchResult(this.pin).then(result => this.matchResult = result);
+    }
+
+    /** What this screen shows of tonight's match, in the game's language; null outside its new half. */
+    get matchView(): FinalMatchView | null {
+        if (this.matchCache.result !== this.matchResult || this.matchCache.locale !== this.locale) {
+            this.matchCache = { result: this.matchResult, locale: this.locale, view: finalMatchView(this.matchResult, this.locale) };
+        }
+        return this.matchCache.view;
     }
 
     /** This game is gone (see game-gone.ts): on to its join page, which says the game is over. */

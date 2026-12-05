@@ -133,6 +133,10 @@
                     ".read": "true",
                     ".write": "auth.uid == 'bl-service-worker'"
                 },
+                "match": {
+                    ".read": "true",
+                    ".write": "auth.uid == 'bl-service-worker'"
+                },
                 "crew": {
                     ".read": "true",
                     ".write": "auth.uid == 'bl-service-worker'"

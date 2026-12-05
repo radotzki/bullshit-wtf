@@ -10,6 +10,8 @@ import { tasteStrings, TasteStrings } from './../taste-strings';
 import { TASTE_QUESTIONS, SOLO_RUN_LIVES } from './../../game-model';
 import { runStrings, RunStrings } from './../run-strings';
 import { pairStrings, PairStrings } from './../pair-strings';
+import { RoundMatchView, roundMatchView } from './../../components/night-match/night-match';
+import { NightMatch } from './../../game-model';
 
 const roundPoints = [
     { truth: 1000, bullshit: 500 },
@@ -46,6 +48,13 @@ export class RoundIntroComponent implements OnInit, OnDestroy {
     /** A pair game's first question ("Pick a decoy", two players): the line that says how it plays. */
     pairIntro = false;
     pairWords: PairStrings = pairStrings('en');
+    /**
+     * "The night as a match" (components/night-match), from game 2 in its new half: the match's game and
+     * tonight's tally, from what REMATCH carried into this game. Null otherwise: the card stays as it was.
+     */
+    match: RoundMatchView | null = null;
+    private nightMatch: NightMatch | null = null;
+    private locale = 'en';
     private standing: Standing = null;
     private sound: Howl;
 
@@ -74,7 +83,10 @@ export class RoundIntroComponent implements OnInit, OnDestroy {
             orNull(this.apiService.getTotalQuestions(this.pin)),
             orNull(this.apiService.getTaste(this.pin)),
             orNull(this.apiService.isPairGame(this.pin)),
-        ]).then(([roundIndex, questionIndex, totalQ, taste, pair]) => {
+            orNull(this.apiService.getNightMatch(this.pin)),
+        ]).then(([roundIndex, questionIndex, totalQ, taste, pair, nightMatch]) => {
+            this.nightMatch = taste ? null : nightMatch;
+            this.match = roundMatchView(this.nightMatch, this.locale);
             this.points = roundPoints[roundIndex] || {};
             this.taste = !!taste;
             this.tasteIntro = !!taste && questionIndex === 0;
@@ -103,6 +115,8 @@ export class RoundIntroComponent implements OnInit, OnDestroy {
     }
 
     private useLocale(locale: string) {
+        this.locale = locale;
+        this.match = roundMatchView(this.nightMatch, locale);
         this.t = gameStrings(locale);
         this.tasteWords = tasteStrings(locale);
         this.runWords = runStrings(locale);
