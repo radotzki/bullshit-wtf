@@ -780,6 +780,50 @@ test('with every phone dark through the talk, one phone that wakes and votes doe
     assert.ok([SpyStep.Guess, SpyStep.Result].includes(s.id));
 });
 
+test('after the grace with phones still dark, one vote doesn\'t close the round: it needs over half, or the clock', async () => {
+    const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin, hostKey: KEY });
+    const imposter = secret(pin).round.imposter;
+    await toTalk(pin, pids);
+    const all = Object.values(pids);
+    const wake = (...ps) => away(pin, Object.fromEntries(all.filter(p => !ps.includes(p)).map(p => [p, 60000])));
+    wake();
+    await advance(pin, game(pin).state);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote);
+    // Nobody woke inside the grace: the grace's own look closes nothing.
+    since(pin, GRACE + 1000);
+    assert.strictEqual(await onSpyVote(pin, game(pin).state), false);
+    const [first, second, third] = all.filter(p => p !== imposter);
+    wake(first);
+    await act(pin, pids, nameOf(pids, first), 'vote', imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, '1 of 5 after the grace: still open');
+    assert.strictEqual(await endIfEveryoneIn(pin), false);
+    wake(first, second);
+    await act(pin, pids, nameOf(pids, second), 'vote', imposter);
+    assert.strictEqual(game(pin).state.id, SpyStep.Vote, '2 of 5: not over half');
+    wake(first, second, third);
+    await act(pin, pids, nameOf(pids, third), 'vote', imposter);
+    assert.ok([SpyStep.Guess, SpyStep.Result].includes(game(pin).state.id), '3 of 5, every phone in hand in: closed');
+
+    // The same table where only one phone ever wakes: the vote's 45 s clock ends it, as before.
+    const two = await spyLobby(['dana', 'ben', 'noa', 'eli', 'tal']);
+    await call('startGame', { pin: two.pin, hostKey: KEY });
+    const imp2 = secret(two.pin).round.imposter;
+    await toTalk(two.pin, two.pids);
+    const all2 = Object.values(two.pids);
+    away(two.pin, Object.fromEntries(all2.map(p => [p, 60000])));
+    await advance(two.pin, game(two.pin).state);
+    since(two.pin, GRACE + 1000);
+    const one = all2.find(p => p !== imp2);
+    away(two.pin, Object.fromEntries(all2.filter(p => p !== one).map(p => [p, 60000])));
+    await act(two.pin, two.pids, nameOf(two.pids, one), 'vote', imp2);
+    assert.strictEqual(game(two.pin).state.id, SpyStep.Vote);
+    await advance(two.pin, game(two.pin).state);       // the vote's clock
+    const s = game(two.pin).state;
+    assert.strictEqual(s.id, SpyStep.Result, 'the clock ends it; the imposter caught by one vote but away: no guess');
+    assert.strictEqual(s.spy.outcome.votes[one], imp2);
+});
+
 test('a player who left doesn\'t hold the vote 45 s: only its grace, however long they have been gone', async () => {
     const { pin, pids } = await spyLobby(['dana', 'ben', 'noa', 'eli']);
     await call('startGame', { pin, hostKey: KEY });

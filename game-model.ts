@@ -1530,9 +1530,9 @@ export const SPY_LEFT_MS = 45 * 1000;
 /**
  * The vote comes right after the clues and the talk, where phones lie on the table and screens go dark.
  * A long talk at a big table keeps a phone dark past SPY_AWAY_MS. So the vote closes early when every
- * player of the round has voted, or when every phone in hand has voted and the vote has been open this
- * long: a dark phone picked up within it still votes, and a seat that left costs the room this, not
- * the vote's clock (spy.ts roomIn, seat-gone.ts onSpyVote).
+ * player of the round has voted, or when every phone in hand has voted, more than half of the round has
+ * voted and the vote has been open this long: a dark phone picked up within it still votes, and a seat
+ * that left costs the room this, not the vote's clock (spy.ts roomIn, seat-gone.ts onSpyVote).
  */
 export const SPY_VOTE_GRACE_MS = 15 * 1000;
 
