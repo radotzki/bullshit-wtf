@@ -19,6 +19,9 @@
 // VOTE NOW that round, so the talk runs its 2 minutes and the seat passes SPY_AWAY_MS (150 s): the
 // round must be dealt again with a new imposter and word, the phones must name who left, and the
 // game must go on to the final screen with the players still here.
+// --from-page: the host arrives as a play-test on the home (?via=test), opens the imposter page with
+// no tag, and presses its Start, which carries the page's own tag (?via=seo-he-spy): the game must
+// still be a test game.
 
 'use strict';
 
@@ -42,6 +45,7 @@ const PLAYERS = Math.max(3, Math.min(6, Number(option('--players', 4))));
 // --late: one more phone joins in round 1's clue turns, waits that round out, and plays from round 2.
 const LATE = args.includes('--late');
 const LEAVE = args.includes('--leave');
+const FROM_PAGE = args.includes('--from-page');
 const PROJECT = 'demo-bullshit';
 const DB = `${HOST}:9000`;
 const FUNCTIONS = `http://${HOST}:5001/${PROJECT}/us-central1`;
@@ -135,6 +139,8 @@ const ALLOWED_FAILED_CALLS = [/^400 validateGameName .*"code":"GAME_OVER"/];
 const ALLOWED_CONSOLE_ERRORS = [
     /^Failed to load resource: net::ERR_(FAILED|BLOCKED_BY_CLIENT|NAME_NOT_RESOLVED|INTERNET_DISCONNECTED)/,
     /WebSocket connection to 'wss?:\/\/[^']*' failed/,
+    // The browser's own warning about a third-party script on the static pages (--from-page walks through them).
+    /^Permissions policy violation: unload is not allowed in this document\./,
 ];
 
 function redirect(url) {
@@ -382,7 +388,19 @@ async function main() {
 
         // The host comes by a test link: test games stay out of every count (?via=test).
         const host = phones[0];
-        await host.page.goto(`${base}/create-game?mode=spy&lang=${LOCALE}&via=test`);
+        if (FROM_PAGE) {
+            await host.page.goto(`${base}${he ? '/he' : '/'}?via=test`);
+            await sleep(1500);
+            await host.page.goto(`${base}${he ? '/he/imposter-game' : '/imposter-game'}`);
+            await shot(host, 'imposter-page');
+            await host.page.locator('a.btn.primary[href*="mode=spy"]').first().click();
+            await host.page.waitForURL(/\/create-game\?/, { timeout: 30000 });
+            const via = new URL(host.page.url()).searchParams.get('via');
+            log(`from the imposter page's Start: ${new URL(host.page.url()).pathname}${new URL(host.page.url()).search}`);
+            if (via !== (he ? 'seo-he-spy' : 'seo-en-spy')) problems.push(`the imposter page's Start carried via=${via}, not the page's tag`);
+        } else {
+            await host.page.goto(`${base}/create-game?mode=spy&lang=${LOCALE}&via=test`);
+        }
         await host.page.waitForSelector('input[name="rounds"]', { timeout: 30000 });
         await host.page.locator('input[name="locale"]').nth(he ? 1 : 0).check();
         await sleep(300);
@@ -393,8 +411,8 @@ async function main() {
         await host.page.locator('form button[type="submit"]').first().click();
         await host.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 });
         game.pin = new URL(host.page.url()).pathname.split('/').pop().toUpperCase();
-        log(`imposter game ${game.pin} created (${LOCALE})`);
         const created = await db('GET', `games/${game.pin}`);
+        log(`imposter game ${game.pin} created (${LOCALE}), campaign ${created && created.campaign}`);
         if (!created || created.pack !== 'spy') problems.push(`the game's pack is ${created && created.pack}, not spy`);
         if (!created || created.campaign !== 'test') problems.push(`the game's campaign is ${created && created.campaign}, not test`);
         if (!created || created.totalQ !== 3) problems.push(`the game plays ${created && created.totalQ} rounds, not 3`);
