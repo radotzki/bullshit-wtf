@@ -1,4 +1,5 @@
 @use '../round-picture' as rp;
+@use '../welcome-back' as wb;
 
 // The computer home: a front door like the phone's (what the game is, a picture of one round,
 // one big button to host on this screen), then the quieter ways in and the search pages.
@@ -461,3 +462,6 @@ app-demo-clip {
         @include rp.round-picture-calm;
     }
 }
+
+// The welcome-back top (welcome-back.ts), shared with the phone home.
+@include wb.welcome-back(true);

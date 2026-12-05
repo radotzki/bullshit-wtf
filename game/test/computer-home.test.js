@@ -45,7 +45,8 @@ test('the computer home shows the phone home\'s pitch and picture, word for word
 test('one big button hosts a game on this screen, through the create flow, keeping the ?via= tag', () => {
     const buttons = html.match(/class="host-button"/g) || [];
     assert.strictEqual(buttons.length, 1);
-    assert.match(html, /<a class="host-button" routerLink="\/create-game" \[queryParams\]="createQuery">/);
+    // The press is also counted for the welcome-back test (welcome-back.ts), in either half.
+    assert.match(html, /<a class="host-button" routerLink="\/create-game" \[queryParams\]="createQuery" \(click\)="created\(\)">/);
     assert.match(ts_, /this\.createQuery = createQuery\(this\.tag\)/);
     assert.match(ts_, /this\.tag = arrivalCampaign\(\)/);
     assert.ok(html.indexOf('host-button') < html.indexOf('class="other-ways"'), 'the big button comes before the other ways in');

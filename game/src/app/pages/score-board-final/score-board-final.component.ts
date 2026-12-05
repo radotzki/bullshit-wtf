@@ -6,6 +6,7 @@ import { GameService } from './../../services/game.service';
 import { ApiService } from './../../services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { LAST_TABLE_KEY, lastTableFrom } from './../landing/welcome-back';
 import { CrewService } from './../../services/crew.service';
 import { reportError } from './../../sentry/sentry.module';
 import { gameGone, joinPageFor } from './game-gone';
@@ -198,6 +199,7 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
                     happyTime();
                 }
             }
+            this.keepLastTable(resp, user);
             this.setHostAsk(resp, user);
             this.setRepeatGroup(resp);
             const host = Object.keys(resp).map(pid => resp[pid]).filter(p => p && p.host)[0];
@@ -533,6 +535,34 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
         }));
         this.winners = this.displayPlayers.filter(p => p.place === 1);
         this.mine = this.displayPlayers.find(p => p.me);
+    }
+
+    /**
+     * The host's phone keeps this table for the welcome-back home (pages/landing/welcome-back.ts): the
+     * other players' names, who won, the game's language, length and kids' switch. Only on this phone,
+     * in its storage, as the crews it played in are; the next game this phone hosts replaces it. The
+     * host: the phone that holds the game's host key, or the seat the server marked as the host's.
+     */
+    private async keepLastTable(resp, user) {
+        const seat = user && resp ? resp[user.pid] : null;
+        const host = this.apiService.holdsHostKey(this.pin) || !!(seat && seat.host);
+        if (!host || this.presenter || this.taste || !this.mine || !this.displayPlayers || this.displayPlayers.length < 2) {
+            return;
+        }
+        try {
+            // A failed pack read keeps no table: a kids' table kept as a normal one would deal
+            // normal questions to children on PLAY AGAIN WITH THEM (the catch below).
+            const [count, pack] = await Promise.all([
+                this.apiService.getTotalQuestions(this.pin).catch(() => null),
+                this.apiService.readGamePack(this.pin),
+            ]);
+            const table = lastTableFrom({
+                pin: this.pin, locale: this.locale, count, pack, players: this.displayPlayers, now: Date.now(),
+            });
+            if (table) {
+                this.storageService.setItem(LAST_TABLE_KEY, JSON.stringify(table));
+            }
+        } catch (e) { }
     }
 
     get rtl() {

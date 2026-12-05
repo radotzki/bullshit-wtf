@@ -1,0 +1,112 @@
+// The welcome-back top of both homes (welcome-back.ts): a card on the fact sheet for a returning host's
+// last table, and a short line for a returning guest. The new look's values (styles/_tokens.scss and the
+// fact sheet's in new-look.scss), written out: Angular scopes a component's custom properties to the
+// component, so var(--nl-...) from :root never reaches this file.
+$ink: #150a22;
+$ink-soft: #4a3d55;
+$stamp: #d2321a;
+$coral: #ff5d3b;
+$gold: #ffd23f;
+$display: "Karantina", "Rubik", "Arial Hebrew", Arial, sans-serif;
+$line: 2.5px;
+$r: 14px;
+// The new look sets every element's family and letter-spacing to inherit under ':root:not(#nl)' (an id's
+// weight), which no class here outweighs: the two display lines and the kicker's spacing say !important.
+@mixin welcome-back($big: false) {
+  $names: 34px;
+  $again: 36px;
+  $text: 16px;
+  @if $big { $names: 44px; $again: 40px; $text: 18px; }
+  .welcome-back {
+    color: $ink;
+    text-align: start;
+    p { margin: 0; }
+  }
+  .welcome-kicker {
+    color: $stamp;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .12em !important;
+    text-transform: uppercase;
+  }
+  .welcome-back[dir="rtl"] .welcome-kicker, [dir="rtl"] .welcome-kicker { letter-spacing: 0 !important; font-size: 15px; }
+
+  // A returning host's last table: an index card pinned to the sheet.
+  .welcome-back.is-table {
+    padding: 14px 16px 16px;
+    background: #fff;
+    border: $line solid $ink;
+    border-radius: $r;
+    box-shadow: 0 4px 0 $ink;
+    @if $big { max-width: 440px; margin: 0 0 22px; padding: 18px 22px 20px; }
+  }
+  .welcome-label {
+    margin-top: 6px !important;
+    color: $ink-soft;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .welcome-names {
+    margin-top: 2px !important;
+    font: 700 #{$names}/1.02 $display;
+    font-family: $display !important;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .welcome-again {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 12px;
+    padding: 10px 14px 8px;
+    background: $coral;
+    color: $ink;
+    border: $line solid $ink;
+    border-radius: $r;
+    box-shadow: 0 5px 0 $ink;
+    font: 700 #{$again}/1 $display;
+    font-family: $display !important;
+    letter-spacing: .01em !important;
+    cursor: pointer;
+    transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+    &:active { transform: translateY(4px); box-shadow: 0 1px 0 $ink; }
+    &:focus-visible { outline: 3px solid $gold; outline-offset: 3px; }
+    &.is-busy { opacity: .75; cursor: progress; }
+  }
+  .welcome-settings {
+    margin-top: 8px !important;
+    color: $ink-soft;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  // The count: a small gold highlight, the one bit of news on the card.
+  .welcome-unseen {
+    display: inline-block;
+    margin-top: 8px !important;
+    padding: 2px 8px;
+    background: $gold;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .welcome-error {
+    margin-top: 8px !important;
+    color: $stamp;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  // A returning guest (or a host with no table kept yet): a ruled note above Start.
+  .welcome-back.is-line {
+    padding: 2px 0 2px;
+    @if $big { max-width: 520px; margin: 0 0 18px; }
+  }
+  .welcome-line {
+    margin-top: 4px !important;
+    font-size: #{$text};
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .is-line .welcome-unseen { margin-top: 6px !important; }
+}

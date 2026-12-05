@@ -12,6 +12,10 @@ import { DAILY_FIRST_DAY } from '../../../daily-launch';
 import { pinError } from '../../join-game/join-strings';
 import { matchAboutLanguage } from '../../../services/home-about';
 import { TONIGHT_SHARE, TonightStrings, readStored, showTonight, tonightHref, tonightStrings } from '../tonight-line';
+import { WELCOME_CONTENT, WelcomeStrings, settingsLine, tableLine, unseenLine, welcomeStrings } from '../welcome-back';
+import { WelcomeBack, readTab, tabVisitor, writeTab } from '../welcome-back-top';
+import { playAgain } from '../welcome-back-play';
+import { isTestTag } from '../../../services/join-source';
 
 @Component({
     standalone: false,
@@ -47,6 +51,9 @@ export class DesktopLandingComponent {
     tonightShown: boolean;
     tonightWords: TonightStrings;
     tonightHref: string;
+    // The welcome-back top, a 50/50 for a browser that has played before (welcome-back.ts), and its words.
+    welcome: WelcomeBack;
+    w: WelcomeStrings;
     private tag: string | null;
 
     constructor(crewService: CrewService, private injector: Injector, router: Router) {
@@ -61,12 +68,42 @@ export class DesktopLandingComponent {
         });
         this.tag = arrivalCampaign();
         this.createQuery = createQuery(this.tag);
-        this.tonightShown = showTonight(readVisitor(readStored, this.tag));
+        const visitor = readVisitor(readStored, this.tag);
+        this.tonightShown = showTonight(visitor);
         // Only a browser that remembers a crew reads one (and opens the database for it).
         if (this.crews.length) {
             crewService.tonight(id => injector.get(ApiService).getCrew(id)).then(tonight => this.tonight = tonight);
         }
         this.setLocale(preferredLocale());
+        // After the words are set: its row goes out in the home's language.
+        this.welcome = new WelcomeBack({
+            read: readStored, readTab, writeTab,
+            visitor: tabVisitor(readTab, writeTab, visitor),
+            test: isTestTag(this.tag),
+            lang: () => this.t.lang,
+            log: (method, uid) => injector.get(ApiService).logShareAs(uid, WELCOME_CONTENT, method, { locale: this.t.lang }),
+            unseen: (uid, lang, kids) => injector.get(ApiService).unseenQuestions(uid, lang, kids),
+            playAgain: table => playAgain(injector.get(ApiService), router, table, this.t.lang),
+            now: () => Date.now(),
+        });
+    }
+
+    /** "Your last table: Noa, Dana, Omer (Dana won)", in the home's language. */
+    get tableLine(): string {
+        return this.welcome.table ? tableLine(this.welcome.table, this.t.lang) : '';
+    }
+
+    get settingsLine(): string {
+        return this.welcome.table ? settingsLine(this.welcome.table, this.t.lang) : '';
+    }
+
+    get unseenLine(): string {
+        return unseenLine(this.welcome.unseen, this.t.lang);
+    }
+
+    /** The big Start: counted for the welcome-back test in either half (the route does the rest). */
+    created() {
+        this.welcome.created();
     }
 
     /** The line is a plain wa.me link; this only counts the press. */
@@ -82,6 +119,7 @@ export class DesktopLandingComponent {
 
     private setLocale(locale: string) {
         this.t = homeStrings(locale);
+        this.w = welcomeStrings(locale);
         // The text under the menu (index.html, BS:ABOUT) in the menu's own language.
         matchAboutLanguage(typeof document !== 'undefined' ? document : null, this.t.lang);
         this.facts = factParts(this.t.facts);
