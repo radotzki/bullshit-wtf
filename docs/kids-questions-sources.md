@@ -510,10 +510,10 @@ Source says: "As the oil and water in the kernel are heated, they turn into stea
 
 Added 5 December 2026 for the Hanukkah nights, so a family that plays every evening keeps getting kid questions: en-51 to en-80 and he-51 to he-80. Every cited page was opened and read on 5 December 2026, and each house lie checked against it and against what popular sites repeat. No blank sets a lower or upper limit (no "at least", "up to" or "can last"). Each was checked for a repeat of its fact by searching every question file in the repository, in both languages, and the old bank kept in git (functions/raw-data.json, removed in 2017); the live bank outside the repository could not be searched. The English follows the rule above (no word that differs between American and British children, no miles or kilometres). The Hebrew questions are written in Hebrew for Israeli children, about different facts from the English ones. Their sources are English pages, as before: this session could not open the Hebrew Wikipedia.
 
-**en-51. stomach** · https://en.wikipedia.org/wiki/Starfish  
-A sea star eats by pushing its ____ out of its body and around its food  
-House lies: tongue, heart, eyes  
-Source says: "the cardial stomach can be everted from the organism's body to engulf and digest food". The page also gives sea stars a heart and eyespots at the ends of the arms, so the lies are things they have but never push out.
+**en-51. stomach** · https://en.wikipedia.org/wiki/Starfish
+Most sea stars eat by pushing their ____ out of their body and around their food
+House lies: tongue, heart, eyes
+Source says: "the cardial stomach can be everted from the organism's body to engulf and digest food". "Most", because some sea stars swallow their prey whole. The page also gives sea stars a heart and eyespots at the ends of the arms, so the lies are things they have but never push out.
 
 **en-52. berry** · https://en.wikipedia.org/wiki/Avocado  
 Scientists say an avocado is really a big ____ with one seed inside  
@@ -540,10 +540,10 @@ Ireland has no ____ living in the wild
 House lies: foxes, frogs, hedgehogs  
 Source says: "In reality, no species of snake ever inhabited Ireland". The lies all live wild there: "the red fox, European hedgehog, stoat, otter, pygmy shrew, and badger are common"; "the common European brown frog, the smooth newt, and the natterjack toad." Kept out of the lies: rabbits and other animals that people brought to Ireland ("no wild" would still be false, but a parent could argue about native).
 
-**en-57. 32** · https://en.wikipedia.org/wiki/Telstar_(ball)  
-The classic black-and-white ball first used at the 1970 World Cup is made of ____ patches  
-House lies: 64, 50, 100  
-Source says: The Telstar is a ball "consisting of 12 black pentagonal and 20 white hexagonal panels". Kept out of the lies: 12 and 20 (the counts of each shape), and 8 or fewer (some modern balls have that many panels).
+**en-57. 32** · https://en.wikipedia.org/wiki/Telstar_(ball)
+The classic black-and-white ball used at the 1970 World Cup is made of ____ patches
+House lies: 64, 50, 100
+Source says: The Telstar is a ball "consisting of 12 black pentagonal and 20 white hexagonal panels". Not "first used": the page says "The 32-panel configuration had been introduced in 1962 by Select Sport", and this ball was first played at Euro 1968. Kept out of the lies: 12 and 20 (the counts of each shape), and 8 or fewer (some modern balls have that many panels).
 
 **en-58. bean** · https://en.wikipedia.org/wiki/Kangaroo  
 A newborn baby kangaroo is about the size of a ____  
@@ -565,9 +565,9 @@ A narwhal's long spiral tusk is really a giant ____
 House lies: horn, nose, fin  
 Source says: The tusk "is a canine tooth that projects from the left side of the upper jaw". The page also says the narwhal has "a shallow dorsal ridge, rather than a dorsal fin". Horn is the old unicorn myth, which the page sets right.
 
-**en-62. daylight** · https://en.wikipedia.org/wiki/Arctic_tern  
-The Arctic tern flies between the two polar summers, so it sees more ____ than any other animal  
-House lies: snow, rain, darkness  
+**en-62. daylight** · https://en.wikipedia.org/wiki/Arctic_tern
+The Arctic tern flies from the far north to the far south and back every year, so it sees more ____ than any other animal
+House lies: snow, rain, darkness
 Source says: "The long journey ensures that this bird sees two summers per year and more daylight than any other creature on the planet."
 
 **en-63. never stop growing** · https://en.wikipedia.org/wiki/Rabbit  
@@ -585,10 +585,10 @@ Vanilla comes from the pods of a kind of ____
 House lies: cactus, palm tree, rose  
 Source says: "Vanilla is a spice derived from orchids of the genus Vanilla", "obtained from the seed pods". Kept out of the lies: vine and bean (the plant climbs, and the pods are called vanilla beans).
 
-**en-66. moth** · https://en.wikipedia.org/wiki/Software_bug  
-In 1947, engineers found a real ____ stuck inside their computer, and taped it into their notebook as a bug  
-House lies: beetle, spider, grasshopper  
-Source says: "The moth was removed from the mechanism and taped in a log book with the note "First actual case of bug being found."" The question does not claim this was the first use of the word "bug", which is older.
+**en-66. moth** · https://en.wikipedia.org/wiki/Software_bug
+In about 1947, computer operators found a real ____ stuck inside their computer, and taped it into their notebook as a bug
+House lies: beetle, spider, grasshopper
+Source says: "The moth was removed from the mechanism and taped in a log book with the note "First actual case of bug being found."" The page calls the people operators and dates it to about 1947. The question does not claim this was the first use of the word "bug", which is older.
 
 **en-67. mirror** · https://en.wikipedia.org/wiki/John_Joseph_Merlin  
 In the 1700s, inventor John Joseph Merlin showed off his new roller skates at a party, playing the violin, and crashed into a ____  
@@ -630,10 +630,10 @@ A beaver's front teeth are ____, because there is iron in them
 House lies: white, black, blue  
 Source says: "The incisors are covered in a thick enamel that is colored orange or reddish-brown by iron compounds."
 
-**en-75. green, with lakes** · https://en.wikipedia.org/wiki/African_humid_period  
-About 8,000 years ago, the Sahara Desert was ____  
-House lies: covered in ice, under the sea, a giant city  
-Source says: In the African humid period "lakes, rivers, wetlands and vegetation including grass and trees covered the Sahara". It began about 14,500 years ago and ended 6,000 to 5,000 years ago. 8,000 years ago sits well inside the period. The Sahara was under the sea and under ice only millions of years earlier.
+**en-75. mostly green, with lakes** · https://en.wikipedia.org/wiki/African_humid_period
+About 9,000 years ago, the Sahara Desert was ____
+House lies: covered in ice, under the sea, a giant city
+Source says: In the African humid period "lakes, rivers, wetlands and vegetation including grass and trees covered the Sahara". It began about 14,500 years ago and ended 6,000 to 5,000 years ago. "Mostly", because the page says the Sahara was not green all over, and 9,000 years ago keeps clear of a short dry spell around 8,200 years ago. The Sahara was under the sea and under ice only millions of years earlier.
 
 **en-76. parliament** · https://en.wikipedia.org/wiki/Owl  
 A group of owls is called a ____  
@@ -665,10 +665,10 @@ Source says: "The five rings on the flag represent the inhabited continents of t
 House lies: אורז, תפוחי אדמה, חיטה  
 Source says: "Bamba is made from peanut-butter-flavored puffed maize." Not a repeat: opener-he-30 asks about Bamba's first flavour, a different fact, and gives nothing away.
 
-**he-52. מיליוני שערות זעירות** · https://en.wikipedia.org/wiki/Gecko_feet  
-השממית מסוגלת ללכת על התקרה בזכות ____ בכפות הרגליים  
-House lies: כוסות יניקה, דבק דביק, מגנטים קטנים  
-Source says: "The bottom surface of a gecko's foot will consist of millions of hairy structures called setae." The Gecko page adds that they cling "without the use of liquids or surface tension". Suction cups are a popular myth, and false.
+**he-52. מיליוני שערות זעירות** · https://en.wikipedia.org/wiki/Gecko_feet
+השממית מסוגלת ללכת על התקרה בזכות ____ בכפות הרגליים
+House lies: כוסות יניקה, דבק, מגנטים קטנים
+Source says: "The bottom surface of a gecko's foot will consist of millions of hairy structures called setae." The Gecko page adds that they cling "without the use of liquids or surface tension". Suction cups are a popular myth, and false. The lie is "דבק", not "דבק דביק", which says the same thing twice.
 
 **he-53. לב** · https://en.wikipedia.org/wiki/Lung  
 הריאה השמאלית קטנה יותר מהימנית, כדי להשאיר מקום ל____  
@@ -680,15 +680,15 @@ Source says: "the left lung shares space in the chest with the heart", in a holl
 House lies: בגיל שנה, בגן חובה, כשמתחילים לכתוב  
 Source says: "These unique features are formed at around the 15th week of fetal development".
 
-**he-55. ירוק** · https://en.wikipedia.org/wiki/Dog_anatomy  
-כלבים רואים צבעים, אבל מתקשים להבדיל בין אדום ל____  
-House lies: כחול, לבן, שחור  
-Source says: Dogs "have difficulty differentiating between red and green"; they see "yellows, blues and grays". Red looks yellowish to a dog, so red and blue are easy to tell apart, and white and black differ in brightness.
+**he-55. ירוק** · https://en.wikipedia.org/wiki/Dog_anatomy
+כלבים רואים צבעים, אבל מתקשים להבדיל בין אדום ל____
+House lies: כחול, סגול, כחול כהה
+Source says: Dogs "have difficulty differentiating between red and green"; "When a human perceives an object as "red," this object appears as "yellow" to the dog", and "the dog's visual world consists of yellows, blues and grays". Red looks yellow and blue looks blue, so they are easy to tell apart; purple holds blue too. Kept out of the lies: white, black and grey (the page says green looks "white", a shade of grey, and pet sites say red looks dark grey), and yellow and orange (they look like red to a dog).
 
-**he-56. הטמפרטורה** · https://en.wikipedia.org/wiki/Sea_turtle  
-אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה הוא ____ של החול  
-House lies: הצבע, הריח, הטעם  
-Source says: "The temperature of the sand has a big impact on the sex of the sea turtle." Not "החום": without vowels it also reads as "the brown", next to the lie "הצבע".
+**he-56. הטמפרטורה של החול** · https://en.wikipedia.org/wiki/Sea_turtle
+אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה זה ____
+House lies: הגודל של הביצה, הצבע של האמא, היום בשבוע
+Source says: "The temperature of the sand has a big impact on the sex of the sea turtle." Not "החום": without vowels it also reads as "the brown". Kept out of the lies: the sand's colour (dark sand is warmer and gives more females) and the nest's depth or the hour of the day (both change the temperature).
 
 **he-57. הרגליים הקדמיות** · https://en.wikipedia.org/wiki/Cricket_(insect)  
 האוזניים של הצרצר נמצאות על ____ שלו  
@@ -700,25 +700,25 @@ Source says: "The tibiae of the front legs bear one or more tympani which are us
 House lies: נייר שלא נקרע, עט שלא נגמר, צבע זוהר בחושך  
 Source says: "In 1968, Spencer Silver, a scientist at 3M in the United States, attempted to develop a super-strong adhesive."
 
-**he-59. הנמוך ביותר** · https://en.wikipedia.org/wiki/Sea_of_Galilee  
-הכינרת היא אגם המים המתוקים ____ בעולם  
-House lies: העמוק ביותר, הגדול ביותר, הקר ביותר  
-Source says: "It is the lowest freshwater lake on Earth and the second-lowest lake in the world". The page gives it a greatest depth of about 43 m and an area of about 167 km², far from the deepest or largest.
+**he-59. מקסיקו** · https://en.wikipedia.org/wiki/Monarch_butterfly_migration
+בכל סתיו, פרפרי המונרך של מזרח קנדה וארצות הברית עפים אלפי קילומטרים עד ____
+House lies: אלסקה, יפן, מצרים
+Source says: "The eastern population migrates up to 3,000 miles (4,830 km) to overwintering sites in Mexico." "Of eastern Canada and the United States", because the page says the western monarchs winter in California. Kept out of the lies: Spain and Brazil (the Monarch butterfly page says monarchs live there too) and California. Replaces a question about the Kinneret, which the everyday questions already ask.
 
-**he-60. חצי מיליון קילו** · https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh  
-ענן לבן ותפוח, בגודל של קילומטר לכל כיוון, שוקל בערך ____  
-House lies: חמישה קילו, חמש מאות קילו, חצי מיליארד קילו  
-Source says: For a cumulus cloud a kilometre across: "That is about 500,000 kilograms or 1.1 million pounds (about 551 tons)." (US Geological Survey) The size is in the question, because a small cloud weighs far less.
+**he-60. חצי מיליון קילו** · https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh
+ענן לבן ונפוח, בגודל של קילומטר לכל כיוון, שוקל בערך ____
+House lies: חמישה קילו, חמש מאות קילו, חמישים מיליון קילו
+Source says: For a cumulus cloud a kilometre across: "That is about 500,000 kilograms or 1.1 million pounds (about 551 tons)." (US Geological Survey) The size is in the question, because a small cloud weighs far less. "ונפוח", not "ותפוח", which reads without vowels as "and an apple". Not "half a billion kilos" as a lie: it echoes the page's "500,000,000 grams".
 
 **he-61. עיגול שלם** · https://en.wikipedia.org/wiki/Rainbow  
 ממטוס אפשר לפעמים לראות קשת בענן בצורת ____  
 House lies: משולש, ריבוע, קו ישר  
 Source says: "From above the Earth such as in an aeroplane, it is sometimes possible to see a rainbow as a full circle."
 
-**he-62. שש** · https://en.wikipedia.org/wiki/Snowflake  
-לפתית שלג בצורת כוכב, כמו בציורים, יש ____ זרועות  
-House lies: חמש, שמונה, ארבע  
-Source says: "The six "arms" of the snowflake, or dendrites, then grow independently from each of the corners of the hexagon." Not "almost always": the page says most snow is irregular. Kept out of the lies: three and twelve (rare flakes have them).
+**he-62. שש** · https://en.wikipedia.org/wiki/Snowflake
+לפתית שלג בצורת כוכב יש ____ זרועות
+House lies: חמש, שמונה, ארבע
+Source says: "The six "arms" of the snowflake, or dendrites, then grow independently from each of the corners of the hexagon." Not "almost always": the page says most snow is irregular. Not "as in drawings": drawings often give a snowflake eight arms. Kept out of the lies: three and twelve (rare flakes have them).
 
 **he-63. שנתיים** · https://en.wikipedia.org/wiki/Elephant  
 פילה נושאת את הגור שלה בבטן כמעט ____  
@@ -750,20 +750,20 @@ Source says: "Enamel is the hardest substance in the human body".
 House lies: להריח טוב יותר, לנשום כשהאף סתום, לטעום אוכל חריף  
 Source says: "The vestibular system of the inner ear is responsible for the sensations of balance and motion."
 
-**he-69. הרחק מהשמש** · https://en.wikipedia.org/wiki/Comet  
-הזנב של שביט לא תמיד נגרר מאחוריו: הוא תמיד מצביע ____  
-House lies: לכיוון השמש, לכיוון כדור הארץ, למטה  
-Source says: "The ion tail points directly away from the Sun following magnetic field lines." The dust tail bends a little ("a gentle arc shape") but also points away from the Sun.
+**he-69. הרחק מהשמש** · https://en.wikipedia.org/wiki/Comet
+הזנב של שביט לא תמיד נמצא מאחוריו. הוא מצביע ____
+House lies: לכיוון הירח, לכיוון כדור הארץ, למטה
+Source says: "The ion tail points directly away from the Sun following magnetic field lines." The dust tail bends a little ("a gentle arc shape") but also points away from the Sun. Not "always", and not "toward the Sun" as a lie: the page says "the antitail, pointing in the opposite direction to the ion and dust tails, may be seen".
 
 **he-70. שחורים** · https://www.astronomy.com/observing/how-is-it-that-in-space-despite-the-suns-presence-the-surroundings-look-black-apollo-photos-show-a-black-sky-even-with-strong-sunlight-on-the-surface/  
 על הירח, גם באמצע היום, השמיים ____  
 House lies: כחולים, ורודים, לבנים  
 Source says: "The Moon owes its black sky to not having an atmosphere that can scatter photons." (Astronomy magazine) From the Moon the Earth looks blue, but the sky does not.
 
-**he-71. השמש** · https://en.wikipedia.org/wiki/Sun  
-הכוכב הכי קרוב לכדור הארץ הוא ____  
-House lies: כוכב הצפון, סיריוס, פרוקסימה קנטאורי  
-Source says: "The Sun is the star located at the centre of the Solar System"; the next one is "the closest star to the Sun, the small red dwarf Proxima Centauri". Kept out of the lies: the Moon and Venus (in everyday Hebrew "כוכב" can mean any light in the sky).
+**he-71. השמש** · https://en.wikipedia.org/wiki/Sun
+הכוכב הכי קרוב לכדור הארץ הוא ____
+House lies: כוכב הצפון, סיריוס, וגה
+Source says: "The Sun is the star located at the centre of the Solar System"; the next one is "the closest star to the Sun, the small red dwarf Proxima Centauri". Kept out of the lies: Proxima Centauri (news sites often call it "the closest star" without "after the Sun"), and the Moon and Venus (in everyday Hebrew "כוכב" can mean any light in the sky).
 
 **he-72. חלודה** · https://en.wikipedia.org/wiki/Mars  
 מאדים נראה אדום כי האדמה שלו מלאה ב____  

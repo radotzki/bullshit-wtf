@@ -600,7 +600,7 @@
     "pack": "kids"
   },
   "kids-26-en-51": {
-    "questionText": "A sea star eats by pushing its $blank$ out of its body and around its food",
+    "questionText": "Most sea stars eat by pushing their $blank$ out of their body and around their food",
     "realAnswer": "stomach",
     "fakeAnswers": [
       "tongue",
@@ -672,7 +672,7 @@
     "pack": "kids"
   },
   "kids-26-en-57": {
-    "questionText": "The classic black-and-white ball first used at the 1970 World Cup is made of $blank$ patches",
+    "questionText": "The classic black-and-white ball used at the 1970 World Cup is made of $blank$ patches",
     "realAnswer": "32",
     "fakeAnswers": [
       "64",
@@ -732,7 +732,7 @@
     "pack": "kids"
   },
   "kids-26-en-62": {
-    "questionText": "The Arctic tern flies between the two polar summers, so it sees more $blank$ than any other animal",
+    "questionText": "The Arctic tern flies from the far north to the far south and back every year, so it sees more $blank$ than any other animal",
     "realAnswer": "daylight",
     "fakeAnswers": [
       "snow",
@@ -780,7 +780,7 @@
     "pack": "kids"
   },
   "kids-26-en-66": {
-    "questionText": "In 1947, engineers found a real $blank$ stuck inside their computer, and taped it into their notebook as a bug",
+    "questionText": "In about 1947, computer operators found a real $blank$ stuck inside their computer, and taped it into their notebook as a bug",
     "realAnswer": "moth",
     "fakeAnswers": [
       "beetle",
@@ -888,8 +888,8 @@
     "pack": "kids"
   },
   "kids-26-en-75": {
-    "questionText": "About 8,000 years ago, the Sahara Desert was $blank$",
-    "realAnswer": "green, with lakes",
+    "questionText": "About 9,000 years ago, the Sahara Desert was $blank$",
+    "realAnswer": "mostly green, with lakes",
     "fakeAnswers": [
       "covered in ice",
       "under the sea",
@@ -1576,7 +1576,7 @@
     "realAnswer": "מיליוני שערות זעירות",
     "fakeAnswers": [
       "כוסות יניקה",
-      "דבק דביק",
+      "דבק",
       "מגנטים קטנים"
     ],
     "citation": "https://en.wikipedia.org/wiki/Gecko_feet",
@@ -1612,20 +1612,20 @@
     "realAnswer": "ירוק",
     "fakeAnswers": [
       "כחול",
-      "לבן",
-      "שחור"
+      "סגול",
+      "כחול כהה"
     ],
     "citation": "https://en.wikipedia.org/wiki/Dog_anatomy",
     "lang": "he",
     "pack": "kids"
   },
   "kids-26-he-56": {
-    "questionText": "אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה הוא $blank$ של החול",
-    "realAnswer": "הטמפרטורה",
+    "questionText": "אצל צבי ים, מה שקובע אם מהביצה יבקע זכר או נקבה זה $blank$",
+    "realAnswer": "הטמפרטורה של החול",
     "fakeAnswers": [
-      "הצבע",
-      "הריח",
-      "הטעם"
+      "הגודל של הביצה",
+      "הצבע של האמא",
+      "היום בשבוע"
     ],
     "citation": "https://en.wikipedia.org/wiki/Sea_turtle",
     "lang": "he",
@@ -1656,24 +1656,24 @@
     "pack": "kids"
   },
   "kids-26-he-59": {
-    "questionText": "הכינרת היא אגם המים המתוקים $blank$ בעולם",
-    "realAnswer": "הנמוך ביותר",
+    "questionText": "בכל סתיו, פרפרי המונרך של מזרח קנדה וארצות הברית עפים אלפי קילומטרים עד $blank$",
+    "realAnswer": "מקסיקו",
     "fakeAnswers": [
-      "העמוק ביותר",
-      "הגדול ביותר",
-      "הקר ביותר"
+      "אלסקה",
+      "יפן",
+      "מצרים"
     ],
-    "citation": "https://en.wikipedia.org/wiki/Sea_of_Galilee",
+    "citation": "https://en.wikipedia.org/wiki/Monarch_butterfly_migration",
     "lang": "he",
     "pack": "kids"
   },
   "kids-26-he-60": {
-    "questionText": "ענן לבן ותפוח, בגודל של קילומטר לכל כיוון, שוקל בערך $blank$",
+    "questionText": "ענן לבן ונפוח, בגודל של קילומטר לכל כיוון, שוקל בערך $blank$",
     "realAnswer": "חצי מיליון קילו",
     "fakeAnswers": [
       "חמישה קילו",
       "חמש מאות קילו",
-      "חצי מיליארד קילו"
+      "חמישים מיליון קילו"
     ],
     "citation": "https://www.usgs.gov/water-science-school/science/how-much-does-a-cloud-weigh",
     "lang": "he",
@@ -1692,7 +1692,7 @@
     "pack": "kids"
   },
   "kids-26-he-62": {
-    "questionText": "לפתית שלג בצורת כוכב, כמו בציורים, יש $blank$ זרועות",
+    "questionText": "לפתית שלג בצורת כוכב יש $blank$ זרועות",
     "realAnswer": "שש",
     "fakeAnswers": [
       "חמש",
@@ -1776,10 +1776,10 @@
     "pack": "kids"
   },
   "kids-26-he-69": {
-    "questionText": "הזנב של שביט לא תמיד נגרר מאחוריו: הוא תמיד מצביע $blank$",
+    "questionText": "הזנב של שביט לא תמיד נמצא מאחוריו. הוא מצביע $blank$",
     "realAnswer": "הרחק מהשמש",
     "fakeAnswers": [
-      "לכיוון השמש",
+      "לכיוון הירח",
       "לכיוון כדור הארץ",
       "למטה"
     ],
@@ -1805,7 +1805,7 @@
     "fakeAnswers": [
       "כוכב הצפון",
       "סיריוס",
-      "פרוקסימה קנטאורי"
+      "וגה"
     ],
     "citation": "https://en.wikipedia.org/wiki/Sun",
     "lang": "he",

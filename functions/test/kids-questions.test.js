@@ -13,6 +13,7 @@ const openers = require('../data/opening-questions.json');
 const thanksgiving = require('../data/thanksgiving-questions.json');
 const christmas = require('../data/christmas-questions.json');
 const daily = require('../data/daily-questions.json');
+const everyday = require('../data/everyday-questions-2026-11.json');
 const { isRetired } = require('../dist/controllers/retired-questions');
 const { isSameAnswer, normalizeAnswer } = require('../dist/controllers/same-answer');
 const { isBlockedHouseLie } = require('../dist/controllers/house-lie-cleanup');
@@ -58,7 +59,7 @@ test('80 in each language, ids without gaps, none twice, none a repeat of a ques
     }
     const texts = ids.map(id => normalizeAnswer(pack[id].questionText));
     assert.strictEqual(new Set(texts).size, texts.length);
-    const others = [hanukkah, facts, openers, thanksgiving, christmas, daily];
+    const others = [hanukkah, facts, openers, thanksgiving, christmas, daily, everyday];
     const known = new Set(others.flatMap(set => Object.values(set)).filter(q => q && q.questionText).map(q => normalizeAnswer(q.questionText)));
     const knownIds = new Set(others.flatMap(set => Object.keys(set)));
     for (const id of ids) {
