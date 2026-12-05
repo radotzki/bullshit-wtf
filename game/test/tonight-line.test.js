@@ -52,9 +52,10 @@ test('WhatsApp gets a short message, then the link on its own line', () => {
             assert.ok(message.length <= 140, `${lang} message is short: ${message.length}`);
         }
     }
-    assert.match(line.tonightStrings('he').message, /[֐-׿]/);
-    assert.strictEqual(line.tonightStrings('en').line, 'Not now? Send it to your group for tonight');
-    assert.match(line.tonightStrings('he').line, /^לא עכשיו\? שלחו לקבוצה/);
+    // On a plain day: during Hanukkah (from 4 December 2026) the Hebrew line is the night's own, below.
+    assert.match(line.tonightStrings('he', plainDay).message, /[֐-׿]/);
+    assert.strictEqual(line.tonightStrings('en', plainDay).line, 'Not now? Send it to your group for tonight');
+    assert.match(line.tonightStrings('he', plainDay).line, /^לא עכשיו\? שלחו לקבוצה/);
 });
 
 // Hanukkah 5787, by the date in Israel (UTC+2 in December): Thursday 3 to Saturday 12 December 2026.
