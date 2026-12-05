@@ -1,5 +1,5 @@
 import { replayLength, gameTaste } from './taste';
-import { GameScheme, GameState, GamePlayers, isTestCampaign, isSpy } from '../game-model';
+import { GameScheme, GameState, GamePlayers, isTestCampaign, isSpy, SPY_PACK, KIDS_PACK, spyRounds } from '../game-model';
 import { isPortalCampaign } from './portal';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
@@ -30,9 +30,14 @@ export const FORK_WAIT_MS = NEXT_GAME_WAIT_MS;
  * Replay could end up in the other phone's lobby without START (Friday 6 Nov: JVQP made JVRQ and JVRR).
  */
 export async function fork(pin: string, creator?: string, hostPid?: string, hostKey?: string,
-    stagedReveal = false, aboutUs = false): Promise<{ pin: string; host: boolean; hostKey?: string }> {
+    stagedReveal = false, aboutUs = false, toSpy = false): Promise<{ pin: string; host: boolean; hostKey?: string }> {
     pin = pin.toUpperCase();
     const game = await readGame(pin);
+    // TRY IMPOSTER on a bluffing game's final screen (game/: score-board-final/spy-card.ts): the same
+    // Replay, but the new game is an imposter game. Not from a taste (played alone) or an imposter game.
+    if (toSpy && game && !isSpy(game) && !gameTaste(game)) {
+        return spyReplay(pin, game, creator, hostPid, hostKey);
+    }
     const gameCounter = await incGameCounter();
     const forkedGamePin = generateGameName(gameCounter);
 
@@ -73,6 +78,47 @@ export async function fork(pin: string, creator?: string, hostPid?: string, host
     await gamesRef.child(pin).child('forking').set(forkedGamePin);
     await gamesRef.child(pin).child('fork').set(forkedGamePin);
     return { pin: forkedGamePin, host: true };
+}
+
+/**
+ * The imposter card's Replay: the bluffing game's players in a new imposter lobby, with the same one-Replay
+ * rule as REMATCH (a phone that presses second, either button, joins the first one's game, whichever game
+ * that is). The new game is an ordinary imposter game of the default rounds: pack SPY_PACK, no questions,
+ * the kids switch on when the bluffing game was a kids game. Its row in opened_games says origin 'replay'
+ * with a parent_pin whose own game is not an imposter game: only this card makes that pair.
+ */
+async function spyReplay(pin: string, game: GameScheme, creator?: string, hostPid?: string, hostKey?: string)
+    : Promise<{ pin: string; host: boolean; hostKey?: string }> {
+    const forkedGamePin = generateGameName(await incGameCounter());
+    const claimed = await claimFork(pin, forkedGamePin);
+    if (claimed && claimed !== forkedGamePin) {
+        const next = await forkOf(pin);
+        if (next) {
+            return await joinNext(game, next, hostPid, hostKey);
+        }
+        console.log(`[PIN: ${pin}] Replay ${claimed} never finished; making imposter game ${forkedGamePin}`);
+    }
+    const forkedGame = spyFromBluff(pin, game, creator, hostPid, hostKey, forkedGamePin);
+    await gamesRef.child(forkedGamePin).set(forkedGame);
+    await gamesRef.child(pin).child('forking').set(forkedGamePin);
+    await gamesRef.child(pin).child('fork').set(forkedGamePin);
+    return { pin: forkedGamePin, host: true };
+}
+
+/** A bluffing game's Replay made into an imposter game (see spyReplay). */
+export function spyFromBluff(parent: string, game: GameScheme, creator?: string, hostPid?: string,
+    hostKey?: string, forkedPin = ''): GameScheme {
+    // An imposter game as its own Replay would be (createFork's spy path draws none of the bluffing tests).
+    const forked = createFork(parent, Object.assign({}, game, { pack: SPY_PACK, spy: undefined }), [], creator,
+        hostPid, hostKey, false, forkedPin, false);
+    forked.totalQ = spyRounds(undefined);
+    forked.pack = SPY_PACK;
+    delete forked.spy;
+    if (game.pack === KIDS_PACK) {
+        forked.spy = { kids: true };
+    }
+    delete forked.kidsHoliday;
+    return forked;
 }
 
 /**

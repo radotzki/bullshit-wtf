@@ -930,7 +930,8 @@ export class ApiService {
         return this.observe<number>(this.gamesRef.child(pin).child('players').child(pid).child('score'));
     }
 
-    async fork(pin: string) {
+    /** `spy`: TRY IMPOSTER on a bluffing game's final screen: the new game is an imposter game (fork.ts). */
+    async fork(pin: string, spy = false) {
         pin = pin.toUpperCase();
         const { uid } = await this.uidWithin(SIGN_IN_WAIT_MS);
         // The player who pressed Replay hosts the new game; the server marks them by their player id.
@@ -940,7 +941,7 @@ export class ApiService {
         const hostKey = pid ? newHostKey() : null;
         // stagedReveal: this client can show the staged reveal (each Replay is a new draw of that test).
         const resp = await this.post<{ pin?: string; host?: boolean; hostKey?: string }>(
-            `fork`, { pin, uid, pid, hostKey, stagedReveal: true, aboutUs: true });
+            `fork`, { pin, uid, pid, hostKey, stagedReveal: true, aboutUs: true, ...(spy ? { spy: true } : {}) });
         // Another phone pressed Replay first: the server hands this phone that game's key (it may start it
         // too), or says it is a guest there (host: false) and keeps no key.
         if (hostKey && resp && resp.pin && resp.host !== false) {

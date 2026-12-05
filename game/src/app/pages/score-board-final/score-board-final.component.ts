@@ -16,13 +16,14 @@ import { ShareService } from './../../services/share.service';
 import { runStrings, RunStrings } from './../run-strings';
 import { SoloRunService } from './../../services/solo-run.service';
 import { keepRunScore, BestResult } from './../../services/solo-run';
-import { happyTime } from './../../portal/portal';
+import { happyTime, inPortal } from './../../portal/portal';
 import { SOLO_RUN_LIVES } from './../../game-model';
 import { finalStrings, FinalStrings } from './final-strings';
 import { rematchMove, rematchStrings, showHostAsk } from './../../components/host-ask/host-ask';
 import { GameState, seatPicture, spyOf } from './../../game-model';
 import { spyStrings, SpyStrings } from './../spy-strings';
 import { awards } from './../spy/spy-view';
+import { SPY_CARD_CONTENT, SPY_PLAYED_KEY, showSpyCard, spyCardStrings, SpyCardStrings } from './spy-card';
 import { StorageService } from './../../services/storage.service';
 import { GAMES_KEY, addGame, isRepeatGroup, parseGames } from './repeat-group';
 import { biggestBullshitters } from './biggest';
@@ -161,6 +162,11 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
     /** The imposter game ended early: fewer than 3 players were left. */
     spyTooFew = false;
     sw: SpyStrings = spyStrings('en');
+    /** TRY IMPOSTER on a bluffing game (spy-card.ts): shown, its words, and whether the rematch is an imposter game. */
+    spyCard = false;
+    spyCardWords: SpyCardStrings = spyCardStrings('en');
+    rematchSpy = false;
+    spyLoading = false;
 
     ngOnInit() {
         this.pin = this.activatedRoute.snapshot.params['pin'];
@@ -219,6 +225,7 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             }
             this.setHostAsk(resp, user);
             this.setRepeatGroup(resp);
+            this.setSpyCard();
             const host = Object.keys(resp).map(pid => resp[pid]).filter(p => p && p.host)[0];
             this.hostName = host ? host.nickname : '';
             return this.apiService.getNextWeek(this.pin).then(nextWeek => this.setNextWeek(nextWeek));
@@ -251,10 +258,15 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             await this.forkCall.catch(() => null);
         }
         this.rematchPin = fork;
+        this.spyCard = false;
         if (this.followRematch(pressed)) {
             return;
         }
         this.loading = false;
+        // A bluffing game's rematch may be an imposter game (TRY IMPOSTER): its join button says so.
+        if (!this.spyGame) {
+            this.apiService.getGamePack(fork).then(pack => this.rematchSpy = pack === 'spy').catch(() => null);
+        }
         this.apiService.getPlayers(fork).then(players => {
             const host = Object.keys(players || {}).map(k => players[k]).filter(p => p && p.host)[0];
             this.rematchHost = host ? host.nickname : '';
@@ -425,12 +437,12 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
     }
 
     get rematchLine() {
-        const t = rematchStrings[this.locale === 'he' ? 'he' : 'en'];
+        const t = this.rematchSpy ? this.spyCardWords : rematchStrings[this.locale === 'he' ? 'he' : 'en'];
         return this.rematchStarted ? t.started : t.waiting(this.rematchHost);
     }
 
     get rematchJoin() {
-        return rematchStrings[this.locale === 'he' ? 'he' : 'en'].join;
+        return this.rematchSpy ? this.spyCardWords.join : rematchStrings[this.locale === 'he' ? 'he' : 'en'].join;
     }
 
     ngOnDestroy() {
@@ -637,6 +649,51 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
         const result = await this.shareService.share(
             { title: w.saveTitle, text: w.saveText, url: activityLink(arrivalCampaign()) }, 'activity-link');
         this.linkCopied = result === 'copied';
+    }
+
+    /**
+     * TRY IMPOSTER (spy-card.ts): on a bluffing game's phone, the card and its one row; on an imposter
+     * game's phone, the mark that keeps the card away from it from now on.
+     */
+    private setSpyCard() {
+        let played: string | null = null;
+        try {
+            if (this.spyGame && !this.presenter) {
+                this.storageService.setItem(SPY_PLAYED_KEY, String(Date.now()));
+                return;
+            }
+            played = this.storageService.getItem(SPY_PLAYED_KEY);
+        } catch (e) { }
+        this.spyCardWords = spyCardStrings(this.locale);
+        this.spyCard = showSpyCard({
+            presenter: this.presenter,
+            portal: inPortal(),
+            player: !!this.mine,
+            spyGame: this.spyGame,
+            alone: this.soloTaste,
+            idle: this.idle,
+            players: this.displayPlayers ? this.displayPlayers.length : 0,
+            rematch: !!this.rematchPin,
+            played,
+            now: Date.now(),
+        });
+        if (this.spyCard) {
+            this.apiService.logShare(SPY_CARD_CONTENT, 'seen', { crew: this.pin, locale: this.locale });
+        }
+    }
+
+    /** PLAY IMPOSTER NOW: a Replay whose new game is an imposter game; the table follows as after REMATCH. */
+    playSpy() {
+        if (this.forkCall) {
+            return;
+        }
+        this.spyLoading = true;
+        this.apiService.logShare(SPY_CARD_CONTENT, 'press', { crew: this.pin, locale: this.locale });
+        this.forkCall = this.apiService.fork(this.pin, true).catch(err => {
+            this.forkCall = null;
+            this.spyLoading = false;
+            reportError(err, 'forkSpy', { pin: this.pin });
+        });
     }
 
     replay() {
