@@ -172,8 +172,30 @@ export function inErrorText(err: any, t: CrewStrings): string {
     return err && err.code === 'BAD_NAME' && err.message ? err.message : t.inFailed;
 }
 
-export function crewStrings(locale: string): CrewStrings {
-    return locale === 'he' ? he : en;
+/**
+ * A guest's table made after an imposter game (crew.game 'spy', see INVITE ANOTHER GROUP): the friends who
+ * open its link read what the imposter game is, since its lobby opens that game, and ASK WHO ELSE IS IN
+ * names it. Every other word of the page is the same.
+ */
+const spyEn: Partial<CrewStrings> = {
+    whatIsIt: 'Imposter is a party game on your phones: everyone gets the same secret word except one, '
+        + 'and the table has to find out who\'s faking. 3 or more players. Free, nothing to install.',
+    nudgeText: (n, when, names) => `${n} of us are in for Imposter on ${when}: ${names.join(', ')}. Who's missing?`,
+};
+
+const spyHe: Partial<CrewStrings> = {
+    whatIsIt: 'המתחזה הוא משחק חברתי בטלפונים: כולם מקבלים את אותה מילה סודית חוץ מאחד, וצריך לגלות מי מזייף. '
+        + 'מ־3 שחקנים. בחינם, בלי להתקין כלום.',
+    nudgeText: (n, when, names) => `${n} כבר בפנים למתחזה ב${when}: ${names.join(', ')}. מי חסר?`,
+};
+
+/** The page's words in the crew's language; `game` 'spy' for an imposter table (Crew.game). */
+export function crewStrings(locale: string, game?: string | null): CrewStrings {
+    const base = locale === 'he' ? he : en;
+    if (game === 'spy') {
+        return Object.assign({}, base, locale === 'he' ? spyHe : spyEn);
+    }
+    return base;
 }
 
 /** The page's language before the crew loads (or when it is not found): /he/c/<id> is Hebrew. */

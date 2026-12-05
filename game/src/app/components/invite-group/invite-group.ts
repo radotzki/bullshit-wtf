@@ -134,8 +134,37 @@ export const inviteStrings = {
 
 export type InviteStrings = typeof inviteStrings.en;
 
-export function inviteWords(locale: string): InviteStrings {
-    return locale === 'he' ? inviteStrings.he : inviteStrings.en;
+/**
+ * After an imposter game (pack 'spy') the ask and its sheet name the imposter game, as the other half's
+ * "start your own game" does (host-ask.ts spyAskStrings): the guest's table is an imposter table (its
+ * lobby opens that game, see createTable in the functions), and "or start a game right now" opens the
+ * Create page with it picked. The rest of the words are the same.
+ */
+export const spyInviteStrings = {
+    en: {
+        title: 'Know another group that would love to catch an imposter?',
+        text: 'Pick a night and send them the link to an imposter game. You host: it\'s free and takes 10 seconds.',
+        now: 'or start an imposter game right now',
+        eventText: 'Your imposter game night. Open this link and press OPEN THE LOBBY: your friends join from their phones. '
+            + '3 or more players.',
+        eventTitle: (table: string) => `Imposter game night: ${table}`,
+    },
+    he: {
+        title: 'יש עוד חבורה שתאהב לתפוס מתחזה?',
+        text: 'קובעים ערב ושולחים להם קישור למשחק מתחזה. אתם פותחים את המשחק: בחינם, 10 שניות.',
+        now: 'או לפתוח משחק מתחזה עכשיו',
+        eventText: 'ערב המתחזה שלך. פותחים את הקישור ולוחצים על "פותחים משחק": החברים מצטרפים מהטלפון. מ־3 שחקנים.',
+        eventTitle: (table: string) => `ערב מתחזה: ${table}`,
+    },
+};
+
+/** The ask's words in the game's language; after an imposter game (pack 'spy'), the imposter game's. */
+export function inviteWords(locale: string, pack?: string | null): InviteStrings {
+    const base = locale === 'he' ? inviteStrings.he : inviteStrings.en;
+    if (pack === 'spy') {
+        return Object.assign({}, base, locale === 'he' ? spyInviteStrings.he : spyInviteStrings.en);
+    }
+    return base;
 }
 
 /** The guest's best lie of the night, as the final screen has it (player.best). */
@@ -152,6 +181,14 @@ export interface BestLie {
 export function inviteMessage(night: Date, locale: string, best?: BestLie | null, pack?: string | null): string {
     const he = locale === 'he';
     const when = nightLabel(night, locale);
+    // After an imposter game: the imposter game, which has no lies (so no bait), and opens from this link.
+    if (pack === 'spy') {
+        return he
+            ? 'מצאתי לנו משחק: המתחזה. כולם מקבלים את אותה מילה סודית חוץ מאחד, וצריך לגלות מי מזייף. '
+                + `המשחק עליי, ${when}. מי בפנים? לוחצים כאן:`
+            : `Found us a game: Imposter. Everyone gets the same secret word except one, and you have to find out who's faking. `
+                + `My game, ${when}. Who's in? Tap here:`;
+    }
     // After a Hanukkah game, a night up to the eighth candle is a Hanukkah game night (hanukkahInvite).
     const hanukkah = hanukkahInvite(night, pack);
     // Single marks inside, so a lie with quotation marks does not close the message's own.
@@ -184,8 +221,8 @@ export function tableUrl(id: string, locale: string): string {
 }
 
 /** The entry ADD TO MY CALENDAR saves: the guest's own night, with the table's link. One entry, not weekly. */
-export function inviteEvent(night: Date, tableId: string, tableName: string, locale: string): CalendarEvent {
-    const t = inviteWords(locale);
+export function inviteEvent(night: Date, tableId: string, tableName: string, locale: string, pack?: string | null): CalendarEvent {
+    const t = inviteWords(locale, pack);
     return {
         title: t.eventTitle(tableName),
         text: t.eventText,

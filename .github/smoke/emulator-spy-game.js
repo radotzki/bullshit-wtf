@@ -33,6 +33,15 @@
 // (localStorage BS_NIGHT_AFTER=new): the recap must speak of the imposter game, not of lies, and its
 // START button must open the Create page with the imposter game picked. A guest's "start your own game"
 // on the final screen, where it shows, must name the imposter game too.
+// --invite: INVITE ANOTHER GROUP after the imposter game (the ask half of guests see, invite-group.ts).
+// Guest 2 is in its new half, guest 3 in the classic half, guest 4 in the new half (BS_HOST_INVITE). Guest 2's
+// ask and sheet must name the imposter game and its message must too, with no lie in it; the table it makes
+// must be an imposter table (crews/<id>/game 'spy', campaign table, a test crew, 3 rounds). A friend who
+// never played opens the table's link and must read what the imposter game is, then says I'M IN; on the
+// night (the stored time moved to an hour from now) the guest's OPEN THE LOBBY must open an imposter game
+// of the table, a test game, and the friend must land in the same lobby. Guest 4's "or start an imposter
+// game right now" must open Create tagged after-game-invite with the imposter game picked. The count rows
+// are caught in the browser: the same content type and methods as after a bluffing game. Needs 4 players.
 // --from-page: the host arrives as a play-test on the home (?via=test), opens the imposter page with
 // no tag, and presses its Start, which carries the page's own tag (?via=seo-he-spy): the game must
 // still be a test game.
@@ -64,6 +73,9 @@ const VOTE_NOW = args.includes('--vote-now');
 const LOCK = args.includes('--lock-after-clue');
 const LONE = args.includes('--lone-host');
 const RECAP = args.includes('--recap');
+const INVITE = args.includes('--invite');
+// --invite: the count rows (onShare), caught in the browser and never sent on.
+const shares = [];
 const SPY_AWAY_S = 150;
 const PROJECT = 'demo-bullshit';
 const DB = `${HOST}:9000`;
@@ -478,6 +490,168 @@ async function steps(game, phones, problems) {
     }
 }
 
+/** --invite: catches the phone's count rows, and sets its half of the invite test when it has one. */
+async function inviteWatch(phone, half) {
+    await phone.context.route(/cloudfunctions\.net\/onShare/, (route) => {
+        if (route.request().method() === 'POST') shares.push(Object.assign({ phone: phone.name }, route.request().postDataJSON()));
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, body: '{"counted":true}' });
+    });
+    // WhatsApp and calendar links open a new tab, which goes nowhere here.
+    phone.context.on('page', (opened) => { if (opened !== phone.page) opened.close().catch(() => { }); });
+    if (half) await phone.context.addInitScript((h) => window.localStorage.setItem('BS_HOST_INVITE', h), half);
+}
+
+const rowsOf = (phone, type = 'host-invite') => shares.filter((r) => r.phone === phone.name && r.content_type === type).map((r) => r.method);
+
+async function waitFor(fn, ms = 20000) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+        const v = await fn().catch(() => null);
+        if (v) return v;
+        await sleep(250);
+    }
+    return null;
+}
+
+/** --invite: INVITE ANOTHER GROUP after the imposter game, from the ask to the table's imposter lobby. */
+async function inviteCheck(browser, base, game, phones, problems, he) {
+    const lang = he ? '/he' : '';
+    const W = he
+        ? { title: 'יש עוד חבורה שתאהב לתפוס מתחזה?', now: 'או לפתוח משחק מתחזה עכשיו', button: 'להזמין עוד חבורה', spy: /מתחזה/, bluff: /בולשיט|שקר/,
+            what: 'המתחזה הוא משחק חברתי בטלפונים', lobby: 'הערב משחקים: מי המתחזה?' }
+        : { title: 'Know another group that would love to catch an imposter?', now: 'or start an imposter game right now', button: 'INVITE ANOTHER GROUP',
+            spy: /imposter/i, bluff: /Bullshit|\blies?\b|fall for this/, what: 'Imposter is a party game on your phones', lobby: 'Tonight: who\'s the imposter?' };
+    const out = {};
+    const fail = (what) => { problems.push(`invite: ${what}`); log(`FAIL invite: ${what}`); };
+    const text = (p, sel = 'body') => p.page.locator(sel).first().innerText().then((t) => t.replace(/\s+/g, ' ').trim()).catch(() => '');
+    const [guest, classic, nowGuest] = [phones[1], phones[2], phones[3]];
+
+    // 1. The final screen: the new half gets INVITE ANOTHER GROUP in imposter words, the classic half today's ask.
+    if (!(await waitFor(() => visible(guest.page.locator('.invite-ask'))))) {
+        fail(`${guest.name} (new half) shows no INVITE ANOTHER GROUP`);
+        return out;
+    }
+    out.ask = await text(guest, '.invite-ask');
+    log(`${guest.name}'s ask: ${out.ask}`);
+    if (!out.ask.includes(W.title) || !out.ask.includes(W.button) || !out.ask.includes(W.now)) fail(`the ask is not the imposter ask: ${out.ask}`);
+    if (W.bluff.test(out.ask)) fail(`the ask speaks of the bluffing game: ${out.ask}`);
+    await shot(guest, 'invite-ask');
+    out.classic = (await visible(classic.page.locator('.host-ask'))) && !(await visible(classic.page.locator('.invite-ask')));
+    if (!out.classic) fail(`${classic.name} (classic half) does not get today's ask alone`);
+    await waitFor(async () => rowsOf(guest).includes('seen-new') && rowsOf(classic).includes('seen-classic'));
+    out.seenRows = { [guest.name]: rowsOf(guest).join(), [classic.name]: rowsOf(classic).join(), [nowGuest.name]: rowsOf(nowGuest).join() };
+    if (rowsOf(guest).join() !== 'seen-new' || rowsOf(classic).join() !== 'seen-classic') fail(`the seen rows are not one per guest: ${JSON.stringify(out.seenRows)}`);
+
+    // 2. The sheet: the night, the table made on the server, SEND ON WHATSAPP with the imposter message.
+    await guest.page.locator('button.invite-open').first().click();
+    const href = await waitFor(async () => {
+        const h = await guest.page.locator('a.invite-whatsapp').first().getAttribute('href');
+        return h && /wa\.me|whatsapp/.test(h) ? h : null;
+    });
+    if (!href) {
+        fail('SEND ON WHATSAPP never became a link');
+        return out;
+    }
+    const u = new URL(href);
+    out.message = u.searchParams.get('text') || decodeURIComponent(u.pathname);
+    log(`the message: ${out.message.replace(/\n/g, ' | ')}`);
+    if (!W.spy.test(out.message) || W.bluff.test(out.message)) fail(`the message does not name the imposter game alone: ${out.message}`);
+    out.sheet = await text(guest, '.invite-sheet');
+    await shot(guest, 'invite-sheet');
+    await guest.page.locator('a.invite-whatsapp').first().click();
+    await waitFor(async () => rowsOf(guest).includes('whatsapp'));
+    const tableId = await db('GET', `games/${game.pin}/tables/${guest.pid}`);
+    const crew = tableId ? await db('GET', `crews/${tableId}`) : null;
+    out.table = crew ? { id: tableId, name: crew.name, game: crew.game, campaign: crew.campaign, test: crew.test, totalQ: crew.totalQ, locale: crew.locale, from: crew.from } : null;
+    log(`the table: ${JSON.stringify(out.table)}`);
+    if (!crew) {
+        fail('no table was made');
+        return out;
+    }
+    if (crew.game !== 'spy') fail(`the table is not an imposter table: game ${crew.game}`);
+    if (crew.campaign !== 'table' || crew.test !== 'test' || crew.from !== game.pin) fail(`the table's marks changed: campaign ${crew.campaign}, test ${crew.test}, from ${crew.from}`);
+    if (crew.totalQ !== 3 || crew.locale !== LOCALE) fail(`the table plays ${crew.totalQ} rounds in ${crew.locale}`);
+    if (!(out.message || '').includes(`/c/${tableId}?via=table`) && !href.includes(`%2Fc%2F${tableId}%3Fvia%3Dtable`)) fail('the message does not carry the table\'s link tagged table');
+    out.sheetRows = rowsOf(guest).join();
+    if (!['open', 'whatsapp'].every((m) => rowsOf(guest).includes(m))) fail(`the sheet's presses are not counted: ${out.sheetRows}`);
+    if (shares.filter((r) => r.phone === guest.name && ['open', 'whatsapp'].includes(r.method)).some((r) => r.content_type !== 'host-invite' || r.locale !== LOCALE)) {
+        fail('a press is counted under another content type or language');
+    }
+    await guest.page.locator('.invite-modal .modal-card-foot button').first().click().catch(() => { });
+
+    // 3. A friend who never played opens the table's link.
+    const friend = await newPhone(browser, base, he ? 'מאיה' : 'Maya', 'friend');
+    friend.slot = 'f';
+    await inviteWatch(friend, null);
+    await friend.page.goto(`${base}${lang}/c/${tableId}?via=table`);
+    await waitFor(() => visible(friend.page.locator('input.in-name-input')), 30000);
+    out.friendPage = await text(friend);
+    if (!out.friendPage.includes(W.what)) fail(`the table's page does not say what the imposter game is: ${out.friendPage.slice(0, 300)}`);
+    if (he ? /ממציאים תשובה שקרית/.test(out.friendPage) : /fake answer/.test(out.friendPage)) fail('the table\'s page describes the bluffing game');
+    await shot(friend, 'table-page-friend');
+    await friend.page.locator('input.in-name-input').fill(friend.name);
+    await friend.page.locator('button.im-in').first().click();
+    const inList = await waitFor(async () => {
+        const night = await db('GET', `crews/${tableId}/night/in`);
+        return night && Object.values(night).includes(friend.name) ? night : null;
+    });
+    if (!inList) fail(`${friend.name}'s I'M IN did not reach the table`);
+
+    // 4. The night comes: the guest opens the lobby from the table's page; it is an imposter game.
+    await db('PUT', `crews/${tableId}/night/time`, Math.floor((Date.now() + 3600000) / 60000) * 60000);
+    await guest.page.goto(`${base}${lang}/c/${tableId}`);
+    if (!(await waitFor(() => visible(guest.page.locator('button.open-lobby')), 30000))) {
+        fail('the guest gets no OPEN THE LOBBY on the night');
+        return out;
+    }
+    await shot(guest, 'table-page-night');
+    await guest.page.locator('button.open-lobby').first().click();
+    await guest.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 }).catch(() => { });
+    const pin2 = new URL(guest.page.url()).pathname.split('/').pop().toUpperCase();
+    const opened = await db('GET', `games/${pin2}`);
+    out.lobby = opened ? { pin: pin2, pack: opened.pack, crew: opened.crew, origin: opened.origin, campaign: opened.campaign, rounds: opened.totalQ, locale: opened.locale } : { pin: pin2 };
+    log(`the table's lobby: ${JSON.stringify(out.lobby)}`);
+    if (!opened || opened.pack !== 'spy') fail(`the table's lobby ${pin2} is not an imposter game (pack ${opened && opened.pack})`);
+    if (!opened || opened.crew !== tableId || opened.origin !== 'crew' || opened.campaign !== 'test' || opened.totalQ !== 3 || opened.locale !== LOCALE) {
+        fail(`the table's lobby is not the table's test game: ${JSON.stringify(out.lobby)}`);
+    }
+    const nick = guest.page.locator('input[name="nickname"]');
+    await waitFor(async () => (await nick.inputValue()) === guest.name);
+    await guest.page.locator('form button[type="submit"]').first().click();
+    await guest.page.waitForURL(/\/game-staging\//, { timeout: 30000 }).catch(() => { });
+    await waitFor(async () => (await text(guest)).includes(W.lobby));
+    out.lobbyLine = (await text(guest)).includes(W.lobby);
+    if (!out.lobbyLine) fail(`the guest's lobby does not read "${W.lobby}"`);
+    await shot(guest, 'table-lobby');
+    await friend.page.goto(`${base}${lang}/c/${tableId}`);
+    await waitFor(() => visible(friend.page.locator('button.open-lobby')), 30000);
+    await friend.page.locator('button.open-lobby').first().click();
+    await friend.page.waitForURL(/\/join-game\/[A-Za-z0-9]+/, { timeout: 30000 }).catch(() => { });
+    out.friendLobby = new URL(friend.page.url()).pathname.split('/').pop().toUpperCase();
+    if (out.friendLobby !== pin2) fail(`${friend.name} landed in ${out.friendLobby}, not the guest's lobby ${pin2}`);
+
+    // 5. "or start an imposter game right now": Create, tagged as before, with the imposter game picked.
+    if (nowGuest && await waitFor(() => visible(nowGuest.page.locator('button.create-now')))) {
+        await nowGuest.page.locator('button.create-now').first().click();
+        await nowGuest.page.waitForURL(/\/create-game/, { timeout: 15000 }).catch(() => { });
+        const q = new URL(nowGuest.page.url()).searchParams;
+        out.createNow = new URL(nowGuest.page.url()).pathname + new URL(nowGuest.page.url()).search;
+        await nowGuest.page.waitForSelector('input[name="rounds"]', { timeout: 15000 }).catch(() => { });
+        out.createNowImposter = await visible(nowGuest.page.locator('input[name="rounds"]'));
+        await waitFor(async () => rowsOf(nowGuest).includes('create-now'));
+        await shot(nowGuest, 'create-now');
+        if (q.get('via') !== 'after-game-invite' || q.get('mode') !== 'spy' || q.get('lang') !== LOCALE) fail(`"${W.now}" opens ${out.createNow}`);
+        if (!out.createNowImposter) fail('the Create page from "start right now" does not have the imposter game picked');
+        if (rowsOf(nowGuest).join() !== 'seen-new,create-now') fail(`${nowGuest.name}'s rows: ${rowsOf(nowGuest).join()}`);
+    } else {
+        fail(`${nowGuest && nowGuest.name} (new half) shows no "${W.now}"`);
+    }
+    out.rows = shares.map((r) => `${r.phone}: ${r.content_type}/${r.method}${r.crew ? ' crew ' + r.crew : ''}`);
+    friend.problems.forEach((x) => problems.push(`${friend.name}: ${x}`));
+    await friend.context.close().catch(() => { });
+    return out;
+}
+
 /** --recap: the game's link the night after, as a visitor who didn't play, in the recap's half. */
 async function recapCheck(browser, base, game, problems, he) {
     const visitor = await newPhone(browser, base, 'visitor', 'visitor');
@@ -536,6 +710,10 @@ async function main() {
             const p = await newPhone(browser, base, names[i], i === 0 ? 'host' : 'player');
             p.slot = i + 1;
             phones.push(p);
+        }
+        if (INVITE) {
+            if (phones.length < 4) throw new Error('--invite needs 4 players');
+            for (const [i, p] of phones.entries()) await inviteWatch(p, ['', 'new', 'classic', 'new'][i] || null);
         }
         const screen = await newPhone(browser, base, 'big screen', 'screen');
         const all = phones.concat([screen]);
@@ -659,6 +837,8 @@ async function main() {
         }
         let recap = null;
         if (RECAP) recap = await recapCheck(browser, base, game, problems, he);
+        let invite = null;
+        if (INVITE) invite = await inviteCheck(browser, base, game, phones, problems, he);
         for (const p of all.filter((x) => !x.gone)) {
             const text = await p.page.evaluate(() => document.body.innerText).catch(() => '');
             const strip = text.replace(new RegExp(names.join('|'), 'g'), '');
@@ -690,6 +870,7 @@ async function main() {
             loneHost: game.lone || undefined,
             guestAsks: asks,
             recap: recap || undefined,
+            invite: invite || undefined,
         };
         if (!final || !final.state || final.state.id !== 6) problems.push(`the game did not reach the final screen (state ${final && final.state && final.state.id})`);
         const words = 3 + (game.redealt ? 1 : 0);

@@ -78,3 +78,22 @@ test('before the crew loads, /he links are Hebrew', () => {
     assert.strictEqual(localeFromPath('/hello'), 'en');
     assert.strictEqual(localeFromPath(''), 'en');
 });
+
+test('an imposter table (crew.game spy) says what the imposter game is, and the nudge names it', () => {
+    const spyEn = crewStrings('en', 'spy');
+    const spyHe = crewStrings('he', 'spy');
+    assert.match(spyEn.whatIsIt, /^Imposter is a party game on your phones: everyone gets the same secret word except one/);
+    assert.doesNotMatch(spyEn.whatIsIt, /fake answer|Bullshit/);
+    assert.match(spyHe.whatIsIt, /^המתחזה הוא משחק חברתי בטלפונים/);
+    assert.doesNotMatch(spyHe.whatIsIt, /שקרית|בולשיט/);
+    assert.strictEqual(spyEn.nudgeText(3, 'Friday', ['Noa', 'Maya', 'Omer']), '3 of us are in for Imposter on Friday: Noa, Maya, Omer. Who\'s missing?');
+    assert.strictEqual(spyHe.nudgeText(2, 'יום שישי', ['נועה', 'מאיה']), '2 כבר בפנים למתחזה ביום שישי: נועה, מאיה. מי חסר?');
+    // Every other word is the crew page's own, in its language.
+    assert.strictEqual(spyEn.openLobby, en.openLobby);
+    assert.strictEqual(spyHe.imIn, he.imIn);
+    assert.strictEqual(spyHe.dir, 'rtl');
+    // Any other crew keeps today's page, the very same words.
+    assert.strictEqual(crewStrings('en', undefined), en);
+    assert.strictEqual(crewStrings('he', null), he);
+    assert.strictEqual(crewStrings('he', 'hanukkah'), he);
+});

@@ -196,3 +196,49 @@ test('the ask\'s own tags: its rows, the table link, and the game "start right n
     assert.ok(g.INVITE_NOW_TAG.startsWith('after-game'));
     assert.ok(/^[a-z0-9][a-z0-9-]{0,39}$/.test(g.INVITE_NOW_TAG));
 });
+
+test('after an imposter game the ask, the sheet and the message name the imposter game, in both languages', () => {
+    const en = g.inviteWords('en', 'spy');
+    assert.strictEqual(en.title, 'Know another group that would love to catch an imposter?');
+    assert.strictEqual(en.text, 'Pick a night and send them the link to an imposter game. You host: it\'s free and takes 10 seconds.');
+    assert.strictEqual(en.now, 'or start an imposter game right now');
+    assert.strictEqual(en.eventTitle("Noa's table"), "Imposter game night: Noa's table");
+    // The button and the sheet's controls keep their words.
+    assert.strictEqual(en.button, 'INVITE ANOTHER GROUP');
+    assert.strictEqual(en.sheetTitle, 'YOUR GAME NIGHT');
+    assert.strictEqual(en.whatsapp, 'SEND ON WHATSAPP');
+    const he = g.inviteWords('he', 'spy');
+    assert.strictEqual(he.title, 'יש עוד חבורה שתאהב לתפוס מתחזה?');
+    assert.strictEqual(he.text, 'קובעים ערב ושולחים להם קישור למשחק מתחזה. אתם פותחים את המשחק: בחינם, 10 שניות.');
+    assert.strictEqual(he.now, 'או לפתוח משחק מתחזה עכשיו');
+    assert.strictEqual(he.eventTitle('השולחן של נועה'), 'ערב מתחזה: השולחן של נועה');
+    assert.strictEqual(he.button, 'להזמין עוד חבורה');
+
+    // An imposter game has no lies: whatever the final screen passes, the message has no bait.
+    const enMsg = 'Found us a game: Imposter. Everyone gets the same secret word except one, and you have to find out who\'s faking. '
+        + 'My game, Friday 20 November, 21:00. Who\'s in? Tap here:';
+    assert.strictEqual(g.inviteMessage(friday, 'en', null, 'spy'), enMsg);
+    assert.strictEqual(g.inviteMessage(friday, 'en', { text: 'a sneeze can break a rib', fooled: 3 }, 'spy'), enMsg);
+    assert.strictEqual(g.inviteMessage(friday, 'he', null, 'spy'),
+        'מצאתי לנו משחק: המתחזה. כולם מקבלים את אותה מילה סודית חוץ מאחד, וצריך לגלות מי מזייף. '
+        + 'המשחק עליי, יום שישי, 20 בנובמבר, 21:00. מי בפנים? לוחצים כאן:');
+
+    const event = g.inviteEvent(friday, 'k7m2qx', "Noa's table", 'en', 'spy');
+    assert.strictEqual(event.title, "Imposter game night: Noa's table");
+    assert.match(event.text, /^Your imposter game night\. Open this link and press OPEN THE LOBBY/);
+    // The link, and so its tag, is the bluffing table's.
+    assert.strictEqual(event.url, 'https://bullshit.wtf/c/k7m2qx?via=table');
+    assert.strictEqual(event.uid, g.inviteEvent(friday, 'k7m2qx', "Noa's table", 'en').uid);
+    assert.strictEqual(g.inviteEvent(friday, 'k7m2qx', 'השולחן של נועה', 'he', 'spy').title, 'ערב מתחזה: השולחן של נועה');
+});
+
+test('after a bluffing game, a Hanukkah game or any other pack, the ask is today\'s, word for word', () => {
+    for (const pack of [undefined, null, 'hanukkah', 'kids', 'christmas']) {
+        assert.strictEqual(g.inviteWords('en', pack), g.inviteWords('en'));
+        assert.strictEqual(g.inviteWords('he', pack), g.inviteWords('he'));
+    }
+    assert.strictEqual(g.inviteWords('en'), g.inviteStrings.en);
+    assert.strictEqual(g.inviteEvent(friday, 'k7m2qx', "Noa's table", 'en', null).title, "Bullshit game night: Noa's table");
+    assert.strictEqual(g.inviteMessage(friday, 'en', null, null),
+        'Found us a game: Bullshit. Everyone makes up a lie and tries to spot the truth. My game, Friday 20 November, 21:00. Who\'s in? Tap here:');
+});

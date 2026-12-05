@@ -1,6 +1,6 @@
 import {
     Crew, GameScheme, GameState, CrewGamePlayer, applyCrewGame, seasonalPack, isTestCampaign, crewMemberKey, TABLE_CAMPAIGN, tasteOf,
-    isSpy,
+    isSpy, SPY_PACK, SPY_DEFAULT_ROUNDS, spyRounds,
 } from '../game-model';
 import { get, gamesRef, crewsRef } from '../firebase';
 import { readGame } from './old-games';
@@ -256,18 +256,24 @@ async function makeTable(pin: string, game: GameScheme, pid: string, nickname: s
     }
 
     const locale = game.locale === 'he' ? 'he' : 'en';
+    // After an imposter game the table is an imposter table: its lobby opens that game, for as many
+    // rounds as the guest just played (see crewRematch).
+    const spy = isSpy(game);
     const id = await unusedId();
     const crew: Crew = {
         id,
         name: tableName(nickname, locale),
         locale,
-        totalQ: crewLength(game),
+        totalQ: spy ? spyRounds(game.totalQ) : crewLength(game),
         createdAt: Date.now(),
         members: { [crewMemberKey(nickname)]: { nickname, games: 0, wins: 0, points: 0, best: 0 } },
         gameCount: 0,
         campaign,
         from: pin,
     };
+    if (spy) {
+        crew.game = SPY_PACK;
+    }
     if (uid) {
         crew.creator = uid;
         // The guest's browser: the table's first game skips the questions it has seen.
@@ -330,8 +336,9 @@ function claimGame(pin: string, id: string): Promise<string> {
 }
 
 /**
- * The length of the crew's Rematch games (crewRematch makes bluffing games): the game's own, but for an
- * imposter game, whose totalQ is its 3 to 5 rounds, the create page's usual 7 questions.
+ * The length of a saved crew's Rematch games (crewRematch makes bluffing games for it): the game's own,
+ * but for an imposter game, whose totalQ is its 3 to 5 rounds, the create page's usual 7 questions.
+ * A guest's table made after an imposter game is an imposter table instead (see makeTable).
  */
 function crewLength(game: GameScheme): number {
     return !isSpy(game) && game.totalQ ? game.totalQ : 7;
@@ -340,6 +347,7 @@ function crewLength(game: GameScheme): number {
 /**
  * One tap on Rematch: a new game for the crew, in its language and length, with questions
  * none of its members' browsers has seen. If a rematch lobby is already waiting, everyone goes there.
+ * A guest's table made after an imposter game (crew.game) opens an imposter game instead.
  */
 export async function crewRematch(crewId: string, uid?: string, hostKey?: string,
     serverStart = false, stagedReveal = false, aboutUs = false): Promise<{ pin: string; created: boolean }> {
@@ -396,8 +404,11 @@ export async function crewRematch(crewId: string, uid?: string, hostKey?: string
     const uids: string[] = [];
     Object.keys(crew.members || {}).forEach(k => Object.keys(crew.members[k].uids || {}).forEach(u => uids.push(u)));
 
-    await newGame(crew.locale || 'en', crew.totalQ || 7, uid, {
-        crew: id, uids, pack: seasonalPack(Date.now(), crew.locale || 'en'), hostKey, serverStart, stagedReveal, aboutUs,
+    // A guest's table made after an imposter game opens an imposter game: no question pack, its rounds.
+    const spy = crew.game === SPY_PACK;
+    await newGame(crew.locale || 'en', crew.totalQ || (spy ? SPY_DEFAULT_ROUNDS : 7), uid, {
+        crew: id, uids, pack: spy ? undefined : seasonalPack(Date.now(), crew.locale || 'en'), hostKey, serverStart, stagedReveal, aboutUs,
+        mode: spy ? SPY_PACK : undefined,
         // A test crew's games are test games; a guest's table marks its games `table`.
         campaign: isTestCampaign(crew.test) ? crew.test : crew.campaign,
         pin,
