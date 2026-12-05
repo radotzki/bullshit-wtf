@@ -24,9 +24,14 @@
 // the vote must end once the others have voted (not wait out its clock for the leaver), the leaver must
 // score nothing that round, and round 3 must be dealt without them (its GOT IT not waiting for them).
 // --lock-after-clue: in the first round whose imposter has 2 or more speakers after them, the imposter's
-// phone locks (its connection drops) right after it taps DONE; the later speakers let their clocks run
-// and nobody presses VOTE NOW, so at the talk's end that phone has been away over 150 s. It unlocks at
-// the vote. The talk's end must play the vote, not deal the round again, and the game must play 3 words.
+// phone locks right after it taps DONE: the phone goes offline (no websocket, no long-polling, no request
+// at all), so the database marks its page away, as for a screen that went dark. The later speakers let
+// their clocks run and nobody presses VOTE NOW, so at the talk's end that phone has been away over 150 s.
+// The talk's end must play the vote, not deal the round again, and the game must play 3 words.
+// --unlock-after <s> (default 20): the locked phone unlocks that long after the vote opens. Past the
+// vote's grace (SPY_VOTE_GRACE_MS, 15 s), the vote must wait for the dark phone, then end at the grace's
+// end without its vote, well before its 45 s clock. Inside the grace, the phone must vote when it wakes.
+// Either way the phone, back in hand, must be dealt into the next round.
 // --lone-host: the host waits alone in the lobby 25 s before anyone joins. The imposter lobby has no game
 // alone, but the lone host must get the inline invite (not the folded button) and, at 20 s, the nudge.
 // --recap: after the final screen, a visitor who didn't play opens the game's link in the recap's half
@@ -52,7 +57,7 @@ const option = (name, fallback) => {
     const i = args.indexOf(name);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const positional = args.filter((a, i) => !a.startsWith('--') && !['--locale', '--players'].includes(args[i - 1]));
+const positional = args.filter((a, i) => !a.startsWith('--') && !['--locale', '--players', '--unlock-after'].includes(args[i - 1]));
 const DIST = path.resolve(positional[0] || path.join(ROOT, 'game', 'dist'));
 const LOCALE = option('--locale', 'he');
 const PLAYERS = Math.max(3, Math.min(6, Number(option('--players', 4))));
@@ -64,7 +69,9 @@ const VOTE_NOW = args.includes('--vote-now');
 const LOCK = args.includes('--lock-after-clue');
 const LONE = args.includes('--lone-host');
 const RECAP = args.includes('--recap');
+const UNLOCK_AFTER_S = Number(option('--unlock-after', 20));
 const SPY_AWAY_S = 150;
+const SPY_VOTE_GRACE_S = 15;
 const PROJECT = 'demo-bullshit';
 const DB = `${HOST}:9000`;
 const FUNCTIONS = `http://${HOST}:5001/${PROJECT}/us-central1`;
@@ -184,6 +191,8 @@ async function newPhone(browser, base, name, role) {
     await context.route((url) => !ours(url.toString()), async (route) => {
         const target = redirect(route.request().url());
         if (!target) return route.abort('blockedbyclient');
+        // A locked phone (--lock-after-clue) reaches nothing: not the database's long-polling either.
+        if (phone.locked) return route.abort('internetdisconnected');
         try {
             const response = await route.fetch({ url: target });
             if (response.status() >= 400) {
@@ -453,14 +462,54 @@ async function steps(game, phones, problems) {
         game.lockRound = round;
         log(`round ${round + 1}: the imposter speaks ${order.indexOf(imposter) + 1} of ${order.length}; their phone will lock after their clue`);
     }
-    if (game.lockRound !== round) return;
-    const phone = phones.find((p) => p.pid === imposter);
+    const lk = game.locked;
+    const phone = lk ? phones.find((p) => p.name === lk.name) : phones.find((p) => p.pid === imposter);
     if (!phone) return;
+    if (lk) {
+        // What the server sees of the dark phone: its page away (a time), never back while it is locked.
+        const seen = (game.seen || {})[phone.pid];
+        if (phone.locked && typeof seen === 'number' && !lk.serverAwayAt) {
+            lk.serverAwayAt = Date.now();
+            log(`the server marks ${phone.name}'s page away, ${Math.round((Date.now() - lk.at) / 1000)} s after the lock`);
+        }
+        if (phone.locked && lk.serverAwayAt && seen === true && !lk.backWhileLocked) {
+            lk.backWhileLocked = true;
+            problems.push(`the server saw ${phone.name}'s page back while the phone was locked`);
+        }
+        const voteOpen = game.marks[`${game.lockRound}-10`];
+        if (voteOpen && round === game.lockRound && s.id === 10 && game.secret.round.votes) {
+            const n = Object.keys(game.secret.round.votes).length;
+            if (n !== lk.votesSeen) {
+                lk.votesSeen = n;
+                log(`the vote: ${n} of ${order.length} in, ${((Date.now() - voteOpen) / 1000).toFixed(1)} s after it opened${phone.locked ? `; ${phone.name}'s phone is dark` : ''}`);
+            }
+        }
+        if (voteOpen && lk.voteSeconds === undefined && !(round === game.lockRound && s.id === 10)) {
+            lk.voteSeconds = Math.round((Date.now() - voteOpen) / 100) / 10;
+            const votes = (game.secret.round && game.secret.round.votes) || {};
+            lk.voted = phone.pid in votes;
+            lk.votesAtClose = Object.keys(votes).length;
+            log(`the vote ended ${lk.voteSeconds} s after it opened, with ${lk.votesAtClose} votes; ${phone.name} ${lk.voted ? 'voted' : 'did not vote'}`);
+        }
+        if (phone.locked && voteOpen && Date.now() - voteOpen >= UNLOCK_AFTER_S * 1000) {
+            phone.locked = false;
+            lk.unlockedAfter = Math.round((Date.now() - voteOpen) / 100) / 10;
+            log(`${phone.name} unlocks their phone ${lk.unlockedAfter} s after the vote opened (on ${STEP[s.id]})`);
+            await phone.context.setOffline(false).catch(() => { });
+            await phone.page.reload().catch(() => { });
+        }
+        if (round === game.lockRound + 1 && s.id === 7 && lk.dealtNext === undefined) {
+            lk.dealtNext = order.includes(phone.pid);
+            log(`round ${round + 1} dealt ${lk.dealtNext ? 'with' : 'without'} ${phone.name}`);
+        }
+    }
+    if (game.lockRound !== round) return;
     if (!game.locked && (s.id === 9 || (s.id === 8 && (s.spy.turn || 0) > order.indexOf(imposter)))) {
         game.locked = { name: phone.name, at: Date.now() };
         phone.locked = true;
+        await phone.context.setOffline(true).catch(() => { });
         phone.sockets.splice(0).forEach((ws) => { try { ws.close({ code: 1006 }); } catch (e) { } });
-        log(`${phone.name}, the imposter, locks their phone after their clue`);
+        log(`${phone.name}, the imposter, locks their phone after their clue (offline: no websocket, no long-polling)`);
     }
     if (game.locked && !game.locked.talkEnd && s.id !== 8 && s.id !== 9) {
         game.locked.talkEnd = Date.now();
@@ -470,11 +519,6 @@ async function steps(game, phones, problems) {
         log(`the talk ended with ${phone.name}'s phone away ${game.locked.awaySeconds} s: next step ${STEP[s.id]}${s.spy.redealt ? ' (dealt again)' : ''}`);
         if (game.locked.awaySeconds <= SPY_AWAY_S) problems.push(`the locked phone was away only ${game.locked.awaySeconds} s at the talk's end: not past ${SPY_AWAY_S} s`);
         if (s.id !== 10) problems.push(`the talk's end with the imposter's phone locked led to ${STEP[s.id]}, not the vote`);
-    }
-    if (phone.locked && s.id === 10) {
-        phone.locked = false;
-        log(`${phone.name} unlocks their phone for the vote`);
-        await phone.page.reload().catch(() => { });
     }
 }
 
@@ -591,6 +635,7 @@ async function main() {
             game.players = (g && g.players) || {};
             game.state = g && g.state;
             game.secret = g && g.spy;
+            game.seen = (g && g.seen) || {};
             game.word = g && g.spy && g.spy.round ? g.spy.round.word : null;
             game.scapegoat = (round) => {
                 const order = (game.state && game.state.spy && game.state.spy.order) || [];
@@ -708,6 +753,20 @@ async function main() {
         if (LOCK && game.lockRound === undefined) problems.push('no round had an imposter with 2 speakers after them: the lock was not tried');
         if (LOCK && game.lockRound !== undefined && !game.locked) problems.push('the imposter\'s phone never locked');
         if (LOCK && game.redealt) problems.push('a round was dealt again');
+        const lk = game.locked;
+        if (LOCK && lk) {
+            if (!lk.serverAwayAt) problems.push(`the server never marked ${lk.name}'s page away while the phone was locked`);
+            if (lk.voteSeconds === undefined) problems.push('the lock round\'s vote never ended');
+            else if (UNLOCK_AFTER_S >= SPY_VOTE_GRACE_S + 3) {
+                // Dark through the vote's grace: waited for, then not, well before the vote's 45 s clock.
+                if (lk.voted) problems.push(`${lk.name} voted, though their phone stayed dark past the grace`);
+                if (!(lk.voteSeconds >= SPY_VOTE_GRACE_S - 1)) problems.push(`the vote ended ${lk.voteSeconds} s in: it did not wait the grace for the dark phone`);
+                if (!(lk.voteSeconds <= SPY_VOTE_GRACE_S + 8)) problems.push(`the vote ended ${lk.voteSeconds} s in: not at the grace's end`);
+            } else {
+                if (!lk.voted) problems.push(`${lk.name} woke inside the grace (${lk.unlockedAfter} s) but did not vote`);
+            }
+            if (lk.dealtNext === false) problems.push(`${lk.name}, back in hand, was not dealt into the next round`);
+        }
         if (game.redealt && final && final.spy && (final.spy.imposters || []).length !== words) {
             problems.push(`${(final.spy.imposters || []).length} imposters drawn, not ${words}`);
         }

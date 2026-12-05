@@ -23,7 +23,7 @@
  */
 import {
     GameScheme, GameState, GameStateInfo, SpyStep, SpyPublic, SpyOutcome, SpySecret, SpyRoundSecret, SpyState,
-    SPY_AWAY_MS, SPY_LEFT_MS, SPY_MIN_PLAYERS, SPY_POINTS, isSpy, isSpyStep, sentMark, spyDurations, spyOf, spyRounds, spySpeaker,
+    SPY_AWAY_MS, SPY_LEFT_MS, SPY_MIN_PLAYERS, SPY_VOTE_GRACE_MS, SPY_POINTS, isSpy, isSpyStep, sentMark, spyDurations, spyOf, spyRounds, spySpeaker,
 } from '../game-model';
 import { gamesRef } from '../firebase';
 import { readGame, isMoved } from './old-games';
@@ -549,10 +549,12 @@ const actStep: { [act: string]: number } = {
 
 /**
  * Whether the room is in for the step the game is on, so it may end before its clock: everyone whose
- * phone is in hand tapped GOT IT (Role) or voted (Vote); the speaker has left the table (Clues); more
- * than half of the round's players at the table tapped VOTE NOW (Talk); the caught imposter guessed or
- * their phone is not in hand (Guess). Where phones are in hand, a seat away SPY_LEFT_MS is not waited
- * for; through the clues and the talk, where phones lie on the table, only one away SPY_AWAY_MS.
+ * phone is in hand tapped GOT IT (Role); every player of the round voted, or everyone in hand voted and
+ * the vote has been open SPY_VOTE_GRACE_MS (Vote: phones lay dark on the table through the clues and the
+ * talk, however long, so one picked up a few seconds late still votes; a seat that left costs the room
+ * the grace, not the vote's clock); the speaker has left the table (Clues); more than half of
+ * the round's players at the table tapped VOTE NOW (Talk); the caught imposter guessed or their phone is
+ * not in hand (Guess). Through the clues and the talk only a seat away SPY_AWAY_MS is not waited for.
  * The marks are the seats' sent marks as they are now (players/<pid>/sent, see sentMark).
  */
 export function roomIn(game: GameScheme, now: number): boolean {
@@ -569,8 +571,9 @@ export function roomIn(game: GameScheme, now: number): boolean {
     const round = game.spy && game.spy.round;
     switch (id) {
         case SpyStep.Role:
-        case SpyStep.Vote:
             return held.length > 0 && marked(held).length === held.length;
+        case SpyStep.Vote:
+            return voteIn(game, spy.order.filter(pid => !!game.players[pid]), held, marked, now);
         case SpyStep.Clues: {
             const speaker = spySpeaker(game.state);
             return !!speaker && here.indexOf(speaker) < 0;
@@ -581,6 +584,19 @@ export function roomIn(game: GameScheme, now: number): boolean {
             return !!round && (typeof round.guess === 'string' || held.indexOf(round.imposter) < 0);
     }
     return false;
+}
+
+function voteIn(game: GameScheme, seated: string[], held: string[], marked: (list: string[]) => string[], now: number): boolean {
+    if (seated.length > 0 && marked(seated).length === seated.length) {
+        return true;
+    }
+    return voteGraceLeft(game, now) <= 0 && held.length > 0 && marked(held).length === held.length;
+}
+
+/** How long the vote's grace (SPY_VOTE_GRACE_MS) still runs, from the Vote step's start; 0 once over. */
+export function voteGraceLeft(game: GameScheme, now: number): number {
+    const start = Number(game && game.state && game.state.timestamp) || 0;
+    return Math.max(0, start + SPY_VOTE_GRACE_MS - now);
 }
 
 /**

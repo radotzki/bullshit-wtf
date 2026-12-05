@@ -1,4 +1,4 @@
-import { GameState, SPY_LEFT_MS, isSpy, isSpyStep } from '../game-model';
+import { GameState, GameStateInfo, SPY_LEFT_MS, SPY_VOTE_GRACE_MS, SpyStep, isSpy, isSpyStep } from '../game-model';
 import { readGame, isMoved } from './old-games';
 import { advance } from './tick';
 import { everyoneSent, leftOutGuardWait, revealEndWait, GONE_MS } from './seats';
@@ -46,6 +46,31 @@ export async function onSeatGone(pin: string, pid: string, mark: any, now = Date
     }
     await until(SPY_LEFT_MS, Date.now());
     return endIfEveryoneIn(pin);
+}
+
+/**
+ * An imposter game's vote opened (the gameState trigger, with the state written). Phones in hand may all
+ * have voted inside the vote's grace (SPY_VOTE_GRACE_MS) while a dark phone at the table didn't: nothing
+ * else would look again before the vote's clock. So this looks once, when the grace ends, and closes the
+ * vote if everyone in hand is in (spy.ts roomIn). A phone that woke and voted meanwhile was waited for.
+ */
+export async function onSpyVote(pin: string, state: GameStateInfo | null, now = Date.now()) {
+    if (!pin || !state || state.id !== SpyStep.Vote || typeof state.timestamp !== 'number') {
+        return false;
+    }
+    const wait = state.timestamp + SPY_VOTE_GRACE_MS + margin - now;
+    if (wait > SPY_VOTE_GRACE_MS + margin) {
+        return false;
+    }
+    if (wait > 0) {
+        await sleep(wait);
+    }
+    const game = await readGame(pin.toUpperCase());
+    // Only the vote this state opened: a later step, or another round's vote, has its own look.
+    if (!game || !game.state || game.state.id !== SpyStep.Vote || game.state.timestamp !== state.timestamp) {
+        return false;
+    }
+    return endIfEveryoneIn(pin.toUpperCase());
 }
 
 /**
