@@ -55,8 +55,9 @@ const he = {
     lang: 'he',
     // The day this language's menu (nav) or footer last changed. Every page shows them, so it is the
     // sitemap's <lastmod> for every page of this language, unless the page's own `updated` is later.
-    // Change it when you change the menu or the footer.
-    updated: '2026-11-19',
+    // Change it when you change the menu or the footer. 2026-12-14: the youth page's menu label
+    // ("משחק לפעולה בתנועת נוער"), the first day that change can go live.
+    updated: '2026-12-14',
     dir: 'rtl',
     start: { href: '/create-game?lang=he', label: 'פותחים משחק' },
     join: { href: '/join-game', label: 'מצטרפים עם קוד' },
@@ -285,7 +286,6 @@ module.exports = [
         title: 'משחק לחנוכה למשפחה ולמבוגרים: חידון מצחיק בטלפון | בולשיט',
         description: 'חידון חנוכה מצחיק לכל המשפחה, גם למבוגרים: כל אחד ממציא תשובה מהטלפון, וכולם מחפשים את האמת. שאלות חנוכה, עד 12 שחקנים, גם בשיחת וידאו. חינם.',
         h1: 'משחק לחנוכה לכל המשפחה, גם למבוגרים: חידון שבו ממציאים את התשובות',
-        updated: '2026-11-24',
         body: `
 <p>בחנוכה יש שמונה לילות, ורובם נגמרים עם המשפחה סביב השולחן. בולשיט נותן לשולחן הזה משחק: כל אחד מהטלפון שלו, גם סבא וסבתא, ובלי שום דבר לסדר או לאסוף אחר כך.</p>
 <!--start-->

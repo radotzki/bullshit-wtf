@@ -154,6 +154,8 @@ test('the youth page leads with what counselors search for all year, and keeps t
     // Each phrase once or twice in the text a person reads, not stuffed.
     const said = (w) => text(pg.body).split(w).length - 1;
     ['משחק לפעולה', 'רעיונות לפעולה', 'משחק פתיחה לפעולה'].forEach(w => assert.ok(said(w) >= 1 && said(w) <= 3, `${w}: ${said(w)}`));
-    // The sitemap gets the day the rewrite can first go live.
-    assert.strictEqual(pg.updated, '2026-12-14');
+    // The sitemap gets the day the rewrite can first go live: the Hebrew menu's day, since the menu's
+    // label for this page changed with it (every Hebrew page shows the menu).
+    assert.ok(!pg.updated || pg.updated >= '2026-12-14', pg.updated);
+    assert.ok(pg.site.updated >= '2026-12-14', pg.site.updated);
 });
