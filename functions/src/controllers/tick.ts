@@ -6,6 +6,7 @@ import { tickAllowed, stateKey, withDeadline, endsAtOnce } from './phase';
 import { pickHouseLies } from './answer-options';
 import { cleanHouseLies } from './house-lie-cleanup';
 import { pickIdeas, questionResult } from './lie-helper';
+import { trioFor, hasDecoys, trioAnswers } from './trio';
 import { onQuestionResult } from './analytics';
 import { playedUpdate, lastSentSeats } from './seats';
 import { gameTaste, newTaste, nextTaste, startsAsTaste, tasteHouseLies, tasteOptions, withTaste } from './taste';
@@ -240,7 +241,7 @@ async function stepUpdate(pin: string, game: GameScheme, taste: boolean, run = f
             return Object.assign({
                 state: updateState(GameState.RoundIntro),
                 qids: await packClearOfAbout(game, qids, aboutPlan.aboutQs),
-            }, aboutPlan, await pairFor(pin, game));
+            }, aboutPlan, await pairFor(pin, game), trioFor(game, pin));
 
         case GameState.RoundIntro:
             if (taste) {
@@ -335,11 +336,12 @@ async function populateQuestion(game: GameScheme, qidx: number) {
 
 /**
  * The round-1 lie helper: ready-made lies for each player, for the question at `qidx`.
- * Only in round 1 of a coach game, and on every question of a pair game, where the same lies are the
- * player's decoy offers (see pair.ts); null everywhere else, which also clears the last question's.
+ * Only in round 1 of a coach game, and on every question of a pair game or a trio game in the decoy
+ * half, where the same lies are the player's decoy offers (see pair.ts, trio.ts); null everywhere else,
+ * which also clears the last question's.
  */
 async function ideasFor(game: GameScheme, qidx: number) {
-    if (game.pair !== true && (!game.coach || (game.roundIndex || 0) !== 0)) {
+    if (!hasDecoys(game) && (!game.coach || (game.roundIndex || 0) !== 0)) {
         return null;
     }
 
@@ -383,7 +385,9 @@ async function populateQuestionAnswers(pin: string, game: GameScheme) {
 
 async function populateFakeAnswers(pin: string, game: GameScheme) {
     const question = await getQuestion(game.qids[game.questionIndex]);
-    const decoys = game.pair === true ? pairDecoys(game, question.realAnswer, () => gamesRef.child(pin).child('answers').push().key) : null;
+    const decoys = game.pair === true ? pairDecoys(game, question.realAnswer, () => gamesRef.child(pin).child('answers').push().key)
+        : game.trio === true ? trioAnswers(game, question.realAnswer, cleanHouseLies(question.id, question.fakeAnswers), () => gamesRef.child(pin).child('answers').push().key)
+        : null;
     if (decoys) {
         return decoys;
     }

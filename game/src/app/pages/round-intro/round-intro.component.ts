@@ -45,6 +45,8 @@ export class RoundIntroComponent implements OnInit, OnDestroy {
     final = false;
     /** A pair game's first question ("Pick a decoy", two players): the line that says how it plays. */
     pairIntro = false;
+    /** The same at three players, in a trio game's decoy half (see trio.ts in the functions). */
+    trioIntro = false;
     pairWords: PairStrings = pairStrings('en');
     private standing: Standing = null;
     private sound: Howl;
@@ -74,12 +76,14 @@ export class RoundIntroComponent implements OnInit, OnDestroy {
             orNull(this.apiService.getTotalQuestions(this.pin)),
             orNull(this.apiService.getTaste(this.pin)),
             orNull(this.apiService.isPairGame(this.pin)),
-        ]).then(([roundIndex, questionIndex, totalQ, taste, pair]) => {
+            orNull(this.apiService.isTrioGame(this.pin)),
+        ]).then(([roundIndex, questionIndex, totalQ, taste, pair, trio]) => {
             this.points = roundPoints[roundIndex] || {};
             this.taste = !!taste;
             this.tasteIntro = !!taste && questionIndex === 0;
             this.run = !!taste && !!taste.run;
             this.pairIntro = pair === true && questionIndex === 0;
+            this.trioIntro = trio === true && questionIndex === 0;
 
             if (!isFinalQuestion(questionIndex, totalQ)) {
                 this.ready = true;

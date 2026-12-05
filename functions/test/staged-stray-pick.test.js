@@ -89,6 +89,7 @@ const { answer } = require(path.join(dist, 'controllers', 'answer'));
 const { onAnswerSelection } = require(path.join(dist, 'controllers', 'on-answer-selection'));
 const { onPhaseStart } = require(path.join(dist, 'controllers', 'phase-timer'));
 const { revealScoreChanges, revealStandings, revealSchedule } = require(path.join(dist, 'game-model'));
+const { trioHalf } = require(path.join(dist, 'controllers', 'trio'));
 
 const S = { GameStaging: 0, RoundIntro: 1, ShowQuestion: 2, ShowAnswers: 3, RevealTheTruth: 4, ScoreBoard: 5, ScoreBoardFinal: 6 };
 const TOTAL_Q = 5;
@@ -97,7 +98,9 @@ console.error = () => {};
 
 let pinCount = 0;
 function newGame(bigReveal) {
-    const pin = 'G' + String(++pinCount).padStart(3, '0');
+    // Three players: a PIN in the other half of the trio test (trio.ts), so house lies are on the table.
+    let pin;
+    do { pin = 'G' + String(++pinCount).padStart(3, '0'); } while (trioHalf(pin));
     db.questions = db.questions || {};
     const qids = {};
     for (let i = 0; i < TOTAL_Q; i++) {

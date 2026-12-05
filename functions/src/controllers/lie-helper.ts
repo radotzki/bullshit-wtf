@@ -97,6 +97,9 @@ export interface QuestionResultRow {
     house_picks: number;
     pair: boolean | null;
     decoy_picks: number;
+    // Decoys at three players (see trio.ts): true decoys, false the other half, null not in the test
+    // (not three players at START, a taste, or before the release). decoy_picks counts its decoy picks too.
+    trio: boolean | null;
 }
 
 /**
@@ -171,5 +174,6 @@ export function questionResult(pin: string, game: GameScheme): QuestionResultRow
         house_picks: housePicks,
         pair: game.pair === true || game.pair === false ? game.pair : null,
         decoy_picks: decoyPicks,
+        trio: game.trio === true || game.trio === false ? game.trio : null,
     };
 }

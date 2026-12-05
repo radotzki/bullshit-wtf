@@ -191,6 +191,11 @@ export interface GameScheme {
     // no neutral house lies. false: in the test, plays as before. Absent: not in the test (not two
     // players at START, a taste, or started before the test). Readable: the first question's card says so.
     pair?: boolean;
+    // Decoys at three players, a 50/50 test on three-player games, set at START (see trio.ts in the
+    // functions). true: each player also picks a decoy, as in a pair game, and neutral house lies only
+    // top the table up to six answers. false: in the test, plays as before. Absent: not in the test.
+    // Readable: the writing screen and the first question's card follow it.
+    trio?: boolean;
     // A pair game's decoy each player chose with their lie for the current question. Server only: no
     // rule opens it, so the friend never learns it before the answers are on the table.
     decoys?: { [pid: string]: string };
