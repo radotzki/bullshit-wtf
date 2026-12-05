@@ -324,7 +324,10 @@ async function sitting(base, { key, locale, on, winners, asleep }) {
             }
             pin = next;
         }
-        all.forEach((p) => p.problems.forEach((x) => problems.push(`${key}: ${p.name}: ${x}`)));
+        // A phone cut off here falls back to long polling, which Chromium refuses an unload handler:
+        // that message comes from the cut, not from the game.
+        const ofTheCut = (x) => asleep && /Permissions policy violation: unload is not allowed/.test(x);
+        all.forEach((p) => p.problems.filter((x) => !ofTheCut(x)).forEach((x) => problems.push(`${key}: ${p.name}: ${x}`)));
     } catch (e) {
         problems.push(`${key}: ${e.stack || e}`);
     } finally {
