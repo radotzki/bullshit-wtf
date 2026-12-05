@@ -1,4 +1,4 @@
-// The kid-friendly questions (functions/data/kids-questions.json): 50 English and 50 Hebrew
+// The kid-friendly questions (functions/data/kids-questions.json): 80 English and 80 Hebrew
 // strange-but-true facts that a child of 8 to 12 can follow, for the "Kids are playing" switch on
 // the create page. Every question carries `pack: "kids"`, so it never turns up in a normal game.
 // The switch, the pack in game-model.ts and the release's load (load-pack-questions.js, FILES) are
@@ -13,6 +13,7 @@ const openers = require('../data/opening-questions.json');
 const thanksgiving = require('../data/thanksgiving-questions.json');
 const christmas = require('../data/christmas-questions.json');
 const daily = require('../data/daily-questions.json');
+const everyday = require('../data/everyday-questions-2026-11.json');
 const { isRetired } = require('../dist/controllers/retired-questions');
 const { isSameAnswer, normalizeAnswer } = require('../dist/controllers/same-answer');
 const { isBlockedHouseLie } = require('../dist/controllers/house-lie-cleanup');
@@ -50,15 +51,15 @@ test('every kids question is a playable question of the pack, in its id\'s langu
     }
 });
 
-test('50 in each language, ids without gaps, none twice, none a repeat of a question kept in the repository', () => {
-    for (const [lang, count] of [['en', 50], ['he', 50]]) {
+test('80 in each language, ids without gaps, none twice, none a repeat of a question kept in the repository', () => {
+    for (const [lang, count] of [['en', 80], ['he', 80]]) {
         const nums = ids.filter(id => pack[id].lang === lang).map(id => +id.split('-')[3]).sort((a, b) => a - b);
         assert.strictEqual(nums.length, count, lang);
         nums.forEach((n, i) => assert.strictEqual(n, i + 1, `${lang}-${n}`));
     }
     const texts = ids.map(id => normalizeAnswer(pack[id].questionText));
     assert.strictEqual(new Set(texts).size, texts.length);
-    const others = [hanukkah, facts, openers, thanksgiving, christmas, daily];
+    const others = [hanukkah, facts, openers, thanksgiving, christmas, daily, everyday];
     const known = new Set(others.flatMap(set => Object.values(set)).filter(q => q && q.questionText).map(q => normalizeAnswer(q.questionText)));
     const knownIds = new Set(others.flatMap(set => Object.keys(set)));
     for (const id of ids) {
