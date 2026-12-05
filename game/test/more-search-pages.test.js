@@ -102,3 +102,17 @@ test('the English home row adds the holiday pages from 20 November to 1 January,
     assert.ok(hrefs('he', at(2026, 12, 5)).every(h => h.indexOf('/he/') === 0));
     searchLinks('en', 'fb-x', at(2026, 12, 5)).forEach(l => assert.match(l.href, /\?via=fb-x$/));
 });
+
+test('the virtual party page walks a computer host to the big screen, shared in the call', () => {
+    const b = page('/virtual-holiday-party-game').body;
+    // The lobby button's own words (big-screen-host.ts), so the page names what the host will see.
+    const hostStrings = fs.readFileSync(path.join(root, 'game', 'src', 'app', 'pages', 'game-staging', 'big-screen-host.ts'), 'utf8');
+    assert.match(hostStrings, /button: 'USE AS THE BIG SCREEN'/);
+    assert.match(hostStrings, /ask: 'Everyone in one room, or on a call\?'/);
+    assert.match(b, /"Use as the big screen"/);
+    assert.match(b, /Share that browser window in the call/);
+    assert.match(b, /"Join Game"/);
+    // Linked from the office party page and the video call page.
+    assert.match(page('/office-holiday-party-game').body, /href="\/virtual-holiday-party-game"/);
+    assert.match(page('/video-call-party-game').body, /href="\/virtual-holiday-party-game"/);
+});
