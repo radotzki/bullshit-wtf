@@ -17,6 +17,8 @@ import {
 } from './about';
 import { withNextWeek } from './next-week';
 import { drawPair, pairDecoys } from './pair';
+import { isSpy } from '../game-model';
+import { spyStep } from './spy';
 
 // How long a run waits before its second try at leaving a phase of no length.
 const leaveRetryDelay = 1000;
@@ -196,6 +198,10 @@ function release(pin: string, key: string): Promise<boolean> {
  * taste.ts) carries its mark on every state from here on; no other game's step is touched.
  */
 async function nextUpdate(pin: string, game: GameScheme): Promise<Partial<GameScheme> | undefined> {
+    // The imposter game has steps of its own (spy.ts): none of the bluffing game's below is touched.
+    if (isSpy(game)) {
+        return spyStep(pin, game);
+    }
     const taste = game.state.id === GameState.GameStaging
         ? (startsAsTaste(game) ? newTaste(game) : null)
         : gameTaste(game);

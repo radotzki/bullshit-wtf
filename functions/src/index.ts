@@ -24,6 +24,8 @@ import { laugh } from './controllers/laugh';
 import { joinPreviewPage, readPreviewGame } from './controllers/join-preview';
 import { caught, http, watched } from './report';
 import { sweepOldGames } from './controllers/old-games';
+import { spyRole, spyAct } from './controllers/spy';
+import { advance } from './controllers/tick';
 
 // Error bodies always carry a readable message and a code, so the client
 // (and Sentry) never sees an empty object.
@@ -318,6 +320,8 @@ exports.newGame = functions.https.onRequest(http('newGame', (req, res) => {
             const pin = await newGame(locale, count, uid, {
                 pack: req.body.pack, kidsHoliday: req.body.kidsHoliday, campaign: req.body.campaign, hostKey, serverStart,
                 stagedReveal, aboutUs, challenge,
+                // The imposter game (see new-game.ts newSpyGame): `count` is then its rounds.
+                mode: req.body.mode === 'spy' ? 'spy' : undefined,
             });
             // Where the host's visit started, for the usage data (see controllers/arrival.ts).
             await analytics.recordArrival(pin, req.body.arrival);
@@ -625,15 +629,53 @@ exports.onShare = functions.https.onRequest(http('onShare', (req, res) => {
     });
 }));
 
+// The imposter game (controllers/spy.ts). spyRole: this phone's own role in the round (the word, or the
+// imposter's hint and, when caught, the words to guess from). spyAct: GOT IT, DONE, VOTE NOW, a vote or
+// the guess. A seat taken with a sign-in uid is answered only with an ID token of that uid (idToken).
+function spyError(res: any, e: any) {
+    if (e && (e.code === 'NOT_YOUR_SEAT' || e.code === 'NOT_A_PLAYER')) {
+        return res.status(403).send(errorBody(e));
+    }
+    if (!e || !e.code || e.code === 'INTERNAL') {
+        caught(e);
+        return res.status(500).send(errorBody(e));
+    }
+    return res.status(400).send(errorBody(e));
+}
+
+exports.spyRole = functions.https.onRequest(http('spyRole', (req, res) => {
+    cors(req, res, async () => {
+        const body = req.body || {};
+        try {
+            return res.status(200).send(await spyRole(body.pin, cleanPid(body.pid), body.idToken));
+        } catch (e) {
+            return spyError(res, e);
+        }
+    });
+}, 'game'));
+
+exports.spyAct = functions.https.onRequest(http('spyAct', (req, res) => {
+    cors(req, res, async () => {
+        const body = req.body || {};
+        try {
+            return res.status(200).send(await spyAct(body.pin, cleanPid(body.pid), body.idToken, body.act,
+                typeof body.value === 'string' ? body.value.slice(0, 200) : undefined, advance));
+        } catch (e) {
+            return spyError(res, e);
+        }
+    });
+}, 'game'));
+
 exports.tick = functions.database.ref('games/{pin}/tick').onWrite(watched('tick', (change, event) => {
     const pin = event.params.pin;
     return tick(pin);
 }));
 
 // Ends each timed phase on the server at its deadline, so a game keeps going when every phone sleeps.
-// The longest phase (a big-screen reveal with 12 players) is about 70 seconds, hence the longer timeout.
+// The longest phase is the imposter game's talk, 2 minutes (a big-screen reveal with 12 players is about
+// 70 seconds), hence the longer timeout.
 exports.phaseTimer = functions
-    .runWith({ timeoutSeconds: 120, memory: '128MB' })
+    .runWith({ timeoutSeconds: 180, memory: '128MB' })
     .database.ref('games/{pin}/state').onWrite(watched('phaseTimer', (change, context) => {
         const pin = context.params.pin;
         return onPhaseStart(pin, change.after.val());

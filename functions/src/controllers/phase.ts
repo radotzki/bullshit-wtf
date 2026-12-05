@@ -1,5 +1,6 @@
 import {
     GameScheme, GameState, GameStateInfo, MAX_PLAYERS, revealSchedule, revealTiming, stagedRevealTiming, scoreBoardDuration, LAUGH_HOLD_MS,
+    SPY_LONGEST_STEP_MS,
 } from '../game-model';
 
 // How long each timed phase lasts. Must match game/src/app/services/game.service.ts.
@@ -15,11 +16,13 @@ export const clockSkewTolerance = 1500;
 
 // The longest a single phase can last (a big-screen reveal of MAX_PLAYERS + 1 rows: every player picked
 // a different answer that is not the truth, then the truth; in today's reveal or the staged one), plus a
-// margin; used to guard the server timer. With 12 seats that is about 70 seconds.
+// margin; used to guard the server timer. With 12 seats that is about 70 seconds. The imposter game's
+// talk (SPY_LONGEST_STEP_MS, 2 minutes) is longer: the phase timer's function has 180 seconds (index.ts).
 export const maxPhaseDuration = Math.max(
     (MAX_PLAYERS + 1) * revealTiming.presenter.step + revealTiming.presenter.hold,
     MAX_PLAYERS * stagedRevealTiming.presenter.step + stagedRevealTiming.presenter.truthIntro
         + stagedRevealTiming.presenter.writerAt + stagedRevealTiming.presenter.hold,
+    SPY_LONGEST_STEP_MS,
 ) + LAUGH_HOLD_MS + 5000;
 
 /** The game plays the staged reveal (see bigReveal in game-model). Only `true` counts. */

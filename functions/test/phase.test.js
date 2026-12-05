@@ -43,8 +43,8 @@ test('the longest reveal (12 players on 12 answers and the truth, on a big scree
             assert.ok(d <= maxPhaseDuration, `${d} > ${maxPhaseDuration}`);
         }
     }
-    // The server timer's function may run for 120 s.
-    assert.ok(maxPhaseDuration < 120 * 1000);
+    // The server timer's function may run for 180 s (the imposter game's 2-minute talk is the longest phase).
+    assert.ok(maxPhaseDuration < 180 * 1000);
 });
 
 function revealGame(done, extra) {

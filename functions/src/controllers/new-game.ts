@@ -3,7 +3,7 @@ import { pickCoach } from './lie-helper';
 import { drawBigReveal } from './big-reveal';
 import { withStaged } from './phase';
 import { drawAboutUs } from './about';
-import { GameScheme, GameState, packFits, cleanCampaign } from '../game-model';
+import { GameScheme, GameState, packFits, cleanCampaign, KIDS_PACK, SPY_PACK, spyRounds } from '../game-model';
 import { kidsHolidayFor } from './kids-season';
 import { get, gamesRef, gameCounterRef } from '../firebase';
 import { challengeSeed } from './challenge';
@@ -31,6 +31,9 @@ export interface NewGameOptions {
     // CHALLENGE ANOTHER GROUP: the PIN of the finished game this one plays against (see challenge.ts).
     // The new game takes that game's language, length, pack and questions, whatever else was asked.
     challenge?: string;
+    // 'spy': the imposter game (see SPY_PACK in game-model). `count` is then its rounds (3 to 5), and
+    // pack 'kids' is its kids switch. Not with a challenge, which plays another table's questions.
+    mode?: string;
 }
 
 export async function newGame(locale, count, creator?: string, options: NewGameOptions = {}) {
@@ -38,6 +41,9 @@ export async function newGame(locale, count, creator?: string, options: NewGameO
     const seed = options.challenge ? await challengeSeed(options.challenge) : null;
     if (options.challenge && !seed) {
         return Promise.reject({ message: 'This challenge is over', code: 'CHALLENGE_OVER' });
+    }
+    if (options.mode === SPY_PACK && !options.challenge) {
+        return newSpyGame(locale, count, creator, options);
     }
     const counter = options.pin ? Promise.resolve(null) : incGameCounter();
     return counter.then(async gameCounter => {
@@ -109,6 +115,37 @@ export async function newGame(locale, count, creator?: string, options: NewGameO
 
         return gamesRef.child(gamePin).set(game).then(() => gamePin);
     });
+}
+
+/**
+ * An imposter game: the same lobby, PIN, host key and campaign tag as any game; no questions, no lie
+ * helper and none of the bluffing game's tests (staged reveal, About questions). Its pack is SPY_PACK,
+ * which phones and analytics read; its kids switch is kept where no phone can read it (games/$pin/spy).
+ */
+async function newSpyGame(locale, count, creator: string | undefined, options: NewGameOptions) {
+    const gamePin = options.pin || generateGameName(await incGameCounter());
+    const game = emptyGame(locale, spyRounds(count), [], creator);
+    game.pack = SPY_PACK;
+    if (options.pack === KIDS_PACK) {
+        game.spy = { kids: true };
+    }
+    const campaign = cleanCampaign(options.campaign);
+    if (campaign) {
+        game.campaign = campaign;
+    }
+    if (options.hostKey) {
+        game.hostKey = options.hostKey;
+        game.hasHost = true;
+        if (options.serverStart) {
+            game.serverStart = true;
+        }
+    }
+    if (options.crew) {
+        game.crew = options.crew;
+        game.origin = 'crew';
+    }
+    await gamesRef.child(gamePin).set(game);
+    return gamePin;
 }
 
 export function incGameCounter() {

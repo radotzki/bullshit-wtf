@@ -1,9 +1,10 @@
-import { GameState } from '../game-model';
+import { GameState, isSpy, isSpyStep } from '../game-model';
 import { readGame, isMoved } from './old-games';
 import { advance } from './tick';
 import { everyoneSent, leftOutGuardWait, revealEndWait, GONE_MS } from './seats';
 import { playerPicks } from './scoring';
 import { writingSent } from './about';
+import { roomIn } from './spy';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -57,6 +58,9 @@ export async function endIfEveryoneIn(pin: string, waited = false): Promise<bool
         wait = everyoneSent(game, playerPicks(game), now) ? leftOutGuardWait(game, now) : undefined;
     } else if (id === GameState.RevealTheTruth) {
         wait = revealEndWait(game, now);
+    } else if (isSpy(game) && isSpyStep(id)) {
+        // The imposter game (spy.ts): everyone still here is in, or the speaker who left is passed.
+        wait = roomIn(game, now) ? 0 : undefined;
     }
     if (wait === undefined) {
         return false;

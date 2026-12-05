@@ -194,6 +194,9 @@ export interface GameScheme {
     // A pair game's decoy each player chose with their lie for the current question. Server only: no
     // rule opens it, so the friend never learns it before the answers are on the table.
     decoys?: { [pid: string]: string };
+    // An imposter game's secret part (see SPY_PACK and spy.ts in the functions): the word, the imposter,
+    // the votes, the kids switch. Server only: no rule opens it, so no phone can read it.
+    spy?: SpySecret;
 }
 
 /** One row of a challenged table's final scores, as another group sees it. */
@@ -1458,4 +1461,176 @@ export function aboutView(about: About | null, players: any, pid: string | null 
         aboutMe: !presenter && !!pid && pid === about.pid,
         aboutName: seat && seat.nickname ? String(seat.nickname) : '',
     };
+}
+
+/*
+ * The imposter game ("המתחזה" / Imposter), a second game on the same lobby (reports/spy-game-spec).
+ * A game is an imposter game when its pack is SPY_PACK: phones read `pack` already, and analytics
+ * carries it on opened_games and closed_games with no new column. Its steps have state ids of their
+ * own, from 7 up (SpyStep), so the bluffing game's states 0 to 6 and their pages are untouched; it
+ * starts in the same lobby (GameStaging) and ends on the same final screen (ScoreBoardFinal).
+ *
+ * What phones may read rides on the state (SpyState.spy, written by the server alone). The secret word,
+ * who the imposter is and the votes live in games/$pin/spy, which no database rule lists, so no phone
+ * can read it: each phone gets its own role from the spyRole function. No database rule is new.
+ */
+export const SPY_PACK = 'spy';
+
+/** The imposter game's steps. A round goes Role, Clues (one state a speaker), Talk, Vote, [Guess], Result. */
+export enum SpyStep {
+    Role = 7,
+    Clues = 8,
+    Talk = 9,
+    Vote = 10,
+    Guess = 11,
+    Result = 12,
+}
+
+/** Fewest players an imposter game starts with, or plays on with (the search pages promise 3 to 12). */
+export const SPY_MIN_PLAYERS = 3;
+/** Rounds a game plays: the create page's Rounds row, 3 to 5; each round has a new imposter and word. */
+export const SPY_MIN_ROUNDS = 3;
+export const SPY_MAX_ROUNDS = 5;
+export const SPY_DEFAULT_ROUNDS = 3;
+
+/**
+ * How long each step lasts at most (ms). Each ends sooner when the room is in: everyone has tapped
+ * GOT IT (Role), the speaker taps DONE (Clues, per speaker), most of the table taps VOTE NOW (Talk),
+ * everyone has voted (Vote), the imposter has guessed (Guess). The Result is shown for its time.
+ */
+export const spyDurations: { [step: number]: number } = {
+    [SpyStep.Role]: 45 * 1000,
+    [SpyStep.Clues]: 20 * 1000,
+    [SpyStep.Talk]: 120 * 1000,
+    [SpyStep.Vote]: 45 * 1000,
+    [SpyStep.Guess]: 30 * 1000,
+    [SpyStep.Result]: 12 * 1000,
+};
+
+/** The longest imposter step (the talk), for the server's phase timer. */
+export const SPY_LONGEST_STEP_MS = Math.max(...Object.keys(spyDurations).map(k => spyDurations[k]));
+
+/**
+ * Once an imposter game is on, how long a seat's page may be away before the seat counts as gone (dealt
+ * out, passed, not waited for; its imposter's round dealt again). Longer than any step, so a phone that
+ * locks its screen through the talk is still at the table (the bluffing game's GONE_MS is 20 seconds).
+ */
+export const SPY_AWAY_MS = SPY_LONGEST_STEP_MS + 30 * 1000;
+
+/**
+ * Points. The group's round: the imposter was voted out and missed the word; every other player of the
+ * round scores. The imposter's round: not voted out (a wrong pick, a tie, no votes), or voted out and
+ * guessed the word. A right vote scores on its own too, whoever wins the round.
+ */
+export const SPY_POINTS = {
+    groupWin: 100,
+    rightVote: 50,
+    imposterWin: 200,
+};
+
+/** Whether a game is an imposter game. */
+export function isSpy(game: { pack?: string } | null | undefined): boolean {
+    return !!game && game.pack === SPY_PACK;
+}
+
+/** Whether a state id is one of the imposter game's own steps. */
+export function isSpyStep(id: any): boolean {
+    return typeof id === 'number' && id >= SpyStep.Role && id <= SpyStep.Result;
+}
+
+/** How a round ended, on the Guess and Result steps. */
+export interface SpyOutcome {
+    // Who voted for whom (voter pid: voted pid). Only seats that voted.
+    votes: { [pid: string]: string };
+    // The player with the most votes, or null on a tie or no votes.
+    out: string | null;
+    // More than one player shared the most votes: nobody is out, the round goes to the imposter.
+    tie: boolean;
+    // The imposter was voted out.
+    caught: boolean;
+}
+
+/** What every phone may know of a round of the imposter game (state.spy). Never the word before the Result. */
+export interface SpyPublic {
+    // 0-based round, and how many the game plays.
+    round: number;
+    rounds: number;
+    // The round's players, in the order they say their clue. A player who joined later waits for the next round.
+    order: string[];
+    // Clues: the index in `order` of the player whose turn it is.
+    turn?: number;
+    // The imposter of the last round left, so this round was dealt again: their nickname, for imposterLeft.
+    redealt?: string;
+    // Guess and Result: how the vote went, and (as everyone now knows) who the imposter was.
+    outcome?: SpyOutcome;
+    imposter?: string;
+    // Result only: the word, its category's name and the imposter's hint.
+    word?: string;
+    category?: string;
+    hint?: string;
+    // Result only: the imposter's guess (null: none in time), and whether it was the word.
+    guess?: string | null;
+    guessRight?: boolean;
+    // Result only: who took the round, and each player's points for it.
+    winner?: 'group' | 'imposter';
+    points?: { [pid: string]: number };
+    // Final screen (ScoreBoardFinal) only: the awards' counts (strings: sneakiest + escapes, sharpest +
+    // rightVotes), and why the game ended early, if it did ('tooFew': under SPY_MIN_PLAYERS left).
+    escapes?: { [pid: string]: number };
+    rightVotes?: { [pid: string]: number };
+    ended?: 'tooFew';
+}
+
+export interface SpyState extends GameStateInfo {
+    spy?: SpyPublic;
+}
+
+/** The imposter game's public part of a state, or null for any other state and anything unreadable. */
+export function spyOf(state: any): SpyPublic | null {
+    const spy = state && typeof state === 'object' ? state.spy : null;
+    if (!spy || typeof spy !== 'object' || typeof spy.round !== 'number') {
+        return null;
+    }
+    return spy as SpyPublic;
+}
+
+/** The pid whose clue it is on a Clues step, or null. */
+export function spySpeaker(state: any): string | null {
+    const spy = spyOf(state);
+    if (!spy || !state || state.id !== SpyStep.Clues || !Array.isArray(spy.order) || typeof spy.turn !== 'number') {
+        return null;
+    }
+    return spy.order[spy.turn] || null;
+}
+
+/** The rounds a game asked for, kept to 3 to 5 (anything else: the default). */
+export function spyRounds(asked: any): number {
+    const n = Number(asked);
+    return Number.isInteger(n) && n >= SPY_MIN_ROUNDS && n <= SPY_MAX_ROUNDS ? n : SPY_DEFAULT_ROUNDS;
+}
+
+/** One round's secret, in games/$pin/spy/round. Server only. */
+export interface SpyRoundSecret {
+    imposter: string;
+    // The category's id in the word list, and the word.
+    category: string;
+    word: string;
+    // Who voted for whom so far (voter pid: voted pid).
+    votes?: { [pid: string]: string };
+    // The caught imposter's guess, once sent.
+    guess?: string;
+}
+
+/** games/$pin/spy: what the server keeps of an imposter game. No phone can read it. */
+export interface SpySecret {
+    // The kids switch was on: the round's words come from the kids' list.
+    kids?: boolean;
+    round?: SpyRoundSecret;
+    // Each round's imposter so far, in order (a record; each round's imposter is drawn from everyone, see spy.ts).
+    imposters?: string[];
+    // Words played so far ("<category id>/<word>"): none comes back in the same game.
+    used?: string[];
+    // The awards' counts, per pid (see SpyPublic).
+    escapes?: { [pid: string]: number };
+    rightVotes?: { [pid: string]: number };
 }

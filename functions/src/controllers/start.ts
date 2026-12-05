@@ -1,7 +1,8 @@
-import { GameScheme, GameState } from '../game-model';
+import { GameScheme, GameState, SPY_MIN_PLAYERS, isSpy } from '../game-model';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
 import { advance } from './tick';
+import { present } from './spy';
 
 /**
  * How long other phones wait for a marked host who never joins the lobby before anyone may start.
@@ -135,6 +136,11 @@ export async function startGame(pin: string, hostKey: string | undefined, now = 
     if (verdict === 'not-host') {
         console.log(`[PIN: ${pin}] START refused: not the host`);
         return Promise.reject({ message: 'Only the host can start this game', code: 'NOT_HOST' });
+    }
+
+    // The imposter game needs SPY_MIN_PLAYERS (the lobby's START stays off until then; this is its server side).
+    if (isSpy(game) && present(game, now).length < SPY_MIN_PLAYERS) {
+        return Promise.reject({ message: `The imposter game needs at least ${SPY_MIN_PLAYERS} players`, code: 'SPY_TOO_FEW' });
     }
 
     console.log(`[PIN: ${pin}] START by ${verdict}`);

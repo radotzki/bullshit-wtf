@@ -1,4 +1,4 @@
-import { GameScheme, GameState, isTestCampaign } from "../game-model";
+import { GameScheme, GameState, SpyStep, isSpy, isTestCampaign } from "../game-model";
 import { get, gamesRef, crewsRef } from '../firebase';
 import { readGame } from './old-games';
 import { recordCrewGame } from './crew';
@@ -26,6 +26,9 @@ export async function onStateChange(pin: string) {
 
     if (game.state.id === GameState.RoundIntro && game.questionIndex === 0) {
         return openGame(pin, game);
+    } else if (isSpy(game) && opensSpyGame(game)) {
+        // An imposter game opens at its first role (spy.ts), with pack 'spy' and its rounds as questions.
+        return openGame(pin, game);
     } else if (game.state.id === GameState.ScoreBoardFinal) {
         if (game.idle) {
             // Nobody played question 1, so the game ended there (tick.ts): it was not played, and is
@@ -41,6 +44,12 @@ export async function onStateChange(pin: string) {
     } else {
         return;
     }
+}
+
+/** The first deal of an imposter game's first round (not a round dealt again because its imposter left). */
+export function opensSpyGame(game: GameScheme): boolean {
+    const spy = game && game.state && (game.state as any).spy;
+    return game.state.id === SpyStep.Role && !!spy && spy.round === 0 && !spy.redealt;
 }
 
 // Where a player's join came from. The client sends one of these; anything else is 'other'.
