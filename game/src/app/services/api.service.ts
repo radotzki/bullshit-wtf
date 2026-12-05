@@ -603,6 +603,16 @@ export class ApiService {
         return this.get<boolean>(this.gamesRef.child(pin).child('pair')).then(v => v === true, () => false);
     }
 
+    /**
+     * Whether this game is in the decoy half of the "Decoys at three players" test (three players, set
+     * at START, see trio.ts in the functions). False when it cannot be read: the phone then shows
+     * today's screens, and the server still gives the player a decoy.
+     */
+    isTrioGame(pin: string): Promise<boolean> {
+        pin = pin.toUpperCase();
+        return this.get<boolean>(this.gamesRef.child(pin).child('trio')).then(v => v === true, () => false);
+    }
+
     async getAnswers(pin: string) {
         pin = pin.toUpperCase();
         const allAnswers = await this.get<Answers>(this.gamesRef.child(pin).child('answers'));

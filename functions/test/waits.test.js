@@ -219,7 +219,7 @@ test('the question row holds numbers only: no player id, name or text', () => {
         answerTimes: { lies: { pidSecret1: { q: 0, at: 1 }, pidSecret2: { q: 0, at: 2001 } } },
     });
     assert.deepStrictEqual(Object.keys(r).sort(), ['coach', 'decoy_picks', 'friend_fooled', 'house_picks', 'id', 'idea_lies', 'lie_span_s', 'lies',
-        'locale', 'pair', 'pick_span_s', 'picks', 'players', 'q_index', 'qid', 'round', 'total_q', 'truth_picks', 'unpicked_lies']);
+        'locale', 'pair', 'pick_span_s', 'picks', 'players', 'q_index', 'qid', 'round', 'total_q', 'trio', 'truth_picks', 'unpicked_lies']);
     assert.ok(!/secret|dana|avi|another/i.test(JSON.stringify(r)));
 });
 

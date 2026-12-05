@@ -57,6 +57,9 @@ export class ShowQuestionComponent implements OnInit, OnDestroy {
     // "Pick a decoy" (two-player games in the test): this player's offers are `ideas`, the chip they
     // tapped, and the friend's name for the chooser's lines.
     pair = false;
+    // A trio game in the decoy half (three players, see trio.ts in the functions): the same chooser, and
+    // the other two names in its lines. `pair` is true then too: it means "this game has decoys" here.
+    trio = false;
     pairWords: PairStrings = pairStrings('en');
     friend = '';
     private chosenDecoy: string = null;
@@ -119,10 +122,12 @@ export class ShowQuestionComponent implements OnInit, OnDestroy {
      */
     private async loadHelper() {
         try {
-            const [info, pair] = await Promise.all([
+            const [info, pairGame, trio] = await Promise.all([
                 this.apiService.getLieHelperInfo(this.pin),
                 this.apiService.isPairGame(this.pin),
+                this.apiService.isTrioGame(this.pin),
             ]);
+            const pair = pairGame || trio;
             this.helperInfo = info;
             this.updateHelper();
 
@@ -130,10 +135,11 @@ export class ShowQuestionComponent implements OnInit, OnDestroy {
                 if (pair) {
                     const players = await this.apiService.getPlayers(this.pin).catch(() => null);
                     const user = this.sessionService.user;
-                    this.friend = friendName(players, user && user.pid);
+                    this.friend = friendName(players, user && user.pid, trio ? this.pairWords.or : undefined);
                 }
                 this.ideas = await this.apiService.getMyIdeas(this.pin);
                 this.pair = pair;
+                this.trio = trio;
                 this.updateHelper();
             }
         } catch (e) {
@@ -148,7 +154,7 @@ export class ShowQuestionComponent implements OnInit, OnDestroy {
 
     /** The friend's name in the chooser's lines. */
     get friendLabel(): string {
-        return this.friend || this.pairWords.friend;
+        return this.friend || (this.trio ? this.pairWords.others : this.pairWords.friend);
     }
 
     /** A chip tapped: the decoy is chosen, and the lie box gets the focus, since SEND still needs a lie. */

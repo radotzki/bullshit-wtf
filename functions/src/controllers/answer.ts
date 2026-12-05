@@ -13,6 +13,7 @@ import { writeMarks } from './mark-sent';
 import { aboutOf } from '../game-model';
 import { writingSent } from './about';
 import { matchOffer } from './pair';
+import { hasDecoys } from './trio';
 import { filtersLies, lieRefused, FLAGGED_LIE } from './portal';
 
 /**
@@ -74,8 +75,8 @@ export async function answer(pin: string, pid: string, playerAnswer: string, dec
         }
 
         await gamesRef.child(pin).child('answers').child(pid).set(stored);
-        // A pair game's decoy, where no phone can read it. A lie sent again replaces the choice.
-        if (game.pair === true) {
+        // A pair or trio game's decoy, where no phone can read it. A lie sent again replaces the choice.
+        if (hasDecoys(game)) {
             const offer = matchOffer(game.ideas && game.ideas[pid], decoy);
             const kept = offer && !isSameAnswer(offer, playerAnswer) ? offer : null;
             await gamesRef.child(pin).child('decoys').child(pid).set(kept)

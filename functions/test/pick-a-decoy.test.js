@@ -83,6 +83,7 @@ const { pairHalf, drawPair, chooseDecoy, matchOffer, pairDecoys, DECOY_POINTS } 
 const { questionResult } = require(path.join(dist, 'lie-helper'));
 const { scoreQuestion, addQuestionScores } = require(path.join(dist, 'scoring'));
 const { addHighlights, isPlayerLie, isLie, revealScoreChanges } = require(path.join(__dirname, '..', 'dist', 'game-model'));
+const { trioHalf } = require(path.join(dist, 'trio'));
 
 const S = { GameStaging: 0, RoundIntro: 1, ShowQuestion: 2, ShowAnswers: 3, RevealTheTruth: 4, ScoreBoard: 5, ScoreBoardFinal: 6 };
 const TOTAL_Q = 3;
@@ -97,7 +98,8 @@ for (let i = 0; PINS.true.length < 40 || PINS.false.length < 40; i++) {
 }
 
 function newGame(half, playerIds = ['p1', 'p2'], extra = {}) {
-    const pin = PINS[half].shift();
+    // A table of three gets a PIN in the other half of the trio test (trio.ts): here it plays as before.
+    const pin = PINS[half].splice(Math.max(0, PINS[half].findIndex(p => playerIds.length !== 3 || !trioHalf(p))), 1)[0];
     db.questions = db.questions || {};
     const qids = {};
     for (let i = 0; i < TOTAL_Q; i++) {

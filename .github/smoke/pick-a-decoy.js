@@ -55,6 +55,8 @@ const DECOY_POINTS = [250, 375, 500];
 const half = (pin) => crypto.createHash('sha256').update('pair:' + pin.toUpperCase(), 'utf8').digest()[0] % 2 === 1;
 /** The PIN the game counter gives (generateGameName in new-game.ts). */
 const pinOf = (counter) => counter.toString(26).replace(/\d/g, (d) => 'qrstuvwxyz'[d]).toUpperCase().padStart(4, 'Q');
+/** The half of the trio test (functions/src/controllers/trio.ts): three phones here play outside its decoy half. */
+const trioBit = (pin) => crypto.createHash('sha256').update('trio:' + pin.toUpperCase(), 'utf8').digest()[0] % 2 === 1;
 
 const NAMES = { en: ['Ana', 'Ben', 'Cleo'], he: ['דנה', 'יוסי', 'מיכל'] };
 const screenOf = (page) => new URL(page.url()).pathname.replace(/^\/he(?=\/|$)/, '').split('/');
@@ -248,7 +250,7 @@ async function sitting(base, s) {
         const host = phones[0];
         game.pin = await oneAtATime(async () => {
             let counter = await db('GET', 'gameCounter');
-            while (half(pinOf(counter + 1)) !== s.half) counter++;
+            while (half(pinOf(counter + 1)) !== s.half || (s.players === 3 && trioBit(pinOf(counter + 1)))) counter++;
             await db('PUT', 'gameCounter', counter);
             await host.page.goto(`${base}/create-game?via=test`);
             await host.page.locator('input[name="locale"]').nth(he ? 1 : 0).check();

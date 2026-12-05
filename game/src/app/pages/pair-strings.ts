@@ -30,6 +30,16 @@ export interface PairStrings {
     fooled: (names: string, points: string) => string;
     /** In place of the friend's name, when it cannot be read. */
     friend: string;
+    /**
+     * Decoys at three players (a trio game in the decoy half, see trio.ts in the functions): the first
+     * question's card, the word between the other two names in the chooser's lines ("Dana or Ben"), and
+     * in place of those names when they cannot be read. Every other line is the pair game's. The card
+     * says "gets", not "picks": most questions carry three house lies, so each player has one offer.
+     * Hebrew stays gender-neutral: "השאר", not "השניים האחרים".
+     */
+    trioIntro: string;
+    or: string;
+    others: string;
 }
 
 const en: PairStrings = {
@@ -42,6 +52,9 @@ const en: PairStrings = {
     flash: names => `Your decoy fooled ${names}!`,
     fooled: (names, points) => `Your decoy fooled ${names}! ${points}`,
     friend: 'your friend',
+    trioIntro: 'Three players: each of you also gets a decoy. Every answer you see is the truth or a trap from the other two.',
+    or: ' or ',
+    others: 'the other two',
 };
 
 // Gender-neutral throughout: "what will fool Dana" rather than "what will Dana fall for", whose verb
@@ -56,6 +69,9 @@ const he: PairStrings = {
     flash: names => `הפיתיון שלך עבד על ${names}!`,
     fooled: (names, points) => `הפיתיון שלך עבד על ${names}! ${points}`,
     friend: 'הצד השני',
+    trioIntro: 'שלושה שחקנים: כל אחד מקבל גם פיתיון. כל תשובה שתראו היא האמת או מלכודת מהשאר.',
+    or: ' או ',
+    others: 'השאר',
 };
 
 export function pairStrings(locale: string): PairStrings {
@@ -105,11 +121,18 @@ export function lieNudge(box: string | null | undefined, tapped: boolean): boole
     return !!tapped && !key(box);
 }
 
-/** The friend's name for the chooser's lines: the other players' nicknames, or '' if none is known. */
-export function friendName(players: { [pid: string]: { nickname?: string } } | null | undefined, myPid: string | null | undefined): string {
+/**
+ * The friend's name for the chooser's lines: the other players' nicknames, or '' if none is known.
+ * `joiner` goes between names: ' or ' (PairStrings.or) at three players, "Dana or Ben".
+ */
+export function friendName(
+    players: { [pid: string]: { nickname?: string } } | null | undefined,
+    myPid: string | null | undefined,
+    joiner = ', ',
+): string {
     const all = players || {};
     return Object.keys(all)
         .filter(pid => pid !== myPid && !!all[pid] && typeof all[pid].nickname === 'string' && !!all[pid].nickname)
         .map(pid => all[pid].nickname)
-        .join(', ');
+        .join(joiner);
 }

@@ -115,3 +115,25 @@ test('a tapped chip with an empty box asks for the lie, in both languages', () =
     assert.strictEqual(lieNudge('', false), false);
     assert.strictEqual(lieNudge('a cow', false), false);
 });
+
+// Decoys at three players (a trio game in the decoy half, see trio.ts in the functions): the same
+// chooser and lines, with the other two names, and a card line of its own.
+test('three players: the card line, and the other two names in the chooser\'s lines', () => {
+    const en = pairStrings('en');
+    const he = pairStrings('he');
+    const players = { me: { nickname: 'Avi' }, a: { nickname: 'Dana' }, b: { nickname: 'Ben' } };
+    const names = friendName(players, 'me', en.or);
+    assert.strictEqual(names, 'Dana or Ben');
+    assert.strictEqual(en.label(names), 'YOUR DECOY: which one would fool Dana or Ben?');
+    assert.strictEqual(en.note(names), 'If it fools Dana or Ben, you get half points.');
+    assert.strictEqual(he.label(friendName({ me: {}, a: { nickname: 'דנה' }, b: { nickname: 'בן' } }, 'me', he.or)), 'הפיתיון שלך: מה יעבוד על דנה או בן?');
+    assert.strictEqual(friendName(players, 'me'), 'Dana, Ben', 'without a joiner, as before');
+    assert.ok(/^Three players/.test(en.trioIntro) && /other two/.test(en.trioIntro));
+    assert.ok(/[֐-׿]/.test(he.trioIntro) && /[֐-׿]/.test(he.others));
+    assert.notStrictEqual(en.trioIntro, en.intro);
+    // Each player gets a decoy (most questions give one offer, so nothing to pick), and Hebrew stays gender-neutral.
+    assert.strictEqual(en.trioIntro, 'Three players: each of you also gets a decoy. Every answer you see is the truth or a trap from the other two.');
+    assert.strictEqual(he.trioIntro, 'שלושה שחקנים: כל אחד מקבל גם פיתיון. כל תשובה שתראו היא האמת או מלכודת מהשאר.');
+    assert.strictEqual(he.others, 'השאר');
+    assert.ok(!/picks/.test(en.trioIntro) && !/בוחר/.test(he.trioIntro) && !/האחרים/.test(he.trioIntro + he.others));
+});
