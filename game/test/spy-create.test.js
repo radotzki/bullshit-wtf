@@ -102,3 +102,12 @@ test('a play-test tab that starts from the imposter page makes a test game', () 
         }
     }
 });
+
+test('the imposter pages\' Start links are the ones the play-test test above loads', () => {
+    const pages = require('../seo/pages');
+    const startOf = (p) => p.start.href + (p.start.href.indexOf('?') < 0 ? '?' : '&') + 'via=' + p.tag;
+    const he = pages.find(p => p.path === '/he/imposter-game');
+    const en = pages.find(p => p.path === '/imposter-game');
+    assert.strictEqual(startOf(he), '/create-game?lang=he&mode=spy&via=seo-he-spy');
+    assert.strictEqual(startOf(en), '/create-game?mode=spy&via=seo-en-spy');
+});
