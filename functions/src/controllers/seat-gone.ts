@@ -52,7 +52,8 @@ export async function onSeatGone(pin: string, pid: string, mark: any, now = Date
  * An imposter game's vote opened (the gameState trigger, with the state written). Phones in hand may all
  * have voted inside the vote's grace (SPY_VOTE_GRACE_MS) while a dark phone at the table didn't: nothing
  * else would look again before the vote's clock. So this looks once, when the grace ends, and closes the
- * vote if everyone in hand is in (spy.ts roomIn). A phone that woke and voted meanwhile was waited for.
+ * vote if everyone in hand is in and more than half of the round has voted (spy.ts roomIn). A phone
+ * that woke and voted meanwhile was waited for; a vote after the grace is looked at by spyAct itself.
  */
 export async function onSpyVote(pin: string, state: GameStateInfo | null, now = Date.now()) {
     if (!pin || !state || state.id !== SpyStep.Vote || typeof state.timestamp !== 'number') {

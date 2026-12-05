@@ -549,10 +549,11 @@ const actStep: { [act: string]: number } = {
 
 /**
  * Whether the room is in for the step the game is on, so it may end before its clock: everyone whose
- * phone is in hand tapped GOT IT (Role); every player of the round voted, or everyone in hand voted and
- * the vote has been open SPY_VOTE_GRACE_MS (Vote: phones lay dark on the table through the clues and the
- * talk, however long, so one picked up a few seconds late still votes; a seat that left costs the room
- * the grace, not the vote's clock); the speaker has left the table (Clues); more than half of
+ * phone is in hand tapped GOT IT (Role); every player of the round voted, or everyone in hand voted, more
+ * than half of the round voted and the vote has been open SPY_VOTE_GRACE_MS (Vote: phones lay dark on
+ * the table through the clues and the talk, however long, so one picked up a few seconds late still
+ * votes; a seat that left costs the room the grace, not the vote's clock); the speaker has left the
+ * table (Clues); more than half of
  * the round's players at the table tapped VOTE NOW (Talk); the caught imposter guessed or their phone is
  * not in hand (Guess). Through the clues and the talk only a seat away SPY_AWAY_MS is not waited for.
  * The marks are the seats' sent marks as they are now (players/<pid>/sent, see sentMark).
@@ -590,7 +591,11 @@ function voteIn(game: GameScheme, seated: string[], held: string[], marked: (lis
     if (seated.length > 0 && marked(seated).length === seated.length) {
         return true;
     }
-    return voteGraceLeft(game, now) <= 0 && held.length > 0 && marked(held).length === held.length;
+    // After the grace, a dark phone is not waited for, but the round is still the table's: more than half
+    // of its seated players must have voted (VOTE NOW's majority), so the first phone to wake can't decide
+    // it alone. Short of that, the vote waits for more votes or its clock.
+    return voteGraceLeft(game, now) <= 0 && held.length > 0 && marked(held).length === held.length
+        && marked(seated).length * 2 > seated.length;
 }
 
 /** How long the vote's grace (SPY_VOTE_GRACE_MS) still runs, from the Vote step's start; 0 once over. */
