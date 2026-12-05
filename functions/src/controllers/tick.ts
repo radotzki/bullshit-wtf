@@ -16,6 +16,7 @@ import {
     playsAboutUs, slotKey, truthOf, withAbout, withAboutMissed,
 } from './about';
 import { withNextWeek } from './next-week';
+import { withMatch } from './night-match';
 import { drawPair, pairDecoys } from './pair';
 
 // How long a run waits before its second try at leaving a phase of no length.
@@ -544,8 +545,9 @@ async function handleScoreBoardState(game: GameScheme, pin: string) {
         };
     } else if (gameOver) {
         res = {
-            // In the "Same time next week?" test, the final state says which half (next-week.ts).
-            state: withNextWeek(updateState(GameState.ScoreBoardFinal), pin, game),
+            // In the "Same time next week?" test, the final state says which half (next-week.ts), and in
+            // the new half of "The night as a match", where tonight's best of 3 stands (night-match.ts).
+            state: withMatch(withNextWeek(updateState(GameState.ScoreBoardFinal), pin, game), pin, game),
             // Who is still at the table, for a Replay (fork.ts seatsForReplay).
             lastSent: lastSentSeats(game),
             currentQ: {},

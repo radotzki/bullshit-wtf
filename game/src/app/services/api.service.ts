@@ -21,6 +21,7 @@ import firebaseCompat from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import 'firebase/compat/database';
 import { bigScreenInGame } from '../pages/show-answers/question-on-phone';
+import { MatchResult, NightMatch } from './../game-model';
 
 const firebase = firebaseCompat.initializeApp(environment.firebaseConfig);
 
@@ -955,6 +956,23 @@ export class ApiService {
         pin = pin.toUpperCase();
         return this.get<any>(this.gamesRef.child(pin).child('state').child('nextWeek'))
             .then(v => v === true ? true : v === false ? false : null, () => null);
+    }
+
+    /**
+     * "The night as a match" (components/night-match): where tonight's best of 3 stands after this game,
+     * from its final state, in the test's new half; null in the other half and outside the test.
+     */
+    getMatchResult(pin: string): Promise<MatchResult | null> {
+        pin = pin.toUpperCase();
+        return this.get<any>(this.gamesRef.child(pin).child('state').child('match'))
+            .then(v => v && typeof v === 'object' && typeof v.game === 'number' ? v : null, () => null);
+    }
+
+    /** The same test: tonight's match so far, as REMATCH carried it into this game; null when it carries none. */
+    getNightMatch(pin: string): Promise<NightMatch | null> {
+        pin = pin.toUpperCase();
+        return this.get<any>(this.gamesRef.child(pin).child('match'))
+            .then(v => v && typeof v === 'object' && typeof v.game === 'number' ? v : null, () => null);
     }
 
     /**

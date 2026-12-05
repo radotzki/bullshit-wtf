@@ -1,3 +1,5 @@
+import { crownLine } from './../night-match/night-match';
+import { crownCard } from './../night-match/night-crown';
 import { ApiService } from './../../services/api.service';
 import { SessionService } from './../../services/session.service';
 import { ShareService } from './../../services/share.service';
@@ -118,6 +120,8 @@ export class ShareResultsComponent implements OnInit, OnDestroy {
             try {
                 this.blob = await this.resultsCardService.render(this.players || [], this.me, this.locale, this.pack,
                     this.myIndex(this.players || [], this.me));
+                // A match that is won (components/night-match): the card crowns the Champion of the night.
+                this.blob = await crownCard(this.blob, crownLine(await this.apiService.getMatchResult(this.pin), this.locale), this.locale);
                 this.file = new File([this.blob], 'bullshit-results.png', { type: 'image/png' });
                 this.objectUrl = URL.createObjectURL(this.blob);
                 this.previewUrl = this.sanitizer.bypassSecurityTrustUrl(this.objectUrl);

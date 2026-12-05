@@ -5,6 +5,7 @@ import { recordCrewGame } from './crew';
 import { QuestionResultRow } from './lie-helper';
 import { nameFlag } from '../name-flag';
 import { VisitRecord } from './visit';
+import { matchRow } from './night-match';
 
 const { BigQuery } = require('@google-cloud/bigquery');
 const bigquery = new BigQuery();
@@ -36,6 +37,8 @@ export async function onStateChange(pin: string) {
         await Promise.all([
             closeGame(pin, game),
             recordCrewGame(pin, game).catch(e => console.error('recordCrewGame failed', pin, e && e.message)),
+            // "The night as a match": the game's half, one row per finished game (night-match.ts).
+            logMatch(pin, game),
         ]);
         return;
     } else {
@@ -416,6 +419,12 @@ async function closeGame(pin: string, game: GameScheme) {
         ...origin(game),
         time: new Date(),
     });
+}
+
+/** The night-match row of a finished game (night-match.ts matchRow): none outside the test or for a test game. */
+async function logMatch(pin: string, game: GameScheme) {
+    const row = matchRow(pin, game);
+    return row ? insert('shares', { ...row, time: new Date() }) : undefined;
 }
 
 async function forks(pin: string, game: GameScheme) {
