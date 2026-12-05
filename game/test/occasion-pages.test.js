@@ -19,7 +19,8 @@ const general = ['/he/how-to-play', '/he/party-game-phone', '/he/hanukkah', '/he
 // The weekly-group and home-together pages (seo/pages-groups-home.js) have theirs too: test/groups-home-pages.test.js.
 const groupsHome = require('../seo/pages-groups-home').pages({}, {}).map(p => p.path);
 // The card game's rules page is no occasion and names no button of ours in its rules: test/card-game-pages.test.js.
-const cardGame = ['/he/bullshit-card-game'];
+// The card-game rules and the imposter game are not occasion pages of the bluffing game.
+const cardGame = ['/he/bullshit-card-game', '/he/imposter-game'];
 const tagged = pages.filter(p => p.tag && p.tag.indexOf('seo-he-') === 0 && general.indexOf(p.path) < 0 && groupsHome.indexOf(p.path) < 0
     && cardGame.indexOf(p.path) < 0);
 

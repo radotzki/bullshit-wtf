@@ -110,6 +110,7 @@ const about = `
       <a href="/he/hanukkah-party">משחקים למסיבת חנוכה</a> ·
       <a href="/he/friends-weekend">משחק לסופ"ש בצימר</a> ·
       <a href="/?lang=en" hreflang="en" lang="en">Bullshit in English</a></p>
+    <p>משחק נוסף באתר: <a href="/he/imposter-game">משחק המתחזה</a>, שבו כולם מקבלים מילה סודית חוץ מאחד.</p>
     <p>מחפשים את משחק הקלפים? כאן מוסבר <a href="/he/bullshit-card-game">איך משחקים בולשיט בקלפים</a>.</p>
     <noscript><p>המשחק עצמו צריך JavaScript פעיל בדפדפן.</p></noscript>
     <p class="bs-legal"><a href="/he/privacy">פרטיות</a> · <a href="/he/terms">תנאי שימוש</a></p>
