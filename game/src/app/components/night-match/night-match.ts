@@ -21,8 +21,14 @@ export const nightMatchStrings = {
         hint3: 'This one decides the Champion of the night',
         leads: (name: string, a: number, b: number) => `${name} leads ${a}-${b} tonight`,
         tied: (names: string, wins: number) => `Tied tonight: ${names}, ${wins === 1 ? '1 win' : `${wins} wins`} each`,
+        // Once the match is won.
+        took: (name: string, a: number, b: number) => `${name} takes the night ${a}-${b}`,
+        tookDecider: (name: string) => `${name} takes the night in the decider`,
+        shared: (names: string) => `${names} share the night`,
         champion: 'CHAMPION OF THE NIGHT',
         champions: 'CHAMPIONS OF THE NIGHT',
+        // A game's winner, in the match half: "Champion" is the night's word there.
+        youWon: 'You won this game!',
         and: '&',
     },
     he: {
@@ -31,9 +37,14 @@ export const nightMatchStrings = {
         hint2: 'שני ניצחונות = הכתר של הערב',
         hint3: 'המשחק הזה מכריע את הכתר של הערב',
         leads: (name: string, a: number, b: number) => `${name} ביתרון ${a}-${b} הערב`,
-        tied: (names: string, wins: number) => `תיקו הערב: ${names}, ${wins === 1 ? 'ניצחון אחד' : `${wins} ניצחונות`} כל אחד`,
+        tied: (names: string, wins: number) => `תיקו הערב: ${names}, ${wins === 1 ? 'ניצחון אחד' : `${wins} ניצחונות`}`,
+        took: (name: string, a: number, b: number) => `הערב של ${name}, ${a}-${b}`,
+        tookDecider: (name: string) => `הערב של ${name}, במשחק ההכרעה`,
+        shared: (names: string) => `הערב של ${names}`,
         champion: 'הכתר של הערב',
         champions: 'הכתר של הערב',
+        // The Hebrew line for a game's winner ("ניצחת! כל הכבוד") has no champion word: it stays.
+        youWon: '',
         and: 'ו',
     },
 };
@@ -90,6 +101,8 @@ export interface FinalMatchView {
     // REMATCH's words, and the hint under it, for the next game; absent once the match is won.
     rematch?: string;
     rematchHint?: string;
+    // The game winner's own line, where the night's crown would make today's read oddly.
+    youWon?: string;
     // From game 2: tonight's tally.
     tally: string;
     // The match is won: the crown's title and the champions' names.
@@ -108,10 +121,13 @@ export function finalMatchView(result: MatchResult | null | undefined, locale: s
         view.rematch = gameLabel(result.next, locale);
         view.rematchHint = result.next === 2 ? t.hint2 : t.hint3;
     }
-    if (result.game >= 2) {
-        view.tally = tallyLine(result.standings, locale);
+    if (t.youWon) {
+        view.youWon = t.youWon;
     }
     const champions = (result.champions || []).filter(n => !!n);
+    if (result.game >= 2) {
+        view.tally = champions.length ? wonLine(champions, result.standings, locale) : tallyLine(result.standings, locale);
+    }
     if (champions.length) {
         view.crownTitle = champions.length > 1 ? t.champions : t.champion;
         view.crown = joinNames(champions, locale);
@@ -119,12 +135,37 @@ export function finalMatchView(result: MatchResult | null | undefined, locale: s
     return view;
 }
 
-/** The final screen's words with REMATCH's for the match: the same object when the match changes none. */
-export function withMatchWords<T extends { rematch: string; rematchHint: string }>(words: T, view: FinalMatchView | null): T {
-    if (!view || !view.rematch) {
+/**
+ * The tally once the match is won: "Dana takes the night 2-1"; a decider won from level wins, "Ron
+ * takes the night in the decider"; joint champions, "Dana & Avi share the night".
+ */
+export function wonLine(champions: string[], standings: { name: string; wins: number }[] | null | undefined, locale: string): string {
+    const t = nightMatchWords(locale);
+    if (champions.length > 1) {
+        return t.shared(joinNames(champions, locale));
+    }
+    const name = champions[0];
+    const list = (standings || []).filter(s => s && s.wins > 0);
+    const mine = list.find(s => s.name === name);
+    const a = mine ? mine.wins : 0;
+    const b = Math.max(0, ...list.filter(s => s !== mine).map(s => s.wins));
+    return a > b ? t.took(name, a, b) : t.tookDecider(name);
+}
+
+/** The final screen's words with the match's (REMATCH, the winner's line): the same object when the match changes none. */
+export function withMatchWords<T extends { rematch: string; rematchHint: string; youWon?: string }>(words: T,
+    view: FinalMatchView | null): T {
+    if (!view || (!view.rematch && !view.youWon)) {
         return words;
     }
-    return Object.assign({}, words, { rematch: view.rematch, rematchHint: view.rematchHint });
+    const out = Object.assign({}, words);
+    if (view.rematch) {
+        Object.assign(out, { rematch: view.rematch, rematchHint: view.rematchHint });
+    }
+    if (view.youWon && 'youWon' in words) {
+        Object.assign(out, { youWon: view.youWon });
+    }
+    return out;
 }
 
 export interface RoundMatchView {
@@ -132,9 +173,9 @@ export interface RoundMatchView {
     tally: string;
 }
 
-/** What the round's card shows of the match (the Replay's match): null before game 2 and outside it. */
+/** What the round's card shows of the match (the Replay's match): null before game 2, after it is won, and outside it. */
 export function roundMatchView(match: NightMatch | null | undefined, locale: string): RoundMatchView | null {
-    if (!match || typeof match.game !== 'number' || match.game < 2) {
+    if (!match || typeof match.game !== 'number' || match.game < 2 || match.over) {
         return null;
     }
     return { title: gameLabel(match.game, locale), tally: tallyLine(standingsOf(match), locale) };

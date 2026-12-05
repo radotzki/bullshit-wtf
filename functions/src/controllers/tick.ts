@@ -16,7 +16,7 @@ import {
     playsAboutUs, slotKey, truthOf, withAbout, withAboutMissed,
 } from './about';
 import { withNextWeek } from './next-week';
-import { withMatch } from './night-match';
+import { withMatch, matchAtStart } from './night-match';
 import { drawPair, pairDecoys } from './pair';
 
 // How long a run waits before its second try at leaving a phase of no length.
@@ -241,7 +241,9 @@ async function stepUpdate(pin: string, game: GameScheme, taste: boolean, run = f
             return Object.assign({
                 state: updateState(GameState.RoundIntro),
                 qids: await packClearOfAbout(game, qids, aboutPlan.aboutQs),
-            }, aboutPlan, await pairFor(pin, game));
+            }, aboutPlan, await pairFor(pin, game),
+            // Tonight's best of 3 (night-match.ts): who plays this game, judged as it starts.
+            matchAtStart(pin, game));
 
         case GameState.RoundIntro:
             if (taste) {

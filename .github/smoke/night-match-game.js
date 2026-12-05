@@ -10,11 +10,14 @@
 // and the crown on the final screen of every phone and the big screen, the match the server put on
 // each Replay, and the shared results card with the crown's band. In the other half it checks that
 // REMATCH, the round's card and the final screen are today's. No row goes to `shares` for a test game.
+// Two more sittings in the new half: THE DECIDER won by a third player after a 1-1 (one champion), and
+// phones asleep: the other two phones lose their connection on the final screen for over 20 s, so
+// REMATCH carries the presser's seat alone; they come back and join, and the match carries on.
 //
 // Nothing reaches production: see emulator-game.js, whose emulators and phones this run uses.
 // From the repository root, with game/ and functions/ built and the root's npm ci done:
 //   node .github/smoke/night-match-game.js [path to dist]
-// ONLY=en-match,he-match,en-control,he-control plays only those sittings. SHOTS=<dir> saves screenshots.
+// ONLY=en-match,he-match,en-control,he-control,en-decider,en-asleep plays only those sittings. SHOTS=<dir> saves screenshots.
 // Prints a JSON summary; exits non-zero when a check fails.
 
 'use strict';
@@ -26,7 +29,7 @@ const { chromium } = require('playwright');
 const { serve, fileIn, HOST } = require('./smoke');
 const emu = require('./emulator-game');
 
-const { ROOT, DIST, startEmulators, stopEmulators, up, db, seed, newPhone, visible, sleep, log } = emu;
+const { ROOT, DIST, startEmulators, stopEmulators, up, db, seed, newPhone, dropConnection, restoreConnection, visible, sleep, log } = emu;
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const SHOTS = process.env.SHOTS || '';
 const GAME_TIMEOUT_MS = Number(process.env.GAME_MINUTES || 6) * 60 * 1000;
@@ -52,6 +55,8 @@ const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object'
     ? Object.keys(v).sort().reduce((o, k) => { o[k] = sorted(v[k]); return o; }, {}) : v);
 const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+/** A final state's match as the screens read it: without `carry`, the server's own. */
+const shown = (m) => { if (!m) return m; const out = Object.assign({}, m); delete out.carry; return out; };
 
 async function shot(page, name, phone = true) {
     if (!SHOTS) return;
@@ -186,7 +191,7 @@ async function finalOf(page) {
 }
 
 /** A sitting of `winners.length` games, each won by that player (index into the names). */
-async function sitting(base, { key, locale, on, winners }) {
+async function sitting(base, { key, locale, on, winners, asleep }) {
     const problems = [];
     const check = (ok, what) => { if (!ok) problems.push(`${key}: ${what}`); return ok; };
     const he = locale === 'he';
@@ -229,11 +234,15 @@ async function sitting(base, { key, locale, on, winners }) {
 
             const standings = Object.keys(wins).map((n) => ({ name: n, wins: wins[n] })).sort((a, b) => b.wins - a.wins || (a.name < b.name ? -1 : 1));
             const champs = standings.filter((s) => s.wins >= 2).map((s) => s.name);
-            const crowned = champs.length ? champs : (g === 3 ? standings.filter((s) => s.wins === standings[0].wins).map((s) => s.name) : []);
+            // After the decider with level wins, its winner takes the night (each game here has one winner).
+            const level = standings.filter((s) => s.wins === standings[0].wins).map((s) => s.name);
+            const crowned = champs.length ? champs : (g === 3 ? (level.includes(winner) ? [winner] : level) : []);
             if (on) {
                 const expected = { game: g, standings };
                 if (crowned.length) expected.champions = crowned; else expected.next = g + 1;
-                check(same(doc.state.match, expected), `game ${g}: final state ${JSON.stringify(doc.state.match)}, not ${JSON.stringify(expected)}`);
+                check(same(shown(doc.state.match), expected), `game ${g}: final state ${JSON.stringify(shown(doc.state.match))}, not ${JSON.stringify(expected)}`);
+                const carry = doc.state.match && doc.state.match.carry;
+                check(carry && (crowned.length ? carry.over === true : carry.game === g + 1), `game ${g}: the match carried on is ${JSON.stringify(carry)}`);
                 if (g >= 2) {
                     check(doc.match && doc.match.game === g, `game ${g}: the Replay carries ${JSON.stringify(doc.match)}`);
                     const before = words.roundMatchView(doc.match, locale);
@@ -291,12 +300,26 @@ async function sitting(base, { key, locale, on, winners }) {
 
             // REMATCH, pressed by the game's second phone; the others join.
             const presser = phones[1];
+            const others = phones.filter((x) => x !== presser);
+            if (asleep) {
+                // The other phones lock on the final screen: their connection drops, and after 20 s the
+                // server counts their seats gone (seats.ts), so the Replay carries the presser alone.
+                others.forEach(dropConnection);
+                await sleep(23000);
+            }
             await presser.page.locator('button.rematch:not(.join-rematch)').first().click();
             const next = await waitFor(`${key}: REMATCH made no game`, () => db('GET', `games/${pin}/fork`), problems);
             if (!next) break;
+            if (asleep) {
+                const carried = await waitFor(`${key}: the Replay ${next} was not written`, () => db('GET', `games/${next}/players`), problems);
+                const seated = Object.values(carried || {}).map((p) => p.nickname);
+                check(seated.length === 1 && seated[0] === presser.name, `game ${g + 1}: the Replay carried ${seated.join(', ')}, not ${presser.name} alone`);
+                result.games[result.games.length - 1].replaySeats = seated;
+                others.forEach(restoreConnection);
+            }
             phones.forEach((p) => { p.role = p === presser ? 'host' : 'player'; });
-            for (const p of phones.filter((x) => x !== presser)) {
-                await waitFor(`${key}: ${p.name} got no JOIN THE REMATCH`, () => visible(p.page.locator('button.join-rematch')), problems);
+            for (const p of others) {
+                await waitFor(`${key}: ${p.name} got no JOIN THE REMATCH`, () => visible(p.page.locator('button.join-rematch')), problems, asleep ? 60000 : 15000);
                 await p.page.locator('button.join-rematch').first().click().catch(() => { });
             }
             pin = next;
@@ -346,6 +369,10 @@ async function main() {
             { key: 'he-match', locale: 'he', on: true, winners: [0, 0] },
             { key: 'en-control', locale: 'en', on: false, winners: [0, 1] },
             { key: 'he-control', locale: 'he', on: false, winners: [0, 0] },
+            // Ana, Ben, then Cleo: 1-1-1, and THE DECIDER's winner alone takes the night.
+            { key: 'en-decider', locale: 'en', on: true, winners: [0, 1, 2] },
+            // Phones asleep at each REMATCH: Ana, Ben, Ana, and the match still reaches game 3.
+            { key: 'en-asleep', locale: 'en', on: true, winners: [0, 1, 0], asleep: true },
         ].filter((s) => !only || only.includes(s.key));
         const next = async () => {
             for (let s = plan.shift(); s; s = plan.shift()) results.push(await sitting(base, s));

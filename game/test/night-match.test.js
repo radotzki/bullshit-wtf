@@ -40,6 +40,11 @@ test('after game 1, REMATCH reads GAME 2 · BEST OF 3, in both languages, with n
     assert.strictEqual(words.share, final.en.share, 'the other words stay');
     assert.notStrictEqual(words, final.en, 'the strings themselves are not changed');
     assert.strictEqual(final.en.rematch, 'REMATCH');
+    // In the match half, a game's winner reads "You won this game!": "Champion" is the night's word.
+    assert.strictEqual(words.youWon, 'You won this game!');
+    assert.strictEqual(final.en.youWon, 'That\'s you. Champion!');
+    // The Hebrew line has no champion word, and stays.
+    assert.strictEqual(nm.withMatchWords(final.he, he).youWon, final.he.youWon);
 });
 
 test('from game 2 the final screen shows tonight\'s tally; 1-1 names the decider', () => {
@@ -48,7 +53,7 @@ test('from game 2 the final screen shows tonight\'s tally; 1-1 names the decider
     assert.strictEqual(v.rematch, 'GAME 3 · THE DECIDER');
     assert.strictEqual(v.rematchHint, 'This one decides the Champion of the night');
     const he = nm.finalMatchView({ game: 2, standings: [{ name: 'אבי', wins: 1 }, { name: 'דנה', wins: 1 }], next: 3 }, 'he');
-    assert.strictEqual(he.tally, 'תיקו הערב: אבי ודנה, ניצחון אחד כל אחד');
+    assert.strictEqual(he.tally, 'תיקו הערב: אבי ודנה, ניצחון אחד', 'no gendered "כל אחד"');
     assert.strictEqual(he.rematch, 'משחק 3 · ההכרעה');
 });
 
@@ -71,11 +76,22 @@ test('the crown: the champion of the night, or champions on a tie; and the resul
     assert.strictEqual(v.crownTitle, 'CHAMPION OF THE NIGHT');
     assert.strictEqual(v.crown, 'Dana');
     assert.strictEqual(v.rematch, undefined, 'a won match leaves REMATCH as it was');
-    assert.strictEqual(nm.withMatchWords(final.en, v), final.en);
-    assert.strictEqual(v.tally, 'Dana leads 2-0 tonight');
+    assert.strictEqual(nm.withMatchWords(final.en, v).rematch, final.en.rematch);
+    assert.strictEqual(nm.withMatchWords(final.he, nm.finalMatchView(won, 'he')), final.he, 'Hebrew: nothing to change');
+    assert.strictEqual(v.tally, 'Dana takes the night 2-0');
+    assert.strictEqual(nm.finalMatchView({ game: 3, standings: [{ name: 'Dana', wins: 2 }, { name: 'Avi', wins: 1 }], champions: ['Dana'] }, 'he').tally,
+        'הערב של Dana, 2-1');
     const joint = nm.finalMatchView({ game: 3, standings: [{ name: 'A', wins: 1 }, { name: 'B', wins: 1 }], champions: ['A', 'B'] }, 'en');
     assert.strictEqual(joint.crownTitle, 'CHAMPIONS OF THE NIGHT');
     assert.strictEqual(joint.crown, 'A & B');
+    assert.strictEqual(joint.tally, 'A & B share the night');
+    // THE DECIDER won from level wins (1-1, then a third player): one champion, and the line says how.
+    const decider = { game: 3, standings: [{ name: 'Avi', wins: 1 }, { name: 'Dana', wins: 1 }, { name: 'Ron', wins: 1 }], champions: ['Ron'] };
+    assert.strictEqual(nm.finalMatchView(decider, 'en').crownTitle, 'CHAMPION OF THE NIGHT');
+    assert.strictEqual(nm.finalMatchView(decider, 'en').crown, 'Ron');
+    assert.strictEqual(nm.finalMatchView(decider, 'en').tally, 'Ron takes the night in the decider');
+    assert.strictEqual(nm.finalMatchView(Object.assign({}, decider, { standings: [{ name: 'אבי', wins: 1 }, { name: 'רון', wins: 1 }],
+        champions: ['רון'] }), 'he').tally, 'הערב של רון, במשחק ההכרעה');
     assert.strictEqual(nm.crownLine(won, 'en'), 'CHAMPION OF THE NIGHT: Dana');
     assert.strictEqual(nm.crownLine({ game: 2, standings: [{ name: 'דנה', wins: 2 }], champions: ['דנה'] }, 'he'), 'הכתר של הערב: דנה');
     assert.strictEqual(nm.crownLine({ game: 2, standings: [], next: 3 }, 'en'), '');
@@ -89,6 +105,8 @@ test('the round\'s card from game 2: which game, and the tally REMATCH carried',
     assert.deepStrictEqual(nm.roundMatchView(decider, 'en'), { title: 'GAME 3 · THE DECIDER', tally: 'Tied tonight: Avi & Dana, 1 win each' });
     // A new group's game 1 (another group at the table): nothing on the card.
     assert.strictEqual(nm.roundMatchView({ game: 1, wins: {}, first: [], since: 0 }, 'en'), null);
+    // A match won earlier tonight, carried on as over: nothing on the card.
+    assert.strictEqual(nm.roundMatchView({ game: 2, wins: { 'u:a': { name: 'Dana', wins: 2 } }, first: [], since: 0, over: true }, 'en'), null);
 });
 
 test('the other half, and every game outside the test: nothing new on any screen', () => {

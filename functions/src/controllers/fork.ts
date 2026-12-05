@@ -90,9 +90,9 @@ export async function joinNext(game: GameScheme, next: string, hostPid?: string,
 
 export function createFork(parent: string, game: GameScheme, qids: string[], creator?: string, hostPid?: string,
     hostKey?: string, stagedReveal = false, forkedPin = '', aboutUs = false): GameScheme {
-    // Tonight's best of 3 so far (night-match.ts), from the finished game's scores, before the seats'
-    // scores are reset below.
-    const match = nextMatch(parent, game, seatsForReplay(game, hostPid));
+    // Tonight's best of 3 so far (night-match.ts): what the finished game carries on, whichever seats
+    // this Replay carries.
+    const match = nextMatch(parent, game);
     const forked: GameScheme = {
         state: {
             id: GameState.GameStaging,

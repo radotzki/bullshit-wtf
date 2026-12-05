@@ -18,12 +18,17 @@
  * unless its tag forces a half for a play-test: ?via=test-match-on or ?via=test-match-off.
  *
  * Which group: a Replay chain can drift from one group to another (people leave, others join, a link
- * is opened the next day). So the match is decided by the sitting's first game: a Replay counts on for
- * tonight's match only when at least two of its seats, and at least half of them, played the match's
- * first game, and the first game was made under MATCH_HOURS ago. Otherwise the Replay starts a match
- * of its own, for the group at that table, as their game 1. Players are keyed by their browser's id
- * (a seat with none by its name): a player who drops out of a Replay and joins it again keeps their
- * wins; a late joiner starts at 0; a player who leaves keeps the wins they had.
+ * is opened the next day). Every Replay carries the match on (`carry` in the final state's match, so
+ * it does not matter which seats the Replay itself carries: phones asleep on the final screen are not
+ * carried, and the same-table link carries the presser alone). A game counts on for tonight's match
+ * only when its first game was made under MATCH_HOURS before the game started (judged as it starts,
+ * matchAtStart), and at least two of the people who played it, and at least half of them, played the
+ * match's first game (judged as it ends, from everyone who played it: phones that woke late and joined
+ * mid-game count). Otherwise it is game 1 of a match of its own, for the group at that table. Players are keyed by their browser's id (a seat with none by its name):
+ * a player who drops out of a Replay and joins it again keeps their wins; a late joiner starts at 0;
+ * a player who leaves keeps the wins they had. A match that is won is carried on as over: the same
+ * group's next games tonight show nothing, and the group's first game on another night starts a new
+ * match.
  *
  * The rows: one row in `shares` per finished game of the test (content_type night-match, method match
  * or control, crew_id the sitting's first PIN), written by the server, never by a test game. Games per
@@ -81,12 +86,15 @@ function seatsOf(players: GamePlayers | null | undefined): string[] {
     return Object.keys(players || {}).filter(k => !!(players as GamePlayers)[k]);
 }
 
-/** A player's key across the night's games: the browser's id, else the name. */
+/**
+ * A player's key across the night's games: the browser's id, else the name. It is a key in the
+ * database (the match's wins), so the characters the database refuses in a key become '_'.
+ */
 export function seatKey(seat: { uid?: any; nickname?: any } | null | undefined): string {
-    if (seat && typeof seat.uid === 'string' && seat.uid) {
-        return 'u:' + seat.uid;
-    }
-    return 'n:' + String((seat && seat.nickname) || '').trim().toLowerCase();
+    const key = seat && typeof seat.uid === 'string' && seat.uid
+        ? 'u:' + seat.uid
+        : 'n:' + String((seat && seat.nickname) || '').trim().toLowerCase();
+    return key.replace(/[.#$\/\[\]]/g, '_');
 }
 
 /** The keys of a game's seats, once each. */
@@ -142,44 +150,66 @@ export function standingsOf(wins: Wins): { name: string; wins: number }[] {
 }
 
 /**
- * The champions after game `game`: whoever has MATCH_WINS wins; else, after the last game, whoever
- * has the most (all of them on a tie). Null while the match goes on, and after a last game when
- * nobody has a win.
+ * The champions after game `game`, whose winners were `last` (their keys): whoever has MATCH_WINS
+ * wins; else, after the last game (THE DECIDER), whoever has the most wins, and when the wins are
+ * level, the decider's winner among them (joint winners of the decider share the crown; a decider
+ * nobody won crowns everyone level at the top). Null while the match goes on, and after a last game
+ * when nobody has a win.
  */
-export function championsOf(wins: Wins, game: number): string[] | null {
-    const list = standingsOf(wins);
-    const two = list.filter(s => s.wins >= MATCH_WINS);
+export function championsOf(wins: Wins, game: number, last: string[] = []): string[] | null {
+    const list = Object.keys(wins).filter(k => wins[k] && wins[k].wins > 0);
+    const names = (keys: string[]) => standingsOf(keys.reduce((o, k) => (o[k] = wins[k], o), {} as Wins)).map(s => s.name);
+    const two = list.filter(k => wins[k].wins >= MATCH_WINS);
     if (two.length) {
-        return two.map(s => s.name);
+        return names(two);
     }
-    if (game >= MATCH_GAMES && list.length) {
-        return list.filter(s => s.wins === list[0].wins).map(s => s.name);
+    if (game < MATCH_GAMES || !list.length) {
+        return null;
     }
-    return null;
+    const most = Math.max(...list.map(k => wins[k].wins));
+    const top = list.filter(k => wins[k].wins === most);
+    const decider = top.filter(k => last.indexOf(k) >= 0);
+    return names(decider.length ? decider : top);
 }
 
-/** A valid match carried on a game, or null. */
-export function carriedMatch(game: Partial<GameScheme> | null | undefined): NightMatch | null {
-    const m = game && game.match;
+/** A valid match, or null. The database drops an empty `wins` or `first`, and `over` when false. */
+export function validMatch(m: NightMatch | null | undefined): NightMatch | null {
     if (!m || typeof m !== 'object' || typeof m.game !== 'number' || m.game < 1 || m.game > MATCH_GAMES) {
         return null;
     }
-    return {
+    const out: NightMatch = {
         game: Math.floor(m.game),
         wins: m.wins && typeof m.wins === 'object' ? m.wins : {},
         first: Array.isArray(m.first) ? m.first.filter(k => typeof k === 'string') : [],
         since: Number(m.since) || 0,
     };
+    if (m.over === true) {
+        out.over = true;
+    }
+    return out;
+}
+
+/** A valid match carried on a game, or null. */
+export function carriedMatch(game: Partial<GameScheme> | null | undefined): NightMatch | null {
+    return validMatch(game && game.match);
 }
 
 /**
- * The match a game plays in, before its result: the one it carries, or for a sitting's first game
- * (no root) a new match with it as game 1. Null for a Replay that carries none: the match was won
- * already, or the sitting began before this test, or in the other half.
+ * The match a finished game played in, before its result: the one it carries, judged by who played
+ * it (another group: game 1 of their own match), or for a sitting's first game (no root) a new match
+ * with it as game 1. Null for a Replay that carries none: the sitting began before this test, or is
+ * in the other half.
  */
 export function matchBefore(pin: string, game: Partial<GameScheme>): NightMatch | null {
     const carried = carriedMatch(game);
     if (carried) {
+        const keys = keysOf(game.players);
+        if (!carried.first.length) {
+            return Object.assign({}, carried, { first: keys });
+        }
+        if (!sameGroup(carried.first, keys)) {
+            return { game: 1, wins: {}, first: keys, since: Number(game.timestamp) || carried.since };
+        }
         return carried;
     }
     if (game.root && String(game.root).toUpperCase() !== String(pin).toUpperCase()) {
@@ -188,22 +218,33 @@ export function matchBefore(pin: string, game: Partial<GameScheme>): NightMatch 
     return { game: 1, wins: {}, first: keysOf(game.players), since: Number(game.timestamp) || 0 };
 }
 
-/** Where the match stands after a finished game, for its final state: undefined outside the new half. */
+/**
+ * Where the match stands after a finished game, for its final state: undefined outside the new half,
+ * and for a game after the match was won (the same group, the same night). `carry` is the match the
+ * game's Replay carries on, whichever seats that Replay carries (nextMatch).
+ */
 export function matchResult(pin: string, game: Partial<GameScheme> | null | undefined): MatchResult | undefined {
     if (!inTest(game) || !halfOf(pin, game)) {
         return undefined;
     }
     const before = matchBefore(pin, game);
-    if (!before) {
+    if (!before || before.over) {
         return undefined;
     }
-    const wins = addWins(before.wins, gameWinners(game.players));
-    const result: MatchResult = { game: before.game, standings: standingsOf(wins) };
-    const champions = championsOf(wins, before.game);
+    const first = before.first.length ? before.first : keysOf(game.players);
+    const winners = gameWinners(game.players);
+    const wins = addWins(before.wins, winners);
+    const champions = championsOf(wins, before.game, winners.map(w => w.key));
+    const result: MatchResult = { game: before.game, standings: standingsOf(wins), carry: { game: before.game, wins, first, since: before.since } };
     if (champions) {
         result.champions = champions;
-    } else if (before.game < MATCH_GAMES) {
+    }
+    if (!champions && before.game < MATCH_GAMES) {
         result.next = before.game + 1;
+        result.carry.game = result.next;
+    } else {
+        // Won, or a last game with no winner at all: the match is over for tonight.
+        result.carry.over = true;
     }
     return result;
 }
@@ -224,40 +265,42 @@ export function sameGroup(first: string[], seats: string[]): boolean {
 }
 
 /**
- * The match a Replay carries, from the finished game `parent` (with its final scores) and the Replay's
- * seats: undefined when it carries none (the other half, a game outside the test, a match that is won).
+ * The match a Replay (or a same-table lobby) carries, from the finished game `parent`: the match its
+ * final state carries on, else the match it carried itself (a game nobody played plays the same game
+ * number again; a game outside the test, or after the match was won, passes it on). Undefined in the
+ * other half, for the imposter game, and for a sitting that began before this test. It does not
+ * depend on which seats the Replay carries: who plays is judged when the game starts (matchAtStart).
  */
-export function nextMatch(parentPin: string, parent: Partial<GameScheme> | null | undefined, seats: GamePlayers,
-    now = Date.now()): NightMatch | undefined {
+export function nextMatch(parentPin: string, parent: Partial<GameScheme> | null | undefined, now = Date.now()): NightMatch | undefined {
     // Not the imposter game, nor a bluffing game's Replay made into one (open #323's spyFromBluff).
-    if (!parent || parent.pack === 'spy') {
+    // Not a taste (played alone, as when the presser started a one-seat Replay before the others came
+    // back): its Replay starts a sitting of its own (fork.ts root), which may be in the other half.
+    if (!parent || parent.pack === 'spy' || tasteOf(parent.state) || !halfOf(parentPin, parent)) {
         return undefined;
-    }
-    // A game nobody played is no game of the match: its Replay plays the same game number again.
-    // A first game nobody played: its Replay is the group's game 1.
-    if (parent.idle) {
-        const carried = carriedMatch(parent);
-        if (carried) {
-            return carried;
-        }
-        const first = !parent.root || String(parent.root).toUpperCase() === String(parentPin).toUpperCase();
-        return first && !tasteOf(parent.state) && parent.pack !== 'spy' && keysOf(seats).length >= 2 && halfOf(parentPin, parent)
-            ? { game: 1, wins: {}, first: keysOf(seats), since: Number(parent.timestamp) || now } : undefined;
     }
     const result = parent.state && (parent.state as GameStateInfo).match;
-    if (!result || typeof result.next !== 'number') {
-        return undefined;
+    const carry = validMatch(result && result.carry) || carriedMatch(parent);
+    if (carry) {
+        return carry;
     }
-    const before = matchBefore(parentPin, parent);
-    if (!before) {
-        return undefined;
+    // A sitting's first game nobody played: its Replay is the group's game 1 (its players judged at its start).
+    const first = !parent.root || String(parent.root).toUpperCase() === String(parentPin).toUpperCase();
+    return parent.idle && first ? { game: 1, wins: {}, first: [], since: now } : undefined;
+}
+
+/**
+ * When a game that carries a match starts (it leaves the lobby): the game's update for another night,
+ * or {} to leave it as it is. A match whose first game was made MATCH_HOURS ago or more (a link from
+ * yesterday's game: a Replay, or the same-table lobby) gives way to game 1 of a new match, whose
+ * players are those who play this game (matchBefore, as it ends). Judged as it starts, so the round's
+ * card shows no old tally.
+ */
+export function matchAtStart(pin: string, game: Partial<GameScheme> | null | undefined, now = Date.now()): { match?: NightMatch } {
+    const carried = carriedMatch(game);
+    if (!carried || game.pack === 'spy' || !halfOf(pin, game) || now - carried.since < MATCH_HOURS * 60 * 60 * 1000) {
+        return {};
     }
-    const keys = keysOf(seats);
-    if (!sameGroup(before.first, keys) || now - before.since >= MATCH_HOURS * 60 * 60 * 1000) {
-        // Another group, or another night: their own match, this Replay its first game.
-        return { game: 1, wins: {}, first: keys, since: now };
-    }
-    return { game: result.next, wins: addWins(before.wins, gameWinners(parent.players)), first: before.first, since: before.since };
+    return { match: { game: 1, wins: {}, first: [], since: now } };
 }
 
 export interface MatchRow {

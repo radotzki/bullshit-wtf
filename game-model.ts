@@ -60,13 +60,16 @@ export interface MatchResult {
     champions?: string[];
     // The match goes on: the next game's number, for REMATCH. Absent once it is won.
     next?: number;
+    // The match this game's Replay carries on (server only; the screens do not read it).
+    carry?: NightMatch;
 }
 
 /**
  * Tonight's best of 3 so far, on a Replay in the new half (GameScheme.match): written by the server
- * as REMATCH makes the game, readable by phones for the round's card. Players are keyed by their
- * browser's id (a seat with none by its name), so a player who drops out of a Replay and joins it
- * again keeps their wins.
+ * as REMATCH makes the game, and judged again as the game starts, from who is playing it (another
+ * group or another night: game 1 of a new match). Readable by phones for the round's card. Players are
+ * keyed by their browser's id (a seat with none by its name), so a player who drops out of a Replay
+ * and joins it again keeps their wins.
  */
 export interface NightMatch {
     // This game's number in the match: 2 or 3 (1 when a new group or a new night starts its own).
@@ -74,9 +77,12 @@ export interface NightMatch {
     // The wins before this game: { key: { name, wins } }.
     wins: { [key: string]: { name: string; wins: number } };
     // The keys of the match's first game, and when that game was made: a Replay counts on only for the
-    // same group (most of its seats from that game) on the same night.
+    // same group (most of its players from that game) on the same night. Empty until a first game whose
+    // players are not known yet starts.
     first: string[];
     since: number;
+    // The match was won (or its last game had no winner): the same group's next games tonight show nothing.
+    over?: boolean;
 }
 
 export interface GameScheme {
