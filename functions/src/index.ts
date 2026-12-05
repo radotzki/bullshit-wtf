@@ -535,6 +535,13 @@ exports.validateGameName = functions.https.onRequest(http('validateGameName', (r
     });
 }, 'game'));
 
+// Old join rows lose their nickname and address (controllers/join-blank.ts): at most one run a day for
+// the whole project, in the game's quiet hours, started by the first join or visit row of those hours.
+// There is no timer: the run rides on onJoinGame and visit, whose answers no phone waits for. Outside
+// those hours a call only looks at the clock; inside them a copy asks the database at most once in
+// five minutes until it has seen the day's run done. blankOldJoinRows never rejects.
+import { blankOldJoinRows } from './controllers/join-blank';
+
 exports.onJoinGame = functions.https.onRequest(http('onJoinGame', (req, res) => {
     cors(req, res, async () => {
         const uid = req.body.uid;
@@ -550,6 +557,8 @@ exports.onJoinGame = functions.https.onRequest(http('onJoinGame', (req, res) => 
             console.error('onJoinGame analytics failed', e);
             caught(e);
         }
+        // The phone fires this call and forgets it: the day's run of join-blank.ts may ride on it.
+        await blankOldJoinRows();
         return res.status(200).send({});
     });
 }, 'game'));
@@ -571,6 +580,8 @@ exports.visit = functions.runWith({ maxInstances: VISIT_MAX_INSTANCES }).https.o
         } catch (e) {
             console.error('visit failed', e && e.message);
         }
+        // A beacon reads no answer: the day's run of join-blank.ts may ride on this row too.
+        await blankOldJoinRows();
     }
     res.status(204).send('');
 }));

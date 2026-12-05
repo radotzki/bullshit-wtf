@@ -21,7 +21,7 @@
 -- Every test PIN, for question_results and forks, and to drop whole lobbies (a lobby that never
 -- started has only users rows). Put it first in the query; replace <from>.
 -- WITH test_pins AS (
---   SELECT DISTINCT pin FROM `bullshit-wtf-prod.analytics.users`
+--   SELECT DISTINCT UPPER(pin) AS pin FROM `bullshit-wtf-prod.analytics.users`
 --   WHERE time >= TIMESTAMP('<from>') AND via = 'test' AND pin IS NOT NULL
 --   UNION DISTINCT
 --   SELECT id FROM `bullshit-wtf-prod.analytics.opened_games`
@@ -38,15 +38,24 @@
 
 -- ---------------------------------------------------------------------------
 -- Tests from before the mark (5 to 11 November 2026), which carry no mark. For a window that
--- includes those days, add these PINs to test_pins with UNION DISTINCT. The rule is the one the
--- baseline report used: the nicknames Alice, Ben or Chen, the campaign test-hanukkah (the mark's
--- pattern already matches it), or a network address that made 40 or more browser ids that week.
---   SELECT DISTINCT pin FROM `bullshit-wtf-prod.analytics.users`
---   WHERE time >= TIMESTAMP('2026-11-05') AND time < TIMESTAMP('2026-11-12')
---     AND (nickname IN ('Alice', 'Ben', 'Chen') OR ip IN (
---       SELECT ip FROM `bullshit-wtf-prod.analytics.users`
---       WHERE time >= TIMESTAMP('2026-11-05') AND time < TIMESTAMP('2026-11-12')
---       GROUP BY ip HAVING COUNT(DISTINCT uid) >= 40))
+-- includes those days, add these PINs to test_pins with UNION DISTINCT. The list is in capitals, as
+-- game ids are. A join row holds the PIN as the player typed it, in small letters on some rows of
+-- these games: on users, compare UPPER(pin), as the queries here do.
+--
+-- The list is fixed, since the rule that found these games can no longer see them: it went by the
+-- nicknames Alice, Ben or Chen and by a network address that made 40 or more browser ids that
+-- week, and join rows lose nickname and ip once they are 30 days old (DEPLOYING.md,
+-- "Old join rows lose their nickname and address"). Read from the table on 3 Dec 2026, while the
+-- rule still saw them: these 93 PINs, plus the games the mark's pattern already catches (the
+-- campaign test-hanukkah), are every game the old rule caught. PINs only: no nickname, no address.
+--   SELECT pin FROM UNNEST([
+--     'JUOB','JUOC','JUOD','JUOE','JUOF','JUOG','JUOH','JUOI','JUOJ','JUOK','JUOL','JUOM','JUOO','JUOX',
+--     'JUOY','JUPA','JUPB','JUPC','JUPD','JUPE','JUPF','JUPH','JUPJ','JUPL','JUPN','JUPO','JUPT','JUPU',
+--     'JUPV','JUPZ','JVQA','JVQB','JVQE','JVQF','JVQG','JVQH','JVQI','JVQJ','JVQU','JVQV','JVQW','JVQX',
+--     'JVQY','JVQZ','JVRW','JVRX','JVRY','JVRZ','JVSA','JVSB','JVSC','JVSD','JVSE','JVSF','JVSG','JVSH',
+--     'JVSI','JVSJ','JVSK','JVSL','JVSQ','JVSR','JVSS','JVSU','JVSV','JVSW','JVSX','JVSY','JVSZ','XQZJ',
+--     'JVTA','JVTB','JVTD','JVTE','JVTF','JVTG','JVTI','JVTJ','JVTK','JVTL','JVTM','JVTN','JVTO','JVTP',
+--     'JVTZ','JVUR','JVUS','JVUT','JVUU','JVUV','JVUW','JVUX','JVUY']) AS pin
 
 -- ---------------------------------------------------------------------------
 -- How much test play there was, per day (to check that the mark is being set).
@@ -61,7 +70,7 @@
 -- WITH test_pins AS (... as above ...),
 -- u AS (SELECT DATE(time) AS day, COUNT(DISTINCT uid) AS players
 --   FROM `bullshit-wtf-prod.analytics.users`
---   WHERE time >= TIMESTAMP('<from>') AND pin NOT IN (SELECT pin FROM test_pins)
+--   WHERE time >= TIMESTAMP('<from>') AND UPPER(pin) NOT IN (SELECT pin FROM test_pins)
 --     AND uid IS NOT NULL AND uid NOT IN ('', '0') GROUP BY day),
 -- g AS (SELECT DATE(o.time) AS day, COUNT(*) AS games_2plus, COUNTIF(q.end_half) AS played_to_the_end
 --   FROM `bullshit-wtf-prod.analytics.opened_games` o
