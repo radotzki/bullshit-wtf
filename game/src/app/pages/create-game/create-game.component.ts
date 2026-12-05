@@ -144,7 +144,8 @@ export class CreateGameComponent implements OnInit {
     private submitSpy() {
         this.loading = true;
         this.errorMsg = '';
-        const campaign = this.campaign || arrivalCampaign();
+        // A play-test tab's games stay test games, also from the imposter page's own Start (as submit).
+        const campaign = createCampaign(this.campaign, arrivalCampaign());
         this.apiService.createSpyGame(this.locale, this.rounds, this.kids, campaign)
             .then(resp => {
                 this.loading = false;
