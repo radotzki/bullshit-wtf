@@ -1,5 +1,5 @@
 import { replayLength, gameTaste } from './taste';
-import { GameScheme, GameState, GamePlayers, isTestCampaign } from '../game-model';
+import { GameScheme, GameState, GamePlayers, isTestCampaign, isSpy } from '../game-model';
 import { isPortalCampaign } from './portal';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
@@ -65,7 +65,8 @@ export async function fork(pin: string, creator?: string, hostPid?: string, host
         }
     }
 
-    const questions = await randomQuestions(game.locale, game.totalQ, playerUids(game), game.pack, game.kidsHoliday);
+    // An imposter game's Replay is an imposter game: it plays words, not questions.
+    const questions = isSpy(game) ? [] : await randomQuestions(game.locale, game.totalQ, playerUids(game), game.pack, game.kidsHoliday);
     const forkedGame = createFork(pin, game, questions, creator, hostPid, hostKey, stagedReveal, forkedGamePin, aboutUs);
 
     await gamesRef.child(forkedGamePin).set(forkedGame);
@@ -152,6 +153,12 @@ export function createFork(parent: string, game: GameScheme, qids: string[], cre
         forked.crew = game.crew;
     }
 
+    // An imposter game's Replay keeps its kids switch and the words already played, so a long night never
+    // plays a word twice; none of the bluffing game's draws (the lie helper, the staged reveal, About us).
+    if (isSpy(game)) {
+        return spyFork(forked, game);
+    }
+
     // The round-1 lie helper, on for every game, Replay included. Logged as coach.
     if (pickCoach()) {
         forked.coach = true;
@@ -186,6 +193,26 @@ export function createFork(parent: string, game: GameScheme, qids: string[], cre
         forked.campaign = game.campaign;
     }
 
+    return forked;
+}
+
+/** The rest of an imposter game's Replay (see createFork): the pack, the kids switch, the words played, the test tag. */
+function spyFork(forked: GameScheme, game: GameScheme): GameScheme {
+    forked.pack = game.pack;
+    const secret = game.spy || {};
+    const spy: GameScheme['spy'] = {};
+    if (secret.kids) {
+        spy.kids = true;
+    }
+    if (Array.isArray(secret.used) && secret.used.length) {
+        spy.used = secret.used.slice();
+    }
+    if (Object.keys(spy).length) {
+        forked.spy = spy;
+    }
+    if (isTestCampaign(game.campaign) || isPortalCampaign(game.campaign)) {
+        forked.campaign = game.campaign;
+    }
     return forked;
 }
 

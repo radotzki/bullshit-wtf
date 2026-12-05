@@ -1,5 +1,6 @@
 import {
     Crew, GameScheme, GameState, CrewGamePlayer, applyCrewGame, seasonalPack, isTestCampaign, crewMemberKey, TABLE_CAMPAIGN, tasteOf,
+    isSpy,
 } from '../game-model';
 import { get, gamesRef, crewsRef } from '../firebase';
 import { readGame } from './old-games';
@@ -131,7 +132,7 @@ export async function createCrew(pin: string, name: string, uid?: string, auto =
         id,
         name: crewName,
         locale: game.locale || 'en',
-        totalQ: game.totalQ || 7,
+        totalQ: crewLength(game),
         createdAt: now,
         members: {},
         gameCount: 0,
@@ -260,7 +261,7 @@ async function makeTable(pin: string, game: GameScheme, pid: string, nickname: s
         id,
         name: tableName(nickname, locale),
         locale,
-        totalQ: game.totalQ || 7,
+        totalQ: crewLength(game),
         createdAt: Date.now(),
         members: { [crewMemberKey(nickname)]: { nickname, games: 0, wins: 0, points: 0, best: 0 } },
         gameCount: 0,
@@ -326,6 +327,14 @@ function claimGame(pin: string, id: string): Promise<string> {
             (error, committed, snapshot) => error ? reject(error) : resolve(snapshot.val()),
         );
     });
+}
+
+/**
+ * The length of the crew's Rematch games (crewRematch makes bluffing games): the game's own, but for an
+ * imposter game, whose totalQ is its 3 to 5 rounds, the create page's usual 7 questions.
+ */
+function crewLength(game: GameScheme): number {
+    return !isSpy(game) && game.totalQ ? game.totalQ : 7;
 }
 
 /**

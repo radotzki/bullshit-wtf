@@ -78,7 +78,7 @@ export class ShareResultsComponent implements OnInit, OnDestroy {
     }
 
     get text() {
-        const t = this.shareService.strings(this.locale);
+        const t = this.shareService.strings(this.locale, this.pack);
         const players = this.players || [];
         const me = this.me;
         const idx = this.myIndex(players, me);
@@ -138,7 +138,7 @@ export class ShareResultsComponent implements OnInit, OnDestroy {
     }
 
     async share() {
-        const t = this.shareService.strings(this.locale);
+        const t = this.shareService.strings(this.locale, this.pack);
         const result = await this.shareService.share({
             title: t.resultsTitle,
             text: this.text,

@@ -21,7 +21,7 @@
 //   (?via=hanukkah-night-N) tags the lobby it opens with that campaign, so tables that come back on
 //   another Hanukkah night can be counted (bigquery/2026-12-hanukkah-nights.sql). No other tag is taken
 //   from the client here, and a test game's lobby keeps its test tag.
-import { GameScheme, GameState, GamePlayers, MAX_PLAYERS, isTestCampaign } from '../game-model';
+import { GameScheme, GameState, GamePlayers, MAX_PLAYERS, isTestCampaign, isSpy } from '../game-model';
 import { get, gamesRef } from '../firebase';
 import { readGame } from './old-games';
 import { incGameCounter, generateGameName } from './new-game';
@@ -202,7 +202,8 @@ async function openTable(pin: string, game: GameScheme, fresh: string, seat: str
     // theirs by the link (one phone, one seat, see join.ts).
     const uids = Object.keys(game.players || {}).map(k => game.players[k] && game.players[k].uid).filter(u => !!u);
     const totalQ = replayLength(game);
-    const questions = await randomQuestions(game.locale, totalQ, uids, game.pack, game.kidsHoliday);
+    // An imposter game's table plays words (createFork keeps it an imposter game), not questions.
+    const questions = isSpy(game) ? [] : await randomQuestions(game.locale, totalQ, uids, game.pack, game.kidsHoliday);
     const players: GamePlayers = { [seat]: game.players[seat] };
     const table: GameScheme = Object.assign({}, game, { players, totalQ, lastSent: undefined, played: undefined });
     const lobby = createFork(pin, table, questions, creator || game.players[seat].uid, seat, hostKey,

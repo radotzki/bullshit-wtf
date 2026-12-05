@@ -10,6 +10,28 @@
 
         <div class="create-game-controls-wrapper">
             <div class="controls">
+                <!-- Which game: the bluffing game (the default, today's page) or the imposter game. -->
+                <ng-container *ngIf="!portal">
+                    <label>{{ s.game }}</label>
+                    <p class="control game-switch">
+                        <label class="radio vertical">
+                            <input type="radio" name="mode" [value]="'bullshit'" [(ngModel)]="mode"> {{ s.bullshit }} <small>({{ s.bullshitHint }})</small>
+                        </label>
+                        <label class="radio vertical spy-option">
+                            <input type="radio" name="mode" [value]="'spy'" [(ngModel)]="mode"> {{ s.spy }} <small>({{ s.spyHint }})</small>
+                        </label>
+                    </p>
+                    <p class="kids-note spy-note" *ngIf="spy">{{ s.spyNote }}
+                        <a class="spy-how" (click)="showHow = !showHow">{{ learn.heading }}</a>
+                    </p>
+                    <div class="spy-learn" *ngIf="spy && showHow">
+                        <ol>
+                            <li *ngFor="let step of learn.steps">{{ step }}</li>
+                        </ol>
+                        <p *ngFor="let line of learn.scoring">{{ line }}</p>
+                    </div>
+                </ng-container>
+
                 <label>{{ t.language }}</label>
                 <p class="control">
                     <label class="radio vertical">
@@ -20,8 +42,18 @@
                     </label>
                 </p>
 
-                <label>{{ t.length }}</label>
-                <p class="control">
+                <!-- The imposter game: 3 to 5 rounds, in place of the questions. -->
+                <ng-container *ngIf="spy">
+                    <label>{{ s.rounds }}</label>
+                    <p class="control spy-rounds">
+                        <label *ngFor="let n of [3, 4, 5]" class="radio vertical">
+                            <input type="radio" name="rounds" [value]="n" [(ngModel)]="rounds"> {{ n }} {{ s.roundsWord }}
+                        </label>
+                    </p>
+                </ng-container>
+
+                <label *ngIf="!spy">{{ t.length }}</label>
+                <p class="control" *ngIf="!spy">
                     <label class="radio vertical">
                         <input type="radio" name="length" [value]="5" [(ngModel)]="length"> 5 {{ t.questions }}
                     </label>
@@ -40,20 +72,26 @@
                             <input type="checkbox" name="kids" [(ngModel)]="kids"> {{ t.kids }}
                         </label>
                     </p>
-                    <p class="kids-note" *ngIf="kids">{{ t.kidsNote }}</p>
-                    <!-- One pack a game: say so, so a family doesn't lose the season's questions without knowing. -->
-                    <p class="kids-note kids-no-pack" *ngIf="kids && pack && !kidsSeasonLine">{{ t.kidsNoPack }} {{ packLabel }}.</p>
-                    <!-- A kids game in a holiday's season still gets two of its kid-friendly questions (QuestionPack.kidsToo). -->
-                    <p class="kids-note kids-season" *ngIf="kids && kidsSeasonLine">{{ kidsSeasonLine }}</p>
+                    <!-- The imposter game: the kids' word lists, and no questions or packs to speak of. -->
+                    <p class="kids-note spy-kids-note" *ngIf="spy && kids">{{ s.kidsNote }}</p>
+                    <ng-container *ngIf="!spy">
+                        <p class="kids-note" *ngIf="kids">{{ t.kidsNote }}</p>
+                        <!-- One pack a game: say so, so a family doesn't lose the season's questions without knowing. -->
+                        <p class="kids-note kids-no-pack" *ngIf="kids && pack && !kidsSeasonLine">{{ t.kidsNoPack }} {{ packLabel }}.</p>
+                        <!-- A kids game in a holiday's season still gets two of its kid-friendly questions (QuestionPack.kidsToo). -->
+                        <p class="kids-note kids-season" *ngIf="kids && kidsSeasonLine">{{ kidsSeasonLine }}</p>
+                    </ng-container>
                 </ng-container>
 
-                <ng-container *ngIf="pack && !kids">
-                    <label>{{ t.special }}</label>
-                    <p class="control">
-                        <label class="checkbox vertical pack-option">
-                            <input type="checkbox" name="usePack" [(ngModel)]="usePack"> {{ packIcon }} {{ packLabel }}
-                        </label>
-                    </p>
+                <ng-container *ngIf="!spy">
+                    <ng-container *ngIf="pack && !kids">
+                        <label>{{ t.special }}</label>
+                        <p class="control">
+                            <label class="checkbox vertical pack-option">
+                                <input type="checkbox" name="usePack" [(ngModel)]="usePack"> {{ packIcon }} {{ packLabel }}
+                            </label>
+                        </p>
+                    </ng-container>
                 </ng-container>
 
                 <div class="notification is-danger" *ngIf="errorMsg"> {{errorMsg}} </div>

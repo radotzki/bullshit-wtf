@@ -18,9 +18,9 @@ const FONT = '"Luckiest Guy", "Suez One", "Arial Black", sans-serif';
 
 const labels = {
     en: { heading: 'FINAL SCORES', hanukkah: 'HANUKKAH FINAL SCORES', you: 'YOU', footer: 'PLAY FREE AT BULLSHIT.WTF',
-        fooled: (n: number) => `fooled ${n}` },
+        spy: 'IMPOSTER FINAL SCORES', fooled: (n: number) => `fooled ${n}` },
     he: { heading: 'תוצאות סופיות', hanukkah: 'תוצאות סופיות · חנוכה', you: 'אני', footer: 'שחקו בחינם ב-BULLSHIT.WTF',
-        fooled: (n: number) => `נפלו בזה: ${n}` },
+        spy: 'תוצאות סופיות · המתחזה', fooled: (n: number) => `נפלו בזה: ${n}` },
 };
 
 // Here, not at the top, to stay clear of the labels' lines that other changes edit.
@@ -62,7 +62,7 @@ export class ResultsCardService {
         ctx.font = `54px ${FONT}`;
         ctx.fillStyle = GREY;
         (ctx as any).direction = locale === 'he' ? 'rtl' : 'ltr';
-        ctx.fillText(pack === 'hanukkah' ? t.hanukkah : t.heading, SIZE / 2, 270);
+        ctx.fillText(pack === 'hanukkah' ? t.hanukkah : pack === 'spy' ? t.spy : t.heading, SIZE / 2, 270);
         (ctx as any).direction = 'ltr';
 
         // Rows

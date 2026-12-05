@@ -461,3 +461,21 @@ test('the personalised page drops rel=canonical (it sits beside noindex); the ge
         assert.ok(/rel="alternate" hreflang/.test(page) || shell === EN_SHELL, 'the language links stay');
     }
 });
+
+test('an imposter game\'s invite names that game, with its own picture and alt, in both languages', () => {
+    const now = Date.now();
+    const en = jp.previewOf(lobby({ pack: 'spy' }), 'QBCD', now);
+    assert.match(en.title, /Imposter/);
+    assert.doesNotMatch(en.title + en.description, /Bullshit/);
+    assert.match(en.image, /\/assets\/og-spy-invite-en\.png$/);
+    assert.match(en.imageAlt, /Imposter/);
+    assert.match(en.description, /QBCD/);
+    const he = jp.previewOf(lobby({ locale: 'he', pack: 'spy', players: { a: { nickname: 'נועה', host: true } } }), 'QBCD', now);
+    assert.strictEqual(he.title, 'מי המתחזה? נועה מחכה לך');
+    assert.match(he.image, /\/assets\/og-spy-invite-he\.png$/);
+    assert.doesNotMatch(he.title + he.description + he.imageAlt, /בולשיט/);
+    assert.strictEqual(jp.previewOf(lobby({ locale: 'he', pack: 'spy', players: {} }), 'QBCD', now).title, 'מי המתחזה?');
+    for (const f of ['og-spy-invite-en.png', 'og-spy-invite-he.png']) {
+        assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'game', 'src', 'assets', f)), f);
+    }
+});

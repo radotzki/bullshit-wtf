@@ -57,7 +57,7 @@ export class InviteComponent implements OnInit {
         this.t = this.shareService.strings(this.locale);
         this.apiService.getGameLocale(this.pin).then(locale => {
             this.locale = locale || 'en';
-            this.t = this.shareService.strings(this.locale);
+            this.t = this.shareService.strings(this.locale, this.pack);
             this.g = gameStrings(this.locale);
             this.h = loneHostStrings(this.locale);
             this.ready = true;
@@ -68,7 +68,11 @@ export class InviteComponent implements OnInit {
                 this.shareService.warmInvite(this.pin, this.locale);
             }
         }, () => this.ready = true);
-        this.apiService.getGamePack(this.pin).then(pack => this.pack = typeof pack === 'string' ? pack : null, () => { });
+        this.apiService.getGamePack(this.pin).then(pack => {
+            this.pack = typeof pack === 'string' ? pack : null;
+            // An imposter game's invite has its own words (share.service.ts).
+            this.t = this.shareService.strings(this.locale, this.pack);
+        }, () => { });
     }
 
     get pinUpper() {
