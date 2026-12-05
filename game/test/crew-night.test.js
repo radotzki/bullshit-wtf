@@ -190,7 +190,8 @@ test('a full night says so, in both languages; other failures keep their words',
 // The crew's lobby as the page shows it (crewLobby): the button goes where the page says, as crewRematch
 // in functions/ decides it. Product's play-through of 3 December, section 2.
 const MIN = 60 * 1000;
-const STAGING = 0, ROUND_INTRO = 1, SHOW_QUESTION = 2, SCORE_BOARD = 5, FINAL = 6;
+// Where the lobby's game is, as the page reads it from GameState (0 waiting, 1 to 5 under way, 6 final scores).
+const STAGING = 'lobby', PLAYING = 'playing', FINAL = 'over';
 const MAX = 12;
 
 test('a friend who comes after START is told the game is on, and the button joins it', () => {
@@ -199,14 +200,12 @@ test('a friend who comes after START is told the game is on, and the button join
     const lastEnd = at(2026, 11, 27, 22); // last week's game
     // The host opened the lobby: waiting, so JOIN THE REMATCH and its PIN.
     assert.strictEqual(n.crewLobby(lobby, lastEnd, STAGING, 1, now, MAX), 'open');
-    // START was pressed: every step of the game up to the final scores is "playing".
-    for (const step of [ROUND_INTRO, SHOW_QUESTION, 3, 4, SCORE_BOARD]) {
-        assert.strictEqual(n.crewLobby(lobby, lastEnd, step, 3, now, MAX), 'playing', `step ${step}`);
-    }
+    // START was pressed: the game is under way.
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, PLAYING, 3, now, MAX), 'playing');
     // Before this, the page showed OPEN THE LOBBY here, and the press made a lobby of one.
     assert.strictEqual(n.crewLobby(lobby, lastEnd, FINAL, 3, now, MAX), 'none', 'final scores: the game is over');
     // A full game takes nobody else: the page offers a new lobby, as the server does.
-    assert.strictEqual(n.crewLobby(lobby, lastEnd, SHOW_QUESTION, MAX, now, MAX), 'none');
+    assert.strictEqual(n.crewLobby(lobby, lastEnd, PLAYING, MAX, now, MAX), 'none');
     // Until the game's step is read, the page says nothing about it.
     assert.strictEqual(n.crewLobby(lobby, lastEnd, undefined, 0, now, MAX), 'none');
     assert.strictEqual(n.crewLobby(null, lastEnd, STAGING, 0, now, MAX), 'none');
@@ -236,7 +235,7 @@ test('the page names a lobby only when the button leads to it', () => {
     // A crew with no games yet (a planned table's first night) has nothing to compare with.
     assert.strictEqual(n.latestGameEnd(undefined), 0);
     assert.strictEqual(n.latestGameEnd({}), 0);
-    assert.strictEqual(n.crewLobby({ pin: 'JWGM', time: now - MIN }, 0, ROUND_INTRO, 3, now, MAX), 'playing');
+    assert.strictEqual(n.crewLobby({ pin: 'JWGM', time: now - MIN }, 0, PLAYING, 3, now, MAX), 'playing');
 });
 
 test('the words for a game under way, in English and Hebrew', () => {

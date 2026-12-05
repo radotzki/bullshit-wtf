@@ -12,11 +12,11 @@ import {
 } from './next-night';
 import { CrewStrings, crewStrings, inErrorText, localeFromPath } from './crew-strings';
 import {
-    CrewLobby, NightState, countdown, crewLobby, daysUntil, isIn, latestGameEnd, nightEvening, nightState, titleLine,
+    CrewLobby, LobbyStep, NightState, countdown, crewLobby, daysUntil, isIn, latestGameEnd, nightEvening, nightState, titleLine,
 } from './crew-night';
 import { readVisitor } from '../landing/front-door';
 import { markHosted } from '../../services/join-source';
-import { Crew, CrewMember, MAX_PLAYERS, crewStandings, crewLeaderLine, crewNightNames } from './../../game-model';
+import { Crew, CrewMember, GameState, MAX_PLAYERS, crewStandings, crewLeaderLine, crewNightNames } from './../../game-model';
 import { NICKNAME_MAX } from './../../name-flag';
 
 /** How often the page looks at the clock, so "in 2 days" becomes the lobby button by itself. */
@@ -175,12 +175,21 @@ export class CrewComponent implements OnInit, OnDestroy {
         });
     }
 
+    /** Where the crew's lobby's game is, once its step is read. */
+    private get lobbyStep(): LobbyStep {
+        const state = this.lobbyState;
+        if (typeof state !== 'number') {
+            return undefined;
+        }
+        return state === GameState.GameStaging ? 'lobby' : state === GameState.ScoreBoardFinal ? 'over' : 'playing';
+    }
+
     /** What the crew's lobby is to this page, by the rules a press goes by (crew-night.ts: crewLobby). */
     get lobby(): CrewLobby {
         if (!this.crew || !this.crew.rematch || this.crew.rematch.pin !== this.lobbyWatched) {
             return 'none';
         }
-        return crewLobby(this.crew.rematch, latestGameEnd(this.crew.games), this.lobbyState, this.lobbyCount, this.now, MAX_PLAYERS);
+        return crewLobby(this.crew.rematch, latestGameEnd(this.crew.games), this.lobbyStep, this.lobbyCount, this.now, MAX_PLAYERS);
     }
 
     /** The PIN of the lobby a press joins, while one waits: "3 players in the lobby, PIN X". */

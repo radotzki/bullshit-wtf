@@ -143,9 +143,8 @@ export function tonightTime(time: number | undefined | null, now: number, lastPl
 /** A crew lobby older than this is not reused: a press opens a new one (REMATCH_REUSE_MS in functions/). */
 export const REMATCH_REUSE_MS = 3 * HOUR_MS;
 
-/** The game's steps, as GameState in game-model.ts numbers them. */
-const STAGING = 0;
-const FINAL = 6;
+/** Where the lobby's game is: waiting to start, under way, or at its final scores (from GameState). */
+export type LobbyStep = 'lobby' | 'playing' | 'over';
 
 /**
  *   none     no lobby a press would go to: OPEN THE LOBBY (or REMATCH) opens a new one
@@ -169,22 +168,22 @@ export function latestGameEnd(games: { [pin: string]: { time?: number } } | unde
 
 /**
  * What the crew's stored lobby is to this page. `rematch` is crew.rematch, `lastEnd` latestGameEnd of the
- * crew's games, `state` the lobby game's step (undefined until read), `players` its seats.
+ * crew's games, `step` where the lobby's game is (undefined until read), `players` its seats.
  * As crewRematch: a lobby older than REMATCH_REUSE_MS, or opened before the crew's latest game ended,
  * is not the crew's lobby any more (the press makes a new one, which the final screens follow); a lobby
  * waiting to start is joined; and a game under way, with a seat free, is joined in the middle.
  */
 export function crewLobby(rematch: { pin?: string; time?: number } | undefined | null, lastEnd: number,
-    state: number | undefined | null, players: number, now: number, maxPlayers: number): CrewLobby {
-    if (!rematch || !rematch.pin || typeof state !== 'number') {
+    step: LobbyStep | undefined | null, players: number, now: number, maxPlayers: number): CrewLobby {
+    if (!rematch || !rematch.pin || !step) {
         return 'none';
     }
     const time = Number(rematch.time) || 0;
     if (now - time >= REMATCH_REUSE_MS || time < (lastEnd || 0)) {
         return 'none';
     }
-    if (state === STAGING) {
+    if (step === 'lobby') {
         return 'open';
     }
-    return state > STAGING && state < FINAL && players < maxPlayers ? 'playing' : 'none';
+    return step === 'playing' && players < maxPlayers ? 'playing' : 'none';
 }
