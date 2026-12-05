@@ -11,10 +11,12 @@ import {
     nightLabel, nightText, nightTitle, parseNight, timeValue, weekdayName, weeklyFileName, weeklyShareText,
 } from './next-night';
 import { CrewStrings, crewStrings, inErrorText, localeFromPath } from './crew-strings';
-import { NightState, countdown, daysUntil, isIn, nightEvening, nightState, titleLine } from './crew-night';
+import {
+    CrewLobby, LobbyStep, NightState, countdown, crewLobby, daysUntil, isIn, latestGameEnd, nightEvening, nightState, titleLine,
+} from './crew-night';
 import { readVisitor } from '../landing/front-door';
 import { markHosted } from '../../services/join-source';
-import { Crew, CrewMember, GameState, crewStandings, crewLeaderLine, crewNightNames } from './../../game-model';
+import { Crew, CrewMember, GameState, MAX_PLAYERS, crewStandings, crewLeaderLine, crewNightNames } from './../../game-model';
 import { NICKNAME_MAX } from './../../name-flag';
 
 /** How often the page looks at the clock, so "in 2 days" becomes the lobby button by itself. */
@@ -40,7 +42,9 @@ export class CrewComponent implements OnInit, OnDestroy {
     loading: boolean;
     errorMsg: string;
     copied: boolean;
-    lobbyPin: string;
+    /** The crew's stored lobby (crew.rematch), its step and its seats, as read live. */
+    private lobbyWatched: string;
+    private lobbyState: number;
     lobbyCount = 0;
     nightDate: string;
     nightTime: string;
@@ -145,14 +149,18 @@ export class CrewComponent implements OnInit, OnDestroy {
         }
     }
 
-    /** Is a rematch lobby waiting? Then the button says so, and how many are in. */
+    /**
+     * The crew's lobby: waiting (the button joins it, and says how many are in), under way (the page says
+     * so, and the button joins that game), or none a press would go to (the button opens a new one).
+     */
     private watchLobby(pin: string) {
-        if (pin === this.lobbyPin && this.lobbySub) {
+        if (pin === this.lobbyWatched && this.lobbySub) {
             return;
         }
         [this.lobbySub, this.lobbyPlayersSub].forEach(s => s && s.unsubscribe());
         this.lobbySub = this.lobbyPlayersSub = undefined;
-        this.lobbyPin = undefined;
+        this.lobbyWatched = pin || undefined;
+        this.lobbyState = undefined;
         this.lobbyCount = 0;
 
         if (!pin) {
@@ -160,11 +168,38 @@ export class CrewComponent implements OnInit, OnDestroy {
         }
 
         this.lobbySub = this.apiService.gameState(pin).subscribe(state => {
-            this.lobbyPin = state === GameState.GameStaging ? pin : undefined;
+            this.lobbyState = typeof state === 'number' ? state : undefined;
         });
         this.lobbyPlayersSub = this.apiService.getPlayersObservable(pin).subscribe(players => {
             this.lobbyCount = Object.keys(players || {}).length;
         });
+    }
+
+    /** Where the crew's lobby's game is, once its step is read. */
+    private get lobbyStep(): LobbyStep {
+        const state = this.lobbyState;
+        if (typeof state !== 'number') {
+            return undefined;
+        }
+        return state === GameState.GameStaging ? 'lobby' : state === GameState.ScoreBoardFinal ? 'over' : 'playing';
+    }
+
+    /** What the crew's lobby is to this page, by the rules a press goes by (crew-night.ts: crewLobby). */
+    get lobby(): CrewLobby {
+        if (!this.crew || !this.crew.rematch || this.crew.rematch.pin !== this.lobbyWatched) {
+            return 'none';
+        }
+        return crewLobby(this.crew.rematch, latestGameEnd(this.crew.games), this.lobbyStep, this.lobbyCount, this.now, MAX_PLAYERS);
+    }
+
+    /** The PIN of the lobby a press joins, while one waits: "3 players in the lobby, PIN X". */
+    get lobbyPin(): string {
+        return this.lobby === 'open' ? this.lobbyWatched : undefined;
+    }
+
+    /** The PIN of the crew's game under way, which JOIN NOW sits a late friend down in. */
+    get playingPin(): string {
+        return this.lobby === 'playing' ? this.lobbyWatched : undefined;
     }
 
     async rematch(fromNight = false) {
@@ -172,13 +207,14 @@ export class CrewComponent implements OnInit, OnDestroy {
         this.errorMsg = '';
 
         try {
-            const { pin, created } = await this.apiService.crewRematch(this.id);
+            const { pin, created, playing } = await this.apiService.crewRematch(this.id);
             if (created) {
                 markHosted(pin);
             }
-            // One open-lobby row a lobby: the phones that press after the first one join it.
+            // One open-lobby row a lobby: the phones that press after the first one join it. A friend who
+            // comes while the crew's game is under way joins that game (join-playing).
             if (fromNight) {
-                this.count(created ? 'open-lobby' : 'join-lobby');
+                this.count(created ? 'open-lobby' : playing ? 'join-playing' : 'join-lobby');
             }
             const prefix = this.locale === 'he' ? ['he'] : [];
             this.router.navigate(prefix.concat(['join-game', pin]), { queryParams: { via: 'crew' } });

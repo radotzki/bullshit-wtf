@@ -59,10 +59,17 @@
 
                 <div class="game-night is-tonight" *ngIf="nightState === 'tonight'">
                     <h4 class="night-title">{{ t.itsGameNight }}</h4>
-                    <button class="button is-primary is-medium is-fullwidth open-lobby" (click)="rematch(true)" [class.is-loading]="loading">
-                        {{ lobbyPin ? t.joinRematch : t.openLobby }}
+                    <!-- A friend who comes after START: the crew's game is under way, and JOIN NOW joins it. -->
+                    <div class="playing-now" *ngIf="playingPin">
+                        <p class="playing-title">{{ t.playingTitle }}</p>
+                        <p class="playing-text">{{ t.playingText }}</p>
+                    </div>
+                    <button class="button is-primary is-medium is-fullwidth open-lobby" [class.join-now]="playingPin" (click)="rematch(true)"
+                        [class.is-loading]="loading">
+                        {{ playingPin ? t.joinNow : lobbyPin ? t.joinRematch : t.openLobby }}
                     </button>
                     <p class="hint" *ngIf="lobbyPin">{{ t.lobby(lobbyCount, lobbyPin) }}</p>
+                    <p class="hint" *ngIf="playingPin">{{ t.playing(lobbyCount, playingPin) }}</p>
                     <p class="in-count" *ngIf="inNames.length" dir="auto">{{ t.inCount(inNames) }}</p>
                     <div class="notification is-danger" *ngIf="errorMsg">{{ errorMsg }}</div>
                 </div>
@@ -96,11 +103,17 @@
 
                 <!-- On the night the button at the top of the page does this. -->
                 <ng-container *ngIf="nightState !== 'tonight'">
-                    <button class="button is-primary is-medium is-fullwidth rematch" (click)="rematch()" [class.is-loading]="loading">
-                        {{ lobbyPin ? t.joinRematch : t.rematch }}
+                    <div class="playing-now" *ngIf="playingPin">
+                        <p class="playing-title">{{ t.playingTitle }}</p>
+                        <p class="playing-text">{{ t.playingText }}</p>
+                    </div>
+                    <button class="button is-primary is-medium is-fullwidth rematch" [class.join-now]="playingPin" (click)="rematch()"
+                        [class.is-loading]="loading">
+                        {{ playingPin ? t.joinNow : lobbyPin ? t.joinRematch : t.rematch }}
                     </button>
                     <p class="hint" *ngIf="lobbyPin">{{ t.lobby(lobbyCount, lobbyPin) }}</p>
-                    <p class="hint" *ngIf="!lobbyPin">{{ t.rematchHint }}</p>
+                    <p class="hint" *ngIf="playingPin">{{ t.playing(lobbyCount, playingPin) }}</p>
+                    <p class="hint" *ngIf="!lobbyPin && !playingPin">{{ t.rematchHint }}</p>
 
                     <div class="notification is-danger" *ngIf="errorMsg">{{ errorMsg }}</div>
                 </ng-container>

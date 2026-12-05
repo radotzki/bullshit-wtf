@@ -1,5 +1,6 @@
 import {
     Crew, GameScheme, GameState, CrewGamePlayer, applyCrewGame, seasonalPack, isTestCampaign, crewMemberKey, TABLE_CAMPAIGN, tasteOf,
+    MAX_PLAYERS,
 } from '../game-model';
 import { get, gamesRef, crewsRef } from '../firebase';
 import { readGame } from './old-games';
@@ -7,6 +8,7 @@ import { newGame, incGameCounter, generateGameName } from './new-game';
 import { claimCrewLobby, claimFork, lastGameOf, latestCrewGame, lobbyOpen } from './next-game';
 import { nameFlag, crewNameRefused } from '../name-flag';
 import { setCrewNight } from './crew-night';
+import { isGameOver } from './game-over';
 
 // Ids look like "k7m2qx": no 0/o, 1/l/i, so they survive being read aloud or retyped.
 const ID_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -329,11 +331,25 @@ function claimGame(pin: string, id: string): Promise<string> {
 }
 
 /**
+ * Whether the crew's lobby `pin` is a game under way that a late friend can sit down in: started, not
+ * over (final scores, or still for STALE_MS), with a seat free. A latecomer joins at 0 points, as the
+ * join page lets one (validateGameName and join say yes to such a game).
+ */
+export async function crewGamePlaying(pin: string, now = Date.now()): Promise<boolean> {
+    const game = await readGame(pin);
+    return !!game && !!game.state && game.state.id !== GameState.GameStaging && !isGameOver(game, now)
+        && Object.keys(game.players || {}).length < MAX_PLAYERS;
+}
+
+/**
  * One tap on Rematch: a new game for the crew, in its language and length, with questions
  * none of its members' browsers has seen. If a rematch lobby is already waiting, everyone goes there.
+ * If the crew's game is under way (opened since its latest game ended, and started), a friend who comes
+ * late joins that game (`playing`), and is not left alone in a new lobby of their own (Product's
+ * play-through of 3 December: a planned table's late friend opened OPEN THE LOBBY and sat alone).
  */
 export async function crewRematch(crewId: string, uid?: string, hostKey?: string,
-    serverStart = false, stagedReveal = false, aboutUs = false): Promise<{ pin: string; created: boolean }> {
+    serverStart = false, stagedReveal = false, aboutUs = false): Promise<{ pin: string; created: boolean; playing?: boolean }> {
     const id = cleanCrewId(crewId);
     const crew = id ? await get<Crew>(crewsRef.child(id)) : null;
 
@@ -360,8 +376,14 @@ export async function crewRematch(crewId: string, uid?: string, hostKey?: string
     const current = crew.rematch;
     let gone: string = null;
     if (current && current.pin && Date.now() - (current.time || 0) < REMATCH_REUSE_MS) {
-        if ((current.time || 0) >= endedAt && await lobbyOpen(current.pin, current.time)) {
-            return { pin: current.pin, created: false };
+        if ((current.time || 0) >= endedAt) {
+            if (await lobbyOpen(current.pin, current.time)) {
+                return { pin: current.pin, created: false };
+            }
+            // Started since the crew's latest game ended: the crew is playing it now. Join it.
+            if (await crewGamePlaying(current.pin)) {
+                return { pin: current.pin, created: false, playing: true };
+            }
         }
         gone = current.pin;
     }
