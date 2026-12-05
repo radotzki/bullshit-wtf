@@ -73,7 +73,7 @@
         "destination": "/index.html"
       },
       {
-        "regex": "^/(present-game|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step)/[^/]+/?$",
+        "regex": "^/(present-game|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step|spy)/[^/]+/?$",
         "destination": "/index.html"
       },
       {
@@ -87,7 +87,7 @@
     ],
     "headers": [
       {
-        "regex": "^/(m|d|create-game|join-game|present-game|learn|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step|he/join-game|he/c|he/challenge)(/.*)?$",
+        "regex": "^/(m|d|create-game|join-game|present-game|learn|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step|spy|he/join-game|he/c|he/challenge)(/.*)?$",
         "headers": [
           {
             "key": "X-Robots-Tag",
@@ -123,7 +123,7 @@
         ]
       },
       {
-        "regex": "^/(he/)?(present-game|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step)/[^/.]+/?$",
+        "regex": "^/(he/)?(present-game|c|challenge|game-staging|round-intro|show-question|show-answers|reveal-the-truth|score-board|score-board-final|step|spy)/[^/.]+/?$",
         "headers": [
           {
             "key": "Cache-Control",

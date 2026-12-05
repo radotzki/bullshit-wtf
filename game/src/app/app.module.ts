@@ -52,6 +52,7 @@ import { SoundService } from './services/sound.service';
 import { CrewComponent } from './pages/crew/crew.component';
 import { StepComponent } from './pages/step/step.component';
 import { HanukkahNightComponent } from './components/hanukkah-night/hanukkah-night.component';
+import { SpyComponent } from './pages/spy/spy.component';
 
 @NgModule({
     declarations: [
@@ -92,6 +93,7 @@ import { HanukkahNightComponent } from './components/hanukkah-night/hanukkah-nig
         StepComponent,
         HanukkahNightComponent,
         RunBarComponent,
+        SpyComponent,
     ],
     imports: [
         BrowserModule,

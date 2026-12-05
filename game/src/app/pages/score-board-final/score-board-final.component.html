@@ -49,6 +49,8 @@
                     <span *ngIf="taste.run.bestStreak >= 2" class="run-streak-line"> · {{ runWords.longestStreak(taste.run.bestStreak) }}</span>
                 </p>
                 <p *ngIf="idle" class="idle-line">{{ t.idle }}</p>
+                <!-- The imposter game ended early: fewer than 3 players were left. -->
+                <p *ngIf="spyTooFew" class="idle-line spy-too-few">{{ sw.tooFewLeft }}</p>
                 <p *ngIf="myLine && !idle" class="my-line">{{ myLine }}</p>
                 <p *ngIf="nextWeekScreenLine" class="next-week-screen">{{ nextWeekScreenLine }}</p>
                 <!-- Hanukkah nights: which night it is, on every screen (components/hanukkah-night). -->
@@ -122,8 +124,11 @@
                 </div>
                 <app-share-results [pin]="pin" [players]="displayPlayers" [label]="t.share" (sheet)="onSheet($event)"></app-share-results>
                 <!-- CHALLENGE ANOTHER GROUP: the same questions for another group, both scores at the end. -->
-                <app-challenge-share *ngIf="!soloTaste && !taste && !idle && displayPlayers.length > 1" [pin]="pin" [locale]="locale"
-                    (sheet)="onSheet($event)"></app-challenge-share>
+                <!-- Not for the imposter game: a challenge replays another table's questions. -->
+                <ng-container *ngIf="!spyGame">
+                    <app-challenge-share *ngIf="!soloTaste && !taste && !idle && displayPlayers.length > 1" [pin]="pin" [locale]="locale"
+                        (sheet)="onSheet($event)"></app-challenge-share>
+                </ng-container>
             </div>
             <!-- Half of guests: INVITE ANOTHER GROUP in place of the ask below (a 50/50 test, see invite-group.ts). -->
             <app-invite-group *ngIf="inviteAsk" [pin]="pin" [locale]="locale" [nickname]="myNickname" [best]="mine ? mine.best : null"
@@ -139,9 +144,12 @@
                         <span class="name" dir="auto">{{ player.nickname }}<small *ngIf="player.me" class="you"> ({{ t.you }})</small></span>
                         <span class="score">{{ player.score }}</span>
                     </div>
-                    <div class="badges" *ngIf="player.biggest || player.funniest">
+                    <div class="badges" *ngIf="player.biggest || player.funniest || player.sneakiest || player.sharpest">
                         <span *ngIf="player.biggest" class="badge">{{ t.biggest }}</span>
                         <span *ngIf="player.funniest" class="badge funny">{{ t.funniest }}</span>
+                        <!-- The imposter game's awards, with their counts. -->
+                        <span *ngIf="player.sneakiest" class="badge spy-award">{{ sw.sneakiest }} · {{ sw.escapes(player.sneakiest) }}</span>
+                        <span *ngIf="player.sharpest" class="badge spy-award funny">{{ sw.sharpest }} · {{ sw.rightVotes(player.sharpest) }}</span>
                     </div>
                     <div class="lie" *ngIf="player.best">
                         <span class="lie-label">{{ t.bestLie }}: </span>
@@ -155,7 +163,7 @@
                         <span class="lie-text" dir="auto">"{{ player.funniest.text }}"</span>
                         <span class="lie-laughs">{{ t.laughs(player.funniest.laughs) }}</span>
                     </div>
-                    <div class="lie none" *ngIf="!player.best && wholeGame && !taste">{{ t.fooledNobody }}</div>
+                    <div class="lie none" *ngIf="!player.best && wholeGame && !taste && !spyGame">{{ t.fooledNobody }}</div>
                 </li>
             </ol>
 

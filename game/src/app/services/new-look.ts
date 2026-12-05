@@ -5,9 +5,10 @@
  * is on screen, as the `:has()` test it replaces made it do on every change, on game screens too.
  *
  * On: the phone home, the computer home (and any address the router sends home), create, join with
- * its nickname step, how to play, and the big screen's code page. Off: every screen of a game, the
- * crew and challenge pages, a big-screen link that carries its code (it shows a spinner and then the
- * lobby, both in today's look), and in the CrazyGames version everything but create and join.
+ * its nickname step, how to play, and the big screen's code page. Off: every screen of a game (the
+ * imposter game's spy/:pin too), the crew and challenge pages, a big-screen link that carries its
+ * code (it shows a spinner and then the lobby, both in today's look), and in the CrazyGames version
+ * everything but create and join.
  * Build 2 (the whole game) drops this file: its layer is on everywhere.
  *
  * Kept free of Angular so it can be tested in Node (test/new-look-layer.test.js).
@@ -22,7 +23,7 @@ export const HOME_CLASS = 'bs-home';
 
 const CREATE_OR_JOIN = /^(he\/)?(create-game|join-game(\/[^/]+)?)$/;
 const TODAYS_LOOK = new RegExp('^(he/)?(c|challenge|present-game|game-staging|round-intro|show-question|show-answers'
-    + '|reveal-the-truth|score-board|score-board-final|step)/[^/]+$');
+    + '|reveal-the-truth|score-board|score-board-final|step|spy)/[^/]+$');
 
 /** Whether the page at this address (the router's, after redirects) wears the new look. */
 export function newLookAt(url: string, portal = false): boolean {

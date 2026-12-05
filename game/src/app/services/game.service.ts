@@ -1,5 +1,5 @@
 import { Subscription } from 'rxjs';
-import { GameState, GameStateInfo } from './../game-model';
+import { GameState, GameStateInfo, SpyStep } from './../game-model';
 import { ApiService } from './api.service';
 import { Router, CanActivate, ActivatedRouteSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
@@ -20,13 +20,26 @@ const pages = {
     [GameState.RevealTheTruth]: 'reveal-the-truth',
     [GameState.ScoreBoard]: 'score-board',
     [GameState.ScoreBoardFinal]: 'score-board-final',
+    // The imposter game: one page for all its steps, which follows the game itself (pages/spy).
+    [SpyStep.Role]: 'spy',
+    [SpyStep.Clues]: 'spy',
+    [SpyStep.Talk]: 'spy',
+    [SpyStep.Vote]: 'spy',
+    [SpyStep.Guess]: 'spy',
+    [SpyStep.Result]: 'spy',
 };
 
 /** The steps with a deadline, on which every phone keeps a backup timer. */
-const timedSteps = [GameState.RoundIntro, GameState.ShowQuestion, GameState.ShowAnswers, GameState.RevealTheTruth, GameState.ScoreBoard];
+const bluffSteps: number[] = [
+    GameState.RoundIntro, GameState.ShowQuestion, GameState.ShowAnswers, GameState.RevealTheTruth, GameState.ScoreBoard,
+];
+const timedSteps = bluffSteps.concat([SpyStep.Role, SpyStep.Clues, SpyStep.Talk, SpyStep.Vote, SpyStep.Guess, SpyStep.Result]);
 
-/** The steps that come round again in a game, each time with its own page. */
-const rebuiltSteps = timedSteps;
+/**
+ * The steps that come round again in a game, each time with its own page. Not the imposter game's: its
+ * one page follows every step itself.
+ */
+const rebuiltSteps = bluffSteps;
 
 /**
  * Names one occurrence of a step: its id and the time it began, as the server's stateKey does.
