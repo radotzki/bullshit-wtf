@@ -24,6 +24,7 @@ const stand = {
     'fork': controller(['fork']),
     'same-table': controller(['sameTable']),
     'start': controller(['startGame', 'hostHere', 'hostToBigScreen']),
+    'spy': controller(['spyRole', 'spyAct']),
     'validate-game-name': controller(['validateGameName']),
     'challenge': controller(['openChallenge']),
     'crew': controller(['createCrew', 'crewRematch']),

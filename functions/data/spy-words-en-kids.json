@@ -1,0 +1,192 @@
+[
+ {
+  "id": "food",
+  "category": "Food",
+  "hint": "Something you eat",
+  "words": [
+   "pizza",
+   "pasta",
+   "pancakes",
+   "hot dog",
+   "sandwich",
+   "hamburger",
+   "ice cream",
+   "cake",
+   "cookie",
+   "popcorn",
+   "french fries",
+   "donut"
+  ]
+ },
+ {
+  "id": "fruit_veg",
+  "category": "Fruit and vegetables",
+  "hint": "A fruit or a vegetable",
+  "words": [
+   "apple",
+   "banana",
+   "watermelon",
+   "grapes",
+   "strawberry",
+   "orange",
+   "lemon",
+   "carrot",
+   "tomato",
+   "corn",
+   "pear",
+   "pumpkin"
+  ]
+ },
+ {
+  "id": "animals",
+  "category": "Animals",
+  "hint": "An animal",
+  "words": [
+   "dog",
+   "cat",
+   "elephant",
+   "giraffe",
+   "lion",
+   "monkey",
+   "fish",
+   "butterfly",
+   "turtle",
+   "rabbit",
+   "horse",
+   "cow"
+  ]
+ },
+ {
+  "id": "clothes",
+  "category": "Clothes",
+  "hint": "Something you wear",
+  "words": [
+   "shirt",
+   "pants",
+   "dress",
+   "hat",
+   "socks",
+   "shoes",
+   "coat",
+   "pajamas",
+   "swimsuit",
+   "gloves",
+   "scarf",
+   "boots"
+  ]
+ },
+ {
+  "id": "transport",
+  "category": "Getting around",
+  "hint": "Something you ride in or on",
+  "words": [
+   "car",
+   "bus",
+   "train",
+   "airplane",
+   "bicycle",
+   "boat",
+   "helicopter",
+   "tractor",
+   "truck",
+   "motorcycle",
+   "rocket",
+   "scooter"
+  ]
+ },
+ {
+  "id": "toys_games",
+  "category": "Toys and games",
+  "hint": "Something you play with",
+  "words": [
+   "doll",
+   "ball",
+   "puzzle",
+   "kite",
+   "blocks",
+   "teddy bear",
+   "swing",
+   "slide",
+   "balloon",
+   "yo-yo",
+   "trampoline",
+   "hide and seek"
+  ]
+ },
+ {
+  "id": "home_objects",
+  "category": "At home",
+  "hint": "Something you have at home",
+  "words": [
+   "bed",
+   "pillow",
+   "couch",
+   "chair",
+   "table",
+   "lamp",
+   "mirror",
+   "fridge",
+   "TV",
+   "bathtub",
+   "toothbrush",
+   "clock"
+  ]
+ },
+ {
+  "id": "nature_weather",
+  "category": "Nature",
+  "hint": "Something in nature or in the sky",
+  "words": [
+   "sun",
+   "moon",
+   "star",
+   "cloud",
+   "rain",
+   "snow",
+   "rainbow",
+   "tree",
+   "flower",
+   "mountain",
+   "ocean",
+   "rock"
+  ]
+ },
+ {
+  "id": "jobs",
+  "category": "Jobs",
+  "hint": "A job someone does",
+  "words": [
+   "doctor",
+   "teacher",
+   "police officer",
+   "firefighter",
+   "chef",
+   "pilot",
+   "farmer",
+   "baker",
+   "vet",
+   "zookeeper",
+   "astronaut",
+   "clown"
+  ]
+ },
+ {
+  "id": "school",
+  "category": "School",
+  "hint": "Something from school",
+  "words": [
+   "notebook",
+   "pencil",
+   "eraser",
+   "ruler",
+   "backpack",
+   "crayons",
+   "scissors",
+   "glue",
+   "book",
+   "whiteboard",
+   "recess",
+   "lunch box"
+  ]
+ }
+]
