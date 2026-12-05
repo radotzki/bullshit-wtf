@@ -71,9 +71,18 @@ test('the halves: even, kept from load to load, apart from INVITE ANOTHER GROUP\
     ids.forEach(id => { if (wb.welcomeHalf(id) === 'new') n++; });
     assert.ok(n > 1800 && n < 2200, `new half ${n} of 4000`);
     assert.strictEqual(wb.welcomeHalf('abc'), wb.welcomeHalf('abc'));
-    const invite = load(path.join(app, 'components', 'invite-group', 'invite-group.ts'));
+    // INVITE ANOTHER GROUP's half, frozen here: its own code is due to be removed (#301), and the
+    // browsers its test split must not line up with this one's.
+    const inviteNew = (uid) => {
+        const text = 'host-invite:' + uid;
+        let h = 7;
+        for (let i = 0; i < text.length; i++) h = (h * 131 + text.charCodeAt(i)) % 4294967291;
+        h = (h * 1000003 + 12345) % 4294967291;
+        h = (h * 1000003 + 12345) % 4294967291;
+        return Math.floor(h / 65536) % 2 === 1;
+    };
     let same = 0;
-    ids.forEach(id => { if ((wb.welcomeHalf(id) === 'new') === (invite.inviteHalf(id) === 'new')) same++; });
+    ids.forEach(id => { if ((wb.welcomeHalf(id) === 'new') === inviteNew(id)) same++; });
     assert.ok(same > 1800 && same < 2200, `the two tests agree on ${same} of 4000: they should not line up`);
     assert.strictEqual(wb.welcomeHalf(null), null);
     assert.strictEqual(wb.welcomeHalf(''), null);
@@ -301,6 +310,12 @@ test('the final screen keeps the table on the host\'s phone only', () => {
     assert.match(final, /const host = this\.apiService\.holdsHostKey\(this\.pin\) \|\| !!\(seat && seat\.host\);/);
     assert.match(final, /if \(!host \|\| this\.presenter \|\| this\.taste \|\| !this\.mine/);
     assert.match(final, /this\.storageService\.setItem\(LAST_TABLE_KEY, JSON\.stringify\(table\)\)/);
+    // A failed pack read keeps no table (no catch on it turns it into "no pack", so no kids' table
+    // is kept as a normal one); a game with no pack still reads as null.
+    assert.match(final, /this\.apiService\.readGamePack\(this\.pin\),\n/);
+    assert.ok(!/readGamePack\(this\.pin\)\.catch/.test(final));
+    const api = read(app, 'services', 'api.service.ts');
+    assert.match(api, /readGamePack\(pin: string\): Promise<string \| null> \{\s*return this\.get<string>\(this\.gamesRef\.child\(pin\.toUpperCase\(\)\)\.child\('pack'\)\)\s*\.then\(pack => typeof pack === 'string' \? pack : null\);/);
 });
 
 test('the home asks for the count through validateGameName, no new function', () => {

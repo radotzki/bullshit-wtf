@@ -500,6 +500,15 @@ export class ApiService {
     }
 
     /**
+     * The game's pack, for the welcome-back home's last table: null when the game has none, and a
+     * rejection (unlike getGamePack) when the read fails, so a kids' table is never kept as a normal one.
+     */
+    readGamePack(pin: string): Promise<string | null> {
+        return this.get<string>(this.gamesRef.child(pin.toUpperCase()).child('pack'))
+            .then(pack => typeof pack === 'string' ? pack : null);
+    }
+
+    /**
      * Whether this game plays the staged reveal (a 50/50 test set when the game is made). The server
      * says so on the game's state (state.staged === true), on every state from the lobby on. Asked once
      * per game. False when it cannot be read (a network error): the phone then shows today's reveal,

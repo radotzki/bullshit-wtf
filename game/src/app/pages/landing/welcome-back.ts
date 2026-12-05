@@ -142,7 +142,7 @@ export function parseLastTable(raw: string | null, now: number): LastTable | nul
 
 /**
  * Which half a browser is in, from its anonymous id: one bit of a small hash of 'welcome-back:' + id
- * (the same steps as inviteHalf, another salt). Null with no id: not in the test.
+ * (the same steps as INVITE ANOTHER GROUP's half, another salt). Null with no id: not in the test.
  */
 export function welcomeHalf(uid: string | null | undefined, forced?: string | null): WelcomeHalf | null {
     if (forced === 'new' || forced === 'control') {

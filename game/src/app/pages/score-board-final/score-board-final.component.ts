@@ -550,9 +550,11 @@ export class ScoreBoardFinalComponent implements OnInit, OnDestroy {
             return;
         }
         try {
+            // A failed pack read keeps no table: a kids' table kept as a normal one would deal
+            // normal questions to children on PLAY AGAIN WITH THEM (the catch below).
             const [count, pack] = await Promise.all([
                 this.apiService.getTotalQuestions(this.pin).catch(() => null),
-                this.apiService.getGamePack(this.pin).catch(() => null),
+                this.apiService.readGamePack(this.pin),
             ]);
             const table = lastTableFrom({
                 pin: this.pin, locale: this.locale, count, pack, players: this.displayPlayers, now: Date.now(),
