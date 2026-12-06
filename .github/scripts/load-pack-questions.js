@@ -98,6 +98,20 @@ const MAX_QUESTIONS = 200;
 // Two answers that only differ in case, spaces or quote marks are one answer here. The game's own
 // rule is looser (same-answer.ts); the questions' tests check with it.
 const plain = t => String(t).toLowerCase().replace(/["'`‘’“”]/g, '').replace(/\s+/g, ' ').trim();
+// A number spelled out in words. The game refuses a lie made only of words of a true answer as
+// "too close", and a lie of digits alone is never refused that way (same-answer.ts), but number
+// words get no such pass: "one hundred and eight" would refuse the real lies "one hundred" and
+// "eight", and tell the player how the truth is spelled. A number in an other true answer is
+// written in digits ("66 days"), or left out.
+const NUMBER_WORDS = new Set([
+    'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty',
+    'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion', 'dozen',
+    'אחד', 'אחת', 'שתיים', 'שניים', 'שתי', 'שני', 'שלוש', 'שלושה', 'ארבע', 'ארבעה', 'חמש', 'חמישה', 'שש', 'שישה',
+    'שבע', 'שבעה', 'שמונה', 'תשע', 'תשעה', 'עשר', 'עשרה', 'עשרים', 'שלושים', 'ארבעים', 'חמישים', 'שישים',
+    'שבעים', 'שמונים', 'תשעים', 'מאה', 'מאות', 'אלף', 'אלפים', 'מיליון',
+]);
+const hasNumberWord = t => plain(t).split(/[\s\-‐-―־]+/).some(w => NUMBER_WORDS.has(w.replace(/^[והבלמש]/, '')) || NUMBER_WORDS.has(w));
 const sameText = (a, b) => plain(a) === plain(b);
 
 // Throws unless the list itself is sound: known paths under functions/data, no file twice, none
@@ -209,6 +223,9 @@ function check(data, files = FILES) {
             }
             if (also.some((a, i) => also.findIndex(b => sameText(a, b)) !== i)) {
                 throw bad('alsoTrue has the same answer twice.');
+            }
+            if (also.some(hasNumberWord)) {
+                throw bad('alsoTrue has a number in words: write it in digits, or leave it out.');
             }
             if (also.some(a => sameText(a, q.realAnswer))) {
                 throw bad('alsoTrue repeats the truth.');
@@ -425,4 +442,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { FILES, NEVER, MAX_QUESTIONS, MAX_ALSO_TRUE, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun, main };
+module.exports = { FILES, NEVER, MAX_QUESTIONS, MAX_ALSO_TRUE, hasNumberWord, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun, main };

@@ -146,10 +146,6 @@
   "christmas-26-en-11": {
     "questionText": "Counting every repeat, the true love in \"The Twelve Days of Christmas\" sends $blank$ gifts in all",
     "realAnswer": "364",
-    "alsoTrue": [
-      "three hundred sixty-four",
-      "three hundred and sixty-four"
-    ],
     "fakeAnswers": [
       "144",
       "52",
@@ -238,10 +234,6 @@
   "christmas-26-en-17": {
     "questionText": "On New Year's Eve, most Buddhist temples in Japan ring their great bell $blank$ times",
     "realAnswer": "108",
-    "alsoTrue": [
-      "one hundred and eight",
-      "one hundred eight"
-    ],
     "fakeAnswers": [
       "12",
       "365",
@@ -458,8 +450,7 @@
     "alsoTrue": [
       "2 months",
       "66 days",
-      "65 days",
-      "sixty-six days"
+      "65 days"
     ],
     "fakeAnswers": [
       "three days",
@@ -476,8 +467,7 @@
     "alsoTrue": [
       "visitors",
       "dignitaries",
-      "visiting dignitaries",
-      "courtiers"
+      "visiting dignitaries"
     ],
     "fakeAnswers": [
       "favorite horses",

@@ -4,6 +4,7 @@ import { get, gamesRef, qHistoryRef, questionsRef } from '../firebase';
 import { readGame, isMoved } from './old-games';
 import { tickAllowed, stateKey, withDeadline, endsAtOnce } from './phase';
 import { pickHouseLies } from './answer-options';
+import { truthsOf } from './same-answer';
 import { cleanHouseLies } from './house-lie-cleanup';
 import { pickIdeas, questionResult } from './lie-helper';
 import { onQuestionResult } from './analytics';
@@ -390,7 +391,7 @@ async function populateFakeAnswers(pin: string, game: GameScheme) {
 
     const playerAnswers = Object.keys(game.answers || {}).map(k => game.answers[k].text);
     const playersCount = Object.keys(game.players || {}).length;
-    const fakeAnswers = pickHouseLies(cleanHouseLies(question.id, question.fakeAnswers), playerAnswers, question.realAnswer, playersCount);
+    const fakeAnswers = pickHouseLies(cleanHouseLies(question.id, question.fakeAnswers), playerAnswers, truthsOf(question), playersCount);
     const res: Answers = {};
 
     fakeAnswers.forEach(text => {

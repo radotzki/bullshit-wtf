@@ -54,6 +54,8 @@ test('a question\'s other true answers are true, different, and never a house li
         q.alsoTrue.forEach(a => {
             assert.strictEqual(a, lower(a), `${id}: ${a}`);
             assert.ok(a.length <= 40, `${id}: ${a}`);
+            // A number in words would refuse real lies made of its words ("one hundred" for 108); digits never do.
+            assert.doesNotMatch(a, /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen)\b/, `${id}: ${a}`);
             // One the game would refuse anyway adds nothing.
             assert.ok(!isPartOfTruth(a, q.realAnswer), `${id}: ${a} is already refused as the truth`);
             // A house lie that is true, or a part of something true, would score a fair pick as wrong.
