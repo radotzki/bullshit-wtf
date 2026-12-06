@@ -63,7 +63,21 @@
         <app-invite-group *ngIf="planShown && !planFirst" mode="plan" [pin]="pin" [locale]="locale" [nickname]="myNickname"
             (unavailable)="onPlanUnavailable()"></app-invite-group>
 
-        <p *ngIf="bestLine" class="best-with" [attr.dir]="lobby?.rtl ? 'rtl' : null"> {{bestLine}} </p>
+        <!-- On a computer the question takes this line's place while it shows: both won't fit above the players on 1280x720. -->
+        <p *ngIf="bestLine && !(heardShown && help?.device === 'computer')" class="best-with" [attr.dir]="lobby?.rtl ? 'rtl' : null"> {{bestLine}} </p>
+
+        <!-- "How did you hear about Bullshit?" (heard-from.ts): once, to a first-time host, after the first friend joins.
+             Under the invite, never over START (the header's button). -->
+        <div *ngIf="heardShown" class="heard-from" role="group" [attr.aria-label]="heard.ask" [attr.dir]="locale === 'he' ? 'rtl' : null">
+            <div class="heard-head">
+                <span class="heard-ask"> {{heard.ask}} </span>
+                <button type="button" class="heard-close" [attr.aria-label]="heard.close" [attr.title]="heard.close" (click)="answerHeard('dismiss')">&#x2715;</button>
+            </div>
+            <div class="heard-chips">
+                <button type="button" *ngFor="let key of heardChips" class="heard-chip" (click)="answerHeard(key)"> {{heard.chips[key]}} </button>
+            </div>
+        </div>
+        <p *ngIf="heardThanks" class="heard-thanks" role="status" [attr.dir]="locale === 'he' ? 'rtl' : null"> {{heard.thanks}} </p>
 
         <div *ngIf="lobby?.alone" class="start-alone" [attr.dir]="lobby.rtl ? 'rtl' : null">
             <a class="start-alone-link" [class.is-disabled]="loading" (click)="startAlone()"> {{lobby.startAlone}} </a>

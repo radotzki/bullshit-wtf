@@ -20,6 +20,9 @@ import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './
 import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
     INVITE_PRESSED_KEY, deviceSeen, DEVICE_SEEN_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
+import { heardAskShown, heardWords, HeardStrings, heardMethod, otherHostKeys, HEARD_CHIPS, HEARD_CONTENT, HEARD_KEY, HEARD_DONE,
+    FIRST_SITTING_KEY } from './heard-from';
+import { madeInThisTab } from './../../services/join-source';
 
 /** A value from the browser's storage, or null where storage is closed (private mode). */
 function stored(storage: () => Storage, key: string): string | null {
@@ -74,6 +77,18 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     myNickname: string = null;
     /** The planTable function could not be reached: no card in this lobby from now on. */
     private planOff = false;
+    /** "How did you hear about Bullshit?" (heard-from.ts): the chip row shows, then a short thanks after a tap. */
+    heardShown = false;
+    heardThanks = false;
+    heard: HeardStrings = heardWords('en');
+    heardChips = HEARD_CHIPS;
+    /** Answered, dismissed, or the browser could not keep the mark: no row in this lobby from now on. */
+    private heardOff = false;
+    /** How many other games' host keys this browser held when this lobby opened, read once (null: not yet). */
+    private heardOthers: number = null;
+    private heardTimer: any;
+    /** The game's question pack (`kids`: no question to a kids' table). */
+    private pack: string = null;
 
     private hasPresenter: boolean;
     private creator: string = null;
@@ -320,6 +335,8 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             this.b = bigScreenStrings(this.locale);
             this.packBanner = packBanner(pack, this.locale);
             this.packIcon = packIcon(pack);
+            this.pack = typeof pack === 'string' ? pack : null;
+            this.heard = heardWords(this.locale);
             this.showNameToast();
             this.myUid = typeof myUid === 'string' && myUid ? myUid : null;
             this.hostLoaded = true;
@@ -384,6 +401,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         this.guestPanel = guestStartPanel(view, this.locale);
         // Not inside CrazyGames: a table's link leads out to bullshit.wtf, and the portal's invite is its own.
         this.planShown = !this.planOff && !inPortal() && planLaterShown(view, this.presenter);
+        this.updateHeard(!!view.isHost);
         const me = (this.players || []).filter(p => !!p && ((!!this.myPid && p.pid === this.myPid) || p.host))[0];
         this.myNickname = me ? me.nickname : null;
         this.hostScreenHere = !!view.hostScreen;
@@ -455,6 +473,82 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         }
     }
 
+    /**
+     * "How did you hear about Bullshit?" (heard-from.ts). The first time the row shows, the browser's mark
+     * takes this lobby's PIN (a reload of this lobby shows it again; no other lobby ever does) and one
+     * `seen` row is sent. Where the mark can't be written, the row never shows.
+     */
+    private updateHeard(isHost: boolean) {
+        if (this.heardOff) {
+            this.heardShown = false;
+            return;
+        }
+        const pin = this.pinKey();
+        if (this.heardOthers === null && isHost && !this.presenter) {
+            let keys: any = null;
+            try {
+                keys = JSON.parse(stored(() => localStorage, 'BS_HOST_KEYS') || 'null');
+            } catch (e) { }
+            this.heardOthers = otherHostKeys(keys, pin);
+            // This tab's first lobby is a first-time host's: its later lobbies are too (an empty first lobby).
+            if (this.heardOthers === 0 && madeInThisTab(pin)) {
+                try {
+                    sessionStorage.setItem(FIRST_SITTING_KEY, '1');
+                } catch (e) { }
+            }
+        }
+        let storageOk = true;
+        let mark: string = null;
+        try {
+            mark = localStorage.getItem(HEARD_KEY);
+        } catch (e) {
+            storageOk = false;
+        }
+        const shown = heardAskShown({
+            isHost,
+            presenter: this.presenter,
+            players: (this.players || []).length,
+            pack: this.pack,
+            portal: inPortal(),
+            madeHere: madeInThisTab(pin),
+            otherHostKeys: this.heardOthers || 0,
+            firstSitting: !!stored(() => sessionStorage, FIRST_SITTING_KEY),
+            mark,
+            storageOk,
+            pin,
+        });
+        if (shown && !this.heardShown && mark !== pin) {
+            try {
+                localStorage.setItem(HEARD_KEY, pin);
+            } catch (e) {
+                // Can't keep the mark, so can't promise to ask once: don't ask.
+                this.heardOff = true;
+                this.heardShown = false;
+                return;
+            }
+            this.apiService.logShare(HEARD_CONTENT, 'seen', { crew: pin, locale: this.locale });
+        }
+        this.heardShown = shown;
+    }
+
+    /** A chip, or ✕ (`dismiss`): counted once, never asked again on this browser. START is untouched. */
+    answerHeard(key: string) {
+        const method = key === 'dismiss' ? 'dismiss' : heardMethod(key);
+        if (!method || this.heardOff) {
+            return;
+        }
+        this.heardOff = true;
+        this.heardShown = false;
+        try {
+            localStorage.setItem(HEARD_KEY, HEARD_DONE);
+        } catch (e) { }
+        this.apiService.logShare(HEARD_CONTENT, method, { crew: this.pinKey(), locale: this.locale });
+        if (method !== 'dismiss') {
+            this.heardThanks = true;
+            this.heardTimer = setTimeout(() => this.heardThanks = false, 2500);
+        }
+    }
+
     /** PLAN IT FOR LATER could not reach its function: the card goes, the plain invite stays. */
     onPlanUnavailable() {
         this.planOff = true;
@@ -508,6 +602,7 @@ export class GameStagingComponent implements OnInit, OnDestroy {
         this.left = true;
         this.stopSoloWatch();
         clearTimeout(this.nudgeTimer);
+        clearTimeout(this.heardTimer);
         this.playersSubscriber.unsubscribe();
         clearTimeout(this.graceTimer);
         clearTimeout(this.toastTimer);

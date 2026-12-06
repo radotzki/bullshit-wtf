@@ -8,6 +8,8 @@
  */
 const arrivalKey = 'BS_VIA';
 const hostedKey = 'BS_HOSTED_PIN';
+// The last game this tab made from a create flow, kept after the host's join (hostedKey is used once).
+const madeKey = 'BS_MADE_PIN';
 const campaignKey = 'BS_CAMPAIGN';
 const localeKey = 'BS_SITE_LOCALE';
 // home: a join typed into the code box at the top of the home page (front-door.ts).
@@ -149,7 +151,21 @@ export function markHosted(pin: string) {
     if (s) {
         try {
             s.setItem(hostedKey, pin.toUpperCase());
+            s.setItem(madeKey, pin.toUpperCase());
         } catch (e) { }
+    }
+}
+
+/**
+ * This tab made `pin` from a create flow (markHosted): the create page, a challenge, a table's lobby,
+ * a solo run. Not a Replay or SAME TABLE lobby, which never call markHosted.
+ */
+export function madeInThisTab(pin: string): boolean {
+    const s = storage();
+    try {
+        return !!s && !!pin && s.getItem(madeKey) === pin.toUpperCase();
+    } catch (e) {
+        return false;
     }
 }
 
