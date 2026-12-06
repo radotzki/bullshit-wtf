@@ -108,6 +108,9 @@ async function lobby(browser, base, { locale, device, testGame, noPack }, proble
     // The emulator's phones keep the desktop's user agent: the page tells them apart by width, as it
     // does a narrow window. The user agents are in game/test/lone-host.test.js.
     const host = await newPhone(browser, base, names[0], computer ? 'screen' : 'host');
+    // Asked "How did you hear about Bullshit?" already, so this run sees the help as it was;
+    // heard-from.js plays the question in the same lobbies, phone and computer.
+    await host.context.addInitScript(() => localStorage.setItem('BS_HEARD_FROM', 'done'));
     await host.page.setViewportSize(computer ? COMPUTER : PHONE);
     await host.context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => { });
     host.context.on('page', (popup) => popup.close().catch(() => { }));

@@ -165,6 +165,17 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //                                                a press, where native counts only a send
 //     nudge-phone, nudge-computer                the host had been alone 20 s and pressed no invite, so the lobby
 //                                                said "Now send the link to 3 friends" (once per lobby and browser)
+//   heard-from  "How did you hear about Bullshit?", asked once per browser of a first-time host in their lobby
+//               after the first friend joins (game/: pages/game-staging/heard-from.ts). Every row carries the
+//               lobby's PIN, in capitals, in crew_id, so it joins to opened_games.id. A test game sends none:
+//     seen                 the chip row showed (once per browser: it is never asked again)
+//     table                tapped "Played at someone's table"
+//     friend               tapped "A friend told me"
+//     search               tapped "Search"
+//     counselor            tapped "Counselor or teacher"
+//     video                tapped "Video or social"
+//     other                tapped "Other"
+//     dismiss              tapped ✕ (no answer; never asked again either)
 //   results     the final screen's SHARE RESULTS sheet (the results card):
 //     whatsapp           tapped WHATSAPP
 //     native             sent through the phone's share sheet (SHARE)
@@ -229,6 +240,8 @@ export const LOBBY_HELP = 'lobby-help';
 export const NIGHT_AFTER = 'night-after';
 /** The challenge rows: their crew_id is the challenged game's PIN. */
 export const CHALLENGE = 'challenge';
+/** "How did you hear about Bullshit?": their crew_id is the lobby's PIN. */
+export const HEARD_FROM = 'heard-from';
 /**
  * PLAN IT FOR LATER in the lone host's lobby (game-staging: plan-later.ts). Until the table is made a
  * row carries the lobby's PIN in capitals (`seen`, `open`); from then on the table's crew id, in
@@ -262,6 +275,8 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
     'game-over': ['create', 'remind', 'remind-google'],
     'host-invite': ['seen-new', 'seen-classic', 'open', 'whatsapp', 'native', 'copy', 'calendar', 'google-calendar', 'create-now'],
     'sound': ['mute', 'unmute'],
+    // The chips' keys, in the order they show (heard-from.ts HEARD_CHIPS), then the row's own two.
+    'heard-from': ['table', 'friend', 'search', 'counselor', 'video', 'other', 'seen', 'dismiss'],
     'challenge': ['open', 'whatsapp', 'native', 'copy', 'seen', 'seen-over', 'start', 'seen-versus'],
     'night-after': ['seen-player', 'seen-other', 'seen-control-player', 'seen-control-other', 'create', 'create-player', 'crew', 'same-table', 'same-table-open', 'join-them',
         // A player came late, the table mid-game: CATCH THE NEXT ROUND, or START A NEW TABLE NOW.
@@ -295,7 +310,7 @@ export function cleanShare(body: any): ShareRow | null {
         return null;
     }
     let crew = typeof body.crew === 'string' && /^[a-z0-9]{1,32}$/i.test(body.crew) ? body.crew.toLowerCase() : null;
-    if (contentType === LOBBY_HELP || contentType === NIGHT_AFTER || contentType === CHALLENGE) {
+    if (contentType === LOBBY_HELP || contentType === NIGHT_AFTER || contentType === CHALLENGE || contentType === HEARD_FROM) {
         // The lobby's PIN travels in the crew field: letters only, kept in capitals. No PIN, no row.
         if (typeof body.crew !== 'string' || !/^[A-Za-z]{1,12}$/.test(body.crew)) {
             return null;
@@ -328,8 +343,8 @@ export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<
         && (/^[A-Z]+$/.test(row.crew_id || '') ? await testGame(row.crew_id) : await testCrew(row.crew_id))) {
         return;
     }
-    if ((row.content_type === LOBBY_HELP || row.content_type === NIGHT_AFTER || row.content_type === CHALLENGE)
-        && await testGame(row.crew_id)) {
+    if ((row.content_type === LOBBY_HELP || row.content_type === NIGHT_AFTER || row.content_type === CHALLENGE
+        || row.content_type === HEARD_FROM) && await testGame(row.crew_id)) {
         return;
     }
     if (row.content_type === HANUKKAH_NIGHT && await testGame(row.crew_id)) {
