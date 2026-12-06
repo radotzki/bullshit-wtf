@@ -165,6 +165,17 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //                                                a press, where native counts only a send
 //     nudge-phone, nudge-computer                the host had been alone 20 s and pressed no invite, so the lobby
 //                                                said "Now send the link to 3 friends" (once per lobby and browser)
+//   heard-from  "How did you hear about Bullshit?", asked once per browser of a first-time host in their lobby
+//               after the first friend joins (game/: pages/game-staging/heard-from.ts). Every row carries the
+//               lobby's PIN, in capitals, in crew_id, so it joins to opened_games.id. A test game sends none:
+//     seen                 the chip row showed (once per browser: it is never asked again)
+//     table                tapped "Played at someone's table"
+//     friend               tapped "A friend told me"
+//     search               tapped "Search"
+//     counselor            tapped "Counselor or teacher"
+//     video                tapped "Video or social"
+//     other                tapped "Other"
+//     dismiss              tapped ✕ (no answer; never asked again either)
 //   results     the final screen's SHARE RESULTS sheet (the results card):
 //     whatsapp           tapped WHATSAPP
 //     native             sent through the phone's share sheet (SHARE)
@@ -223,17 +234,6 @@ export async function onJoinGame(uid: string, ip: string, useragent: string, pin
 //                          test's halves still compare the same visits
 //     join-playing         on that link, a browser that didn't play pressed JOIN NOW: the table's game was
 //                          under way, and it joined it (a link that waits for the table says nothing more)
-//   heard-from  "How did you hear about Bullshit?", asked once per browser of a first-time host in their lobby
-//               after the first friend joins (game/: pages/game-staging/heard-from.ts). Every row carries the
-//               lobby's PIN, in capitals, in crew_id, so it joins to opened_games.id. A test game sends none:
-//     seen                 the chip row showed (once per browser: it is never asked again)
-//     table                tapped "Played at someone's table"
-//     friend               tapped "A friend told me"
-//     search               tapped "Search"
-//     counselor            tapped "Counselor or teacher"
-//     video                tapped "Video or social"
-//     other                tapped "Other"
-//     dismiss              tapped ✕ (no answer; never asked again either)
 /** The lone-host help's rows: their crew_id is the lobby's PIN. */
 export const LOBBY_HELP = 'lobby-help';
 /** The night-after rows: their crew_id is the finished game's PIN. */
@@ -270,6 +270,8 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         'nudge-phone', 'nudge-computer',
         // The host tapped SHARE LINK (the phone's share sheet), whatever came of it.
         'share-tap'],
+    // The chips' keys, in the order they show (heard-from.ts HEARD_CHIPS), then the row's own two.
+    'heard-from': ['table', 'friend', 'search', 'counselor', 'video', 'other', 'seen', 'dismiss'],
     'results': ['whatsapp', 'native', 'copy', 'download'],
     'after-game': ['create', 'remind', 'remind-google'],
     'game-over': ['create', 'remind', 'remind-google'],
@@ -283,8 +285,6 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         'seen-hanukkah', 'join-playing'],
     'hanukkah-night': ['save', 'save-google'],
     'lobby-plan': ['seen', 'open', 'sent-whatsapp', 'sent-share', 'copied', 'calendar', 'google-calendar', 'see-table'],
-    // The chips' keys, in the order they show (heard-from.ts HEARD_CHIPS), then the row's own two.
-    'heard-from': ['table', 'friend', 'search', 'counselor', 'video', 'other', 'seen', 'dismiss'],
 };
 
 /** The Hanukkah night rows: their crew_id is the finished game's PIN, as night-after's is. */
@@ -336,7 +336,7 @@ export function cleanShare(body: any): ShareRow | null {
     return { content_type: contentType, method, crew_id: crew, locale, uid };
 }
 
-/** A test game leaves no lobby-help, night-after, challenge or heard-from row: shares has no campaign column to leave it out by later. */
+/** A test game leaves no lobby-help, night-after or challenge row: shares has no campaign column to leave it out by later. */
 export async function onShare(row: ShareRow, testGame: (pin: string) => Promise<boolean> = isTestGame,
     testCrew: (id: string) => Promise<boolean> = isTestCrew) {
     if (row.content_type === LOBBY_PLAN

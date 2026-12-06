@@ -2662,6 +2662,61 @@ so read a tag's views and created games together.
   beacon's rows and the `?via=` tag are the same with the tag allowed and refused. `/portal/crazygames` and
   `/he/portal/crazygames` draw the CrazyGames home and ask for nothing of Google's tag.
 
+## How did you hear about Bullshit? (one question to a first-time host)
+
+**What it does** (`game/src/app/pages/game-staging/heard-from.ts`). Once per browser, a host who has
+never hosted before gets one row of chips in their lobby as soon as the first friend joins: "Quick
+one: how did you hear about Bullshit?" / "שאלה קטנה: איך שמעת על בולשיט?", with Played at someone's
+table, A friend told me, Search, Counselor or teacher, Video or social, Other (שיחקתי אצל מישהו, שמעתי
+מחברים, חיפוש ברשת, מדריך או מורה, סרטון או רשתות, אחר) and a ✕. A tap shows "Thanks!" for 2.5 s; ✕ or
+no tap is fine. It sits under the invite, never in the header with START, and nothing in it waits on
+the network. On a computer, with the QR card up, it is one line and takes the "best with 4" line's
+place until it is answered, so both players stay on a 1280x720 screen.
+
+**Who is asked.** The host's own phone or computer, in a lobby this tab made from a create flow (the
+create page, a challenge, a table's OPEN THE LOBBY: `markHosted`, which now also keeps `BS_MADE_PIN` in
+sessionStorage). Never a Replay or SAME TABLE lobby, a big screen, a guest, a kids' table (`pack:
+kids`) or a lobby inside CrazyGames. First-time: the browser holds no other game's host key
+(`BS_HOST_KEYS`), or this tab's first lobby was a first-time one (`BS_FIRST_HOST_TAB`, so a host whose
+first lobby stayed empty is asked in the next). Not the "played before" mark, which a guest's game
+minutes earlier sets. Once: `BS_HEARD_FROM` in localStorage holds the asking lobby's PIN from the first
+show (a reload of that lobby shows it again; no other lobby ever does), then `done` after a tap or ✕.
+Where localStorage can't be written, nobody is asked. Test games show it too, so a play-test sees it.
+
+**What it counts** (`shares`, `content_type = 'heard-from'`; no new column, no schema change): `seen`
+when the row first shows, then one of `table`, `friend`, `search`, `counselor`, `video`, `other`, or
+`dismiss`. `crew_id` is the lobby's PIN in capitals, which joins to `opened_games.id`. A test game's
+lobby leaves no row (the server checks the game's campaign, as for `lobby-help`).
+
+```sql
+-- Answers by ISO week and chip, real lobbies only; new groups = the lobby became a game of 2+.
+WITH asked AS (
+  SELECT crew_id AS pin, MIN(time) AS seen_at
+  FROM `bullshit-wtf-prod.analytics.shares`
+  WHERE content_type = 'heard-from' AND method = 'seen'
+  GROUP BY 1
+), answer AS (
+  SELECT crew_id AS pin, ARRAY_AGG(method ORDER BY time LIMIT 1)[OFFSET(0)] AS chip
+  FROM `bullshit-wtf-prod.analytics.shares`
+  WHERE content_type = 'heard-from' AND method != 'seen'
+  GROUP BY 1
+)
+SELECT FORMAT_DATE('%G-W%V', DATE(a.seen_at)) AS iso_week,
+  IFNULL(x.chip, 'no tap') AS chip,
+  COUNT(*) AS hosts,
+  COUNTIF(g.id IS NOT NULL) AS became_tables
+FROM asked a
+LEFT JOIN answer x USING (pin)
+LEFT JOIN `bullshit-wtf-prod.analytics.opened_games` g ON g.id = a.pin AND g.players >= 2
+GROUP BY 1, 2
+ORDER BY 1, 3 DESC;
+```
+
+**Checked** with `game/test/heard-from.test.js`, `functions/test/heard-from.test.js` and
+`.github/smoke/heard-from.js` (eight lobbies on the emulators: English and Hebrew, phone and computer,
+test and real games, a kids' table, a browser that hosted before, and the same browser's next lobby).
+`.github/smoke/lone-host-lobby.js` now starts its hosts as already asked, so it still sees the help alone.
+
 ## The lone planner: plan it for later, and a waiting table of 3 can start
 
 Spec: the project's `plans/lone-planner-fix.md`. Two changes for the step every new host fails at,
@@ -2724,58 +2779,3 @@ The code works with or without it.
 emulator run `.github/smoke/lone-planner.js` (a lone host on a phone and a computer, English and Hebrew,
 at two hours of the day; a test lobby; a lobby of 3 whose guest starts after the host stepped away).
 Screenshots: `docs/screenshots/lone-planner/`.
-
-## How did you hear about Bullshit? (one question to a first-time host)
-
-**What it does** (`game/src/app/pages/game-staging/heard-from.ts`). Once per browser, a host who has
-never hosted before gets one row of chips in their lobby as soon as the first friend joins: "Quick
-one: how did you hear about Bullshit?" / "שאלה קטנה: איך שמעת על בולשיט?", with Played at someone's
-table, A friend told me, Search, Counselor or teacher, Video or social, Other (שיחקתי אצל מישהו, שמעתי
-מחברים, חיפוש ברשת, מדריך או מורה, סרטון או רשתות, אחר) and a ✕. A tap shows "Thanks!" for 2.5 s; ✕ or
-no tap is fine. It sits under the invite, never in the header with START, and nothing in it waits on
-the network. On a computer, with the QR card up, it is one line and takes the "best with 4" line's
-place until it is answered, so both players stay on a 1280x720 screen.
-
-**Who is asked.** The host's own phone or computer, in a lobby this tab made from a create flow (the
-create page, a challenge, a table's OPEN THE LOBBY: `markHosted`, which now also keeps `BS_MADE_PIN` in
-sessionStorage). Never a Replay or SAME TABLE lobby, a big screen, a guest, a kids' table (`pack:
-kids`) or a lobby inside CrazyGames. First-time: the browser holds no other game's host key
-(`BS_HOST_KEYS`), or this tab's first lobby was a first-time one (`BS_FIRST_HOST_TAB`, so a host whose
-first lobby stayed empty is asked in the next). Not the "played before" mark, which a guest's game
-minutes earlier sets. Once: `BS_HEARD_FROM` in localStorage holds the asking lobby's PIN from the first
-show (a reload of that lobby shows it again; no other lobby ever does), then `done` after a tap or ✕.
-Where localStorage can't be written, nobody is asked. Test games show it too, so a play-test sees it.
-
-**What it counts** (`shares`, `content_type = 'heard-from'`; no new column, no schema change): `seen`
-when the row first shows, then one of `table`, `friend`, `search`, `counselor`, `video`, `other`, or
-`dismiss`. `crew_id` is the lobby's PIN in capitals, which joins to `opened_games.id`. A test game's
-lobby leaves no row (the server checks the game's campaign, as for `lobby-help`).
-
-```sql
--- Answers by ISO week and chip, real lobbies only; new groups = the lobby became a game of 2+.
-WITH asked AS (
-  SELECT crew_id AS pin, MIN(time) AS seen_at
-  FROM `bullshit-wtf-prod.analytics.shares`
-  WHERE content_type = 'heard-from' AND method = 'seen'
-  GROUP BY 1
-), answer AS (
-  SELECT crew_id AS pin, ARRAY_AGG(method ORDER BY time LIMIT 1)[OFFSET(0)] AS chip
-  FROM `bullshit-wtf-prod.analytics.shares`
-  WHERE content_type = 'heard-from' AND method != 'seen'
-  GROUP BY 1
-)
-SELECT FORMAT_DATE('%G-W%V', DATE(a.seen_at)) AS iso_week,
-  IFNULL(x.chip, 'no tap') AS chip,
-  COUNT(*) AS hosts,
-  COUNTIF(g.id IS NOT NULL) AS became_tables
-FROM asked a
-LEFT JOIN answer x USING (pin)
-LEFT JOIN `bullshit-wtf-prod.analytics.opened_games` g ON g.id = a.pin AND g.players >= 2
-GROUP BY 1, 2
-ORDER BY 1, 3 DESC;
-```
-
-**Checked** with `game/test/heard-from.test.js`, `functions/test/heard-from.test.js` and
-`.github/smoke/heard-from.js` (eight lobbies on the emulators: English and Hebrew, phone and computer,
-test and real games, a kids' table, a browser that hosted before, and the same browser's next lobby).
-`.github/smoke/lone-host-lobby.js` now starts its hosts as already asked, so it still sees the help alone.

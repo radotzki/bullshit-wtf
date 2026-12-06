@@ -13,6 +13,9 @@ import { packIcon } from './../../game-model';
 import { lobbyHost, lobbyText, LobbyText, LobbyPlayer, HOST_GRACE_MS, HOST_PING_MS, packBanner, firstFriend,
     hostAwayMs, shouldAskClock, startPanelDue, startPanel, StartPanel, hiddenTitle, guestStartPanel } from './lobby-host';
 import { planLaterShown, planCardFirst } from './plan-later';
+import { heardAskShown, heardWords, HeardStrings, heardMethod, otherHostKeys, HEARD_CHIPS, HEARD_CONTENT, HEARD_KEY, HEARD_DONE,
+    FIRST_SITTING_KEY } from './heard-from';
+import { madeInThisTab } from './../../services/join-source';
 import { inPortal } from './../../portal/portal';
 import { gameStrings, GameStrings } from './../game-strings';
 import { runStrings, RunStrings } from './../run-strings';
@@ -20,9 +23,6 @@ import { clearSoloStartFailure, onSoloStartFailed, soloStartFailedFor } from './
 import { loneHostHelp, LoneHostHelp, bestLine, nudgeDue, nudgeSeen, loneHostStrings, NUDGE_AFTER_MS,
     INVITE_PRESSED_KEY, deviceSeen, DEVICE_SEEN_KEY } from './lone-host';
 import { offerBigScreen, bigScreenStrings, BigScreenStrings, hostStillToJoin, pressedWith, PRESSED_WITH_KEY } from './big-screen-host';
-import { heardAskShown, heardWords, HeardStrings, heardMethod, otherHostKeys, HEARD_CHIPS, HEARD_CONTENT, HEARD_KEY, HEARD_DONE,
-    FIRST_SITTING_KEY } from './heard-from';
-import { madeInThisTab } from './../../services/join-source';
 
 /** A value from the browser's storage, or null where storage is closed (private mode). */
 function stored(storage: () => Storage, key: string): string | null {
@@ -70,13 +70,6 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     panel: StartPanel = null;
     /** A guest's big START once the host stepped away long enough (guestStartPanel), or null. */
     guestPanel: StartPanel = null;
-    /** PLAN IT FOR LATER (plan-later.ts): the card shows, above the invite (midnight to 16:59) or below it. */
-    planShown = false;
-    planFirst = true;
-    /** The host's own nickname in this lobby, for the table's night. */
-    myNickname: string = null;
-    /** The planTable function could not be reached: no card in this lobby from now on. */
-    private planOff = false;
     /** "How did you hear about Bullshit?" (heard-from.ts): the chip row shows, then a short thanks after a tap. */
     heardShown = false;
     heardThanks = false;
@@ -89,6 +82,13 @@ export class GameStagingComponent implements OnInit, OnDestroy {
     private heardTimer: any;
     /** The game's question pack (`kids`: no question to a kids' table). */
     private pack: string = null;
+    /** PLAN IT FOR LATER (plan-later.ts): the card shows, above the invite (midnight to 16:59) or below it. */
+    planShown = false;
+    planFirst = true;
+    /** The host's own nickname in this lobby, for the table's night. */
+    myNickname: string = null;
+    /** The planTable function could not be reached: no card in this lobby from now on. */
+    private planOff = false;
 
     private hasPresenter: boolean;
     private creator: string = null;
@@ -335,9 +335,9 @@ export class GameStagingComponent implements OnInit, OnDestroy {
             this.b = bigScreenStrings(this.locale);
             this.packBanner = packBanner(pack, this.locale);
             this.packIcon = packIcon(pack);
+            this.showNameToast();
             this.pack = typeof pack === 'string' ? pack : null;
             this.heard = heardWords(this.locale);
-            this.showNameToast();
             this.myUid = typeof myUid === 'string' && myUid ? myUid : null;
             this.hostLoaded = true;
             this.updateLobby();
