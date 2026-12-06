@@ -51,7 +51,8 @@
 // The database lets an account with a Google sign-in and the database role write anywhere,
 // whatever the rules say, which is why the payload is checked here, before it is sent, and
 // again by the lock: every key must be an id of one listed file, and every value a whole
-// question of that file in its id's language, with that file's fields and no other.
+// question of that file in its id's language, with that file's fields and no other (a question
+// may also carry `alsoTrue`, its other true answers: see OPTIONAL).
 //
 // The order does no harm: pack questions never appear in normal games, and the functions
 // released in step 1 of the same run already know them (DEPLOYING.md, Hanukkah pack). A question
@@ -88,7 +89,30 @@ const INSTANCE = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const WRITE_PATH = '/questions.json';
 // The five fields of every question; a pack question has `pack` as its sixth.
 const FIELDS = ['questionText', 'realAnswer', 'fakeAnswers', 'citation', 'lang'];
+// A field any question may have, or not: its other true answers, which the game refuses as lies as
+// it refuses the truth (refusedAsTrue in functions/src/controllers/same-answer.ts). At most
+// MAX_ALSO_TRUE, the game's own cap, each a different text, none the truth or a house lie.
+const OPTIONAL = ['alsoTrue'];
+const MAX_ALSO_TRUE = 8;
 const MAX_QUESTIONS = 200;
+// Two answers that only differ in case, spaces or quote marks are one answer here. The game's own
+// rule is looser (same-answer.ts); the questions' tests check with it.
+const plain = t => String(t).toLowerCase().replace(/["'`‘’“”]/g, '').replace(/\s+/g, ' ').trim();
+// A number spelled out in words. The game refuses a lie made only of words of a true answer as
+// "too close", and a lie of digits alone is never refused that way (same-answer.ts), but number
+// words get no such pass: "one hundred and eight" would refuse the real lies "one hundred" and
+// "eight", and tell the player how the truth is spelled. A number in an other true answer is
+// written in digits ("66 days"), or left out.
+const NUMBER_WORDS = new Set([
+    'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty',
+    'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'million', 'billion', 'dozen',
+    'אחד', 'אחת', 'שתיים', 'שניים', 'שתי', 'שני', 'שלוש', 'שלושה', 'ארבע', 'ארבעה', 'חמש', 'חמישה', 'שש', 'שישה',
+    'שבע', 'שבעה', 'שמונה', 'תשע', 'תשעה', 'עשר', 'עשרה', 'עשרים', 'שלושים', 'ארבעים', 'חמישים', 'שישים',
+    'שבעים', 'שמונים', 'תשעים', 'מאה', 'מאות', 'אלף', 'אלפים', 'מיליון',
+]);
+const hasNumberWord = t => plain(t).split(/[\s\-‐-―־]+/).some(w => NUMBER_WORDS.has(w.replace(/^[והבלמש]/, '')) || NUMBER_WORDS.has(w));
+const sameText = (a, b) => plain(a) === plain(b);
 
 // Throws unless the list itself is sound: known paths under functions/data, no file twice, none
 // of NEVER, and no id that two files could both write.
@@ -176,7 +200,7 @@ function check(data, files = FILES) {
         if (!q || typeof q !== 'object' || Array.isArray(q)) {
             throw bad('not an object.');
         }
-        const fields = file.pack ? FIELDS.concat('pack') : FIELDS;
+        const fields = (file.pack ? FIELDS.concat('pack') : FIELDS).concat(OPTIONAL);
         const extra = Object.keys(q).filter(k => !fields.includes(k));
         if (extra.length) {
             throw bad((extra[0] === 'pack' ? 'a question of the normal bank has no pack field' : 'unknown field ' + scrub(extra[0]).slice(0, 40)) + '.');
@@ -191,6 +215,24 @@ function check(data, files = FILES) {
         }
         if (!Array.isArray(q.fakeAnswers) || q.fakeAnswers.length < 1 || q.fakeAnswers.some(a => typeof a !== 'string' || !a.trim())) {
             throw bad('fakeAnswers is not a list of answers.');
+        }
+        if (q.alsoTrue !== undefined) {
+            const also = q.alsoTrue;
+            if (!Array.isArray(also) || also.length < 1 || also.length > MAX_ALSO_TRUE || also.some(a => typeof a !== 'string' || !a.trim())) {
+                throw bad(`alsoTrue is not a list of 1 to ${MAX_ALSO_TRUE} answers.`);
+            }
+            if (also.some((a, i) => also.findIndex(b => sameText(a, b)) !== i)) {
+                throw bad('alsoTrue has the same answer twice.');
+            }
+            if (also.some(hasNumberWord)) {
+                throw bad('alsoTrue has a number in words: write it in digits, or leave it out.');
+            }
+            if (also.some(a => sameText(a, q.realAnswer))) {
+                throw bad('alsoTrue repeats the truth.');
+            }
+            if (also.some(a => q.fakeAnswers.some(f => sameText(a, f)))) {
+                throw bad('alsoTrue has a house lie in it: a house lie must be false.');
+            }
         }
         if (q.lang !== lang) {
             throw bad(`lang is not ${lang}, the language its id names.`);
@@ -400,4 +442,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { FILES, NEVER, MAX_QUESTIONS, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun, main };
+module.exports = { FILES, NEVER, MAX_QUESTIONS, MAX_ALSO_TRUE, hasNumberWord, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun, main };

@@ -194,3 +194,37 @@ function changesMeaning(wholeWords: string[], used: boolean[]): boolean {
 export function isPartOfTruth(lie: string, truth: string): boolean {
     return isSameAnswer(lie, truth) || wordsWithin(lie, truth);
 }
+
+/*
+ * A question's other true answers.
+ *
+ * Before: only the question's own truth was refused. An honest near-synonym ("aubergine" for "an
+ * eggplant", "kalle anka" for "donald duck") went in as a lie, and players who picked it lost points
+ * for picking something true: unfair at the table.
+ *
+ * Now a question may carry `alsoTrue` (Question in game-model.ts), a short list of other answers that
+ * are just as true. A lie is refused against each of them exactly as against the truth: the same
+ * answer typed differently, or only a part of it. A question without the list behaves as before.
+ * Questions come from the live database, so anything in `alsoTrue` that is not a non-empty text is
+ * skipped, and the list is never longer than MAX_ALSO_TRUE.
+ */
+export const MAX_ALSO_TRUE = 8;
+
+/** The question's truth first, then each of its other true answers. */
+export function truthsOf(question: { realAnswer: string; alsoTrue?: unknown }): string[] {
+    const also = Array.isArray(question && question.alsoTrue) ? question.alsoTrue as unknown[] : [];
+    const texts = also.filter((t): t is string => typeof t === 'string' && normalizeAnswer(t) !== '').slice(0, MAX_ALSO_TRUE);
+    return [question ? question.realAnswer : ''].concat(texts);
+}
+
+/**
+ * Why a lie is refused on this question, if it is: 'same' when it is one of the true answers typed a
+ * little differently, 'part' when it is only a part of one (isPartOfTruth), null when it is a lie.
+ */
+export function refusedAsTrue(lie: string, question: { realAnswer: string; alsoTrue?: unknown }): 'same' | 'part' | null {
+    const truths = truthsOf(question);
+    if (truths.some(t => isSameAnswer(lie, t))) {
+        return 'same';
+    }
+    return truths.some(t => isPartOfTruth(lie, t)) ? 'part' : null;
+}

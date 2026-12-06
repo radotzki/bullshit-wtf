@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { FILES, NEVER, MAX_QUESTIONS, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun } = require('./load-pack-questions.js');
+const { FILES, NEVER, MAX_QUESTIONS, MAX_ALSO_TRUE, hasNumberWord, WRITE_PATH, RESULTS, checkList, payload, check, allowedWrite, allowedRead, load, dryRun } = require('./load-pack-questions.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const PROJECT = 'made-up-project';
@@ -283,6 +283,67 @@ test('a strange-facts file with anything but whole five-field questions sends no
         assert.strictEqual(a.sent.length + w.sent.length, 0);
         assert.match(r.lines.join('\n'), /strange-facts-2026-11\.json/);
         assert.match(r.lines.join('\n'), /Nothing was sent, for any question file\./);
+    }
+});
+
+test('a question may carry its other true answers (alsoTrue), in any file, and they are sent as they are', async () => {
+    const withAlso = { ...one(), alsoTrue: ['a made-up other truth', 'another made-up truth'] };
+    const factAlso = { ...fact(), alsoTrue: ['a made-up other truth'] };
+    assert.doesNotThrow(() => check({ 'hanukkah-26-en-01': withAlso }));
+    assert.doesNotThrow(() => check({ 'fact-26-en-01': factAlso }));
+    assert.doesNotThrow(() => check({ 'fact-26-en-01': { ...fact(), alsoTrue: Array.from({ length: MAX_ALSO_TRUE }, (_, i) => `truth ${i}`) } }));
+    const a = api();
+    const w = writer();
+    const r = await load(PROJECT, tmpWith({ ...PACK, 'hanukkah-26-en-01': withAlso }), a.request, w.request, noAnswer);
+    assert.strictEqual(r.ok, true);
+    assert.deepStrictEqual(w.sent[0].data['hanukkah-26-en-01'], withAlso);
+    // A question without the field is sent without it, as before.
+    assert.ok(!('alsoTrue' in w.sent[0].data['hanukkah-26-en-02']));
+});
+
+test('other true answers that are not a short list of new, true texts send nothing, for any file', async () => {
+    const q = one();
+    const bad = [
+        [],
+        'one text',
+        [''],
+        ['  '],
+        [7],
+        ['fine', null],
+        Array.from({ length: MAX_ALSO_TRUE + 1 }, (_, i) => `truth ${i}`),
+        ['the same', 'The  Same'],
+        [q.realAnswer.toUpperCase()],
+        [q.fakeAnswers[0]],
+        [`"${q.fakeAnswers[1]}"`],
+        // A number in words would refuse real lies made of its words ("one hundred" for 108).
+        ['one hundred and eight'],
+        ['three hundred sixty-four'],
+        ['fine', 'Sixty-Six days'],
+        ['שמונה ימים'],
+        ['ומאה'],
+        null,
+    ];
+    for (const alsoTrue of bad) {
+        const data = { 'hanukkah-26-en-01': { ...q, alsoTrue } };
+        assert.throws(() => check(JSON.parse(JSON.stringify(data))), /alsoTrue/, JSON.stringify(alsoTrue));
+        const a = api();
+        const w = writer();
+        const r = await load(PROJECT, tmpWith({ ...PACK, ...data }), a.request, w.request, noAnswer);
+        assert.strictEqual(r.ok, false);
+        assert.strictEqual(a.sent.length + w.sent.length, 0);
+        // And the lock refuses such a body too.
+        assert.strictEqual(allowedWrite({ url: `${DB}${WRITE_PATH}`, method: 'PATCH', data }), false);
+    }
+});
+
+test('a number in an other true answer is written in digits: number words are refused, digits pass', () => {
+    for (const t of ['one hundred and eight', 'Three Hundred Sixty-Four', 'sixty-six days', 'a dozen eggs', 'ten', 'חמש', 'שלושים יום', 'ומאה'])
+        assert.ok(hasNumberWord(t), t);
+    for (const t of ['108', '66 days', '5 shillings', 'a month and a half', 'kalle anka', 'phone', 'often', 'someone', 'לשנה', 'מאהבת'])
+        assert.ok(!hasNumberWord(t), t);
+    // The repository's lists pass.
+    for (const [id, q] of Object.entries(QUESTIONS)) {
+        (q.alsoTrue || []).forEach(a => assert.ok(!hasNumberWord(a), `${id}: ${a}`));
     }
 });
 

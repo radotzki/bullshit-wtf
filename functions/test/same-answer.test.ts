@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { isSameAnswer, normalizeAnswer, isPartOfTruth, wordsWithin } from '../src/controllers/same-answer';
+import { isSameAnswer, normalizeAnswer, isPartOfTruth, wordsWithin, refusedAsTrue, truthsOf, MAX_ALSO_TRUE } from '../src/controllers/same-answer';
 
 const tests: { [name: string]: () => void } = {
     'exact and case-only matches are refused, as before'() {
@@ -189,6 +189,62 @@ const tests: { [name: string]: () => void } = {
         assert.ok(!isPartOfTruth('   ', 'Nazi Germany'));
         assert.ok(!isPartOfTruth('the', 'The Beatles'));
         assert.ok(!wordsWithin('a', 'a cat'));
+    },
+
+    'a lie that matches one of the question\'s other true answers is refused, as the truth is'() {
+        const eggplant = { realAnswer: 'an eggplant', alsoTrue: ['aubergine', 'nasu'] };
+        assert.strictEqual(refusedAsTrue('aubergine', eggplant), 'same');
+        assert.strictEqual(refusedAsTrue('An Aubergine!', eggplant), 'same');
+        assert.strictEqual(refusedAsTrue(' "Nasu" ', eggplant), 'same');
+        // The truth itself still is.
+        assert.strictEqual(refusedAsTrue('eggplant', eggplant), 'same');
+        // Only a part of an other true answer is refused like a part of the truth.
+        const hat = { realAnswer: 'silk', alsoTrue: ['silk hat', 'top hat'] };
+        assert.strictEqual(refusedAsTrue('top hat', hat), 'same');
+        assert.strictEqual(refusedAsTrue('hat', hat), 'part');
+        assert.strictEqual(refusedAsTrue('hat top', hat), 'part');
+        const he = { realAnswer: 'חציל', alsoTrue: ['באדנג\'אן'] };
+        assert.strictEqual(refusedAsTrue('הבאדנג׳אן', he), 'same');
+    },
+
+    'a real lie still goes in, with or without other true answers'() {
+        const eggplant = { realAnswer: 'an eggplant', alsoTrue: ['aubergine', 'nasu'] };
+        assert.strictEqual(refusedAsTrue('a carp', eggplant), null);
+        assert.strictEqual(refusedAsTrue('a purple aubergine sky', eggplant), null);
+        assert.strictEqual(refusedAsTrue('sushi', eggplant), null);
+        const hat = { realAnswer: 'silk', alsoTrue: ['top hat'] };
+        assert.strictEqual(refusedAsTrue('straw', hat), null);
+        assert.strictEqual(refusedAsTrue('straw hat', hat), null);
+        // A meaning word works as with the truth: "an hour" is not "half an hour".
+        assert.strictEqual(refusedAsTrue('an hour', { realAnswer: '30 minutes', alsoTrue: ['half an hour'] }), null);
+        assert.strictEqual(refusedAsTrue('half an hour', { realAnswer: '30 minutes', alsoTrue: ['half an hour'] }), 'same');
+    },
+
+    'a question without other true answers is refused exactly as before'() {
+        const lies = ['Germany', 'Nazi Italy', 'גרמניה', 'הנאצית', 'an hour', 'Mashed Potatoes', '4', 'the beatles',
+            'aubergine', 'top hat', '', '   ', 'וגרמניה', 'שש שש'];
+        const truths = ['Nazi Germany', 'גרמניה הנאצית', 'half an hour', 'mashed potatoes', '4 million', 'The Beatles',
+            'an eggplant', 'silk hat', 'שש חמש'];
+        for (const truth of truths) {
+            for (const lie of lies) {
+                const before = isSameAnswer(lie, truth) ? 'same' : isPartOfTruth(lie, truth) ? 'part' : null;
+                assert.strictEqual(refusedAsTrue(lie, { realAnswer: truth }), before, `${lie} / ${truth}`);
+                // An empty list, or one that is not a list of texts (the live bank is hand-loaded), is no list.
+                for (const alsoTrue of [[], null, 'aubergine', [7, '', '  ', null], { 0: 'top hat' }]) {
+                    assert.strictEqual(refusedAsTrue(lie, { realAnswer: truth, alsoTrue } as any), before, `${lie} / ${truth} / ${JSON.stringify(alsoTrue)}`);
+                }
+            }
+        }
+        // The two "lies" that only the lists above would refuse go in without them.
+        assert.strictEqual(refusedAsTrue('aubergine', { realAnswer: 'an eggplant' }), null);
+        assert.strictEqual(refusedAsTrue('top hat', { realAnswer: 'silk hat' }), null);
+    },
+
+    'truthsOf is the truth, then at most MAX_ALSO_TRUE other texts'() {
+        assert.deepStrictEqual(truthsOf({ realAnswer: 'silk' }), ['silk']);
+        assert.deepStrictEqual(truthsOf({ realAnswer: 'silk', alsoTrue: ['top hat', 3, ''] } as any), ['silk', 'top hat']);
+        const many = Array.from({ length: 12 }, (_, i) => `answer ${i}`);
+        assert.strictEqual(truthsOf({ realAnswer: 'silk', alsoTrue: many }).length, 1 + MAX_ALSO_TRUE);
     },
 
     'normalizeAnswer trims, lowercases and strips quotes'() {

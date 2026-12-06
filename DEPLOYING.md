@@ -882,6 +882,12 @@ puts the questions of the repository's reviewed question files there itself, in 
 - **Edits and removals.** A question edited in a listed file is changed live by the next release.
   One removed from a file stays live: retire it in `retired-questions.ts`. Edit listed questions in
   their file, never in the Firebase console, or the next release undoes the edit.
+- **Other true answers.** Any question in a listed file may carry `alsoTrue`: 1 to 8 other answers
+  that are just as true ("aubergine" where the truth is "an eggplant"). The game refuses a lie that
+  matches one exactly as it refuses the truth (`refusedAsTrue` in `same-answer.ts`), so nobody loses
+  points for picking something true. Each must differ from the truth and from every house lie, or
+  nothing is sent. A question without the field plays exactly as before. The field reaches players
+  with the release that loads it, after the functions that read it, which go out first.
 - **If it fails,** the run is red and its summary starts "WARNING: the game was released whole, but
   the new questions were NOT added" (or "may NOT have been added"); the functions, rules and site
   released before it stand. One update carries every file, so a refusal or a bad file leaves all of
