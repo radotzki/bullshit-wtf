@@ -576,7 +576,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-49": {
-    "questionText": "A recipe for eggnog credited to George Washington has four spirits: brandy, rye whiskey, Jamaica rum and $blank$",
+    "questionText": "A recipe for eggnog credited to George Washington spikes it with four kinds of alcohol: brandy, rye whiskey, Jamaica rum and $blank$",
     "realAnswer": "sherry",
     "fakeAnswers": [
       "gin",
@@ -780,7 +780,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-66": {
-    "questionText": "In the Welsh custom of Mari Lwyd, revellers go door to door at Christmas carrying the bare $blank$ of a horse on a pole",
+    "questionText": "In the Welsh custom of Mari Lwyd, revellers go door to door at Christmas carrying the bare $blank$ of a horse, decked with ribbons, on a pole",
     "realAnswer": "skull",
     "fakeAnswers": [
       "saddle",
