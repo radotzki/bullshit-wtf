@@ -10,7 +10,7 @@ const facts = require('../data/strange-facts-2026-11.json');
 const openers = require('../data/opening-questions.json');
 const thanksgiving = require('../data/thanksgiving-questions.json');
 const { isRetired } = require('../dist/controllers/retired-questions');
-const { isSameAnswer, normalizeAnswer } = require('../dist/controllers/same-answer');
+const { isSameAnswer, normalizeAnswer, isPartOfTruth, MAX_ALSO_TRUE } = require('../dist/controllers/same-answer');
 const { isBlockedHouseLie } = require('../dist/controllers/house-lie-cleanup');
 const { questionPacks, isPack, packFits, packIcon, seasonalPack, packInSeasonFor } = require('../dist/game-model');
 
@@ -21,7 +21,8 @@ test('every Christmas and New Year question is a playable English question of th
     for (const id of ids) {
         const q = pack[id];
         assert.match(id, /^christmas-26-en-\d\d$/, id);
-        assert.deepStrictEqual(Object.keys(q).sort(), ['citation', 'fakeAnswers', 'lang', 'pack', 'questionText', 'realAnswer'], id);
+        // alsoTrue, its other true answers, is the one field a question may leave out.
+        assert.deepStrictEqual(Object.keys(q).filter(k => k !== 'alsoTrue').sort(), ['citation', 'fakeAnswers', 'lang', 'pack', 'questionText', 'realAnswer'], id);
         assert.strictEqual(q.pack, 'christmas', id);
         assert.strictEqual(q.lang, 'en', id);
         assert.strictEqual(q.questionText.split('$blank$').length, 2, `${id}: one blank`);
@@ -42,6 +43,26 @@ test('every Christmas and New Year question is a playable English question of th
         // The source that states the truth.
         assert.match(q.citation, /^https:\/\/\S+$/, id);
         assert.ok(!isRetired(id), id);
+    }
+});
+
+test('a question\'s other true answers are true, different, and never a house lie', () => {
+    const listed = ids.filter(id => pack[id].alsoTrue !== undefined);
+    for (const id of listed) {
+        const q = pack[id];
+        assert.ok(Array.isArray(q.alsoTrue) && q.alsoTrue.length >= 1 && q.alsoTrue.length <= MAX_ALSO_TRUE, id);
+        q.alsoTrue.forEach(a => {
+            assert.strictEqual(a, lower(a), `${id}: ${a}`);
+            assert.ok(a.length <= 40, `${id}: ${a}`);
+            // One the game would refuse anyway adds nothing.
+            assert.ok(!isPartOfTruth(a, q.realAnswer), `${id}: ${a} is already refused as the truth`);
+            // A house lie that is true, or a part of something true, would score a fair pick as wrong.
+            q.fakeAnswers.forEach(f => {
+                assert.ok(!isPartOfTruth(f, a), `${id}: house lie ${f} is within ${a}`);
+                assert.ok(!isSameAnswer(a, f), `${id}: ${a} is a house lie`);
+            });
+        });
+        assert.strictEqual(new Set(q.alsoTrue.map(normalizeAnswer)).size, q.alsoTrue.length, `${id}: none twice`);
     }
 });
 

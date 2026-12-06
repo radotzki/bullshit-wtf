@@ -634,6 +634,10 @@ export interface Question {
     // An easy opening question: question 1 of a game is one of these that nobody in the room has seen.
     opener?: boolean;
     realAnswer: string;
+    // Other answers that are just as true ("aubergine" where the truth is "an eggplant"), at most 8. A
+    // player's lie that matches one is refused as the truth is (refusedAsTrue in same-answer.ts), so
+    // nobody loses points for picking something true. Most questions have none.
+    alsoTrue?: string[];
     fakeAnswers: string[];
     questionText: string;
     citation: string;
