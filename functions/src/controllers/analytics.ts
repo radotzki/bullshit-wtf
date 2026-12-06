@@ -270,13 +270,13 @@ export const SHARE_METHODS: { [contentType: string]: string[] } = {
         'nudge-phone', 'nudge-computer',
         // The host tapped SHARE LINK (the phone's share sheet), whatever came of it.
         'share-tap'],
-    // The chips' keys, in the order they show (heard-from.ts HEARD_CHIPS), then the row's own two.
-    'heard-from': ['table', 'friend', 'search', 'counselor', 'video', 'other', 'seen', 'dismiss'],
     'results': ['whatsapp', 'native', 'copy', 'download'],
     'after-game': ['create', 'remind', 'remind-google'],
     'game-over': ['create', 'remind', 'remind-google'],
     'host-invite': ['seen-new', 'seen-classic', 'open', 'whatsapp', 'native', 'copy', 'calendar', 'google-calendar', 'create-now'],
     'sound': ['mute', 'unmute'],
+    // The chips' keys, in the order they show (heard-from.ts HEARD_CHIPS), then the row's own two.
+    'heard-from': ['table', 'friend', 'search', 'counselor', 'video', 'other', 'seen', 'dismiss'],
     'challenge': ['open', 'whatsapp', 'native', 'copy', 'seen', 'seen-over', 'start', 'seen-versus'],
     'night-after': ['seen-player', 'seen-other', 'seen-control-player', 'seen-control-other', 'create', 'create-player', 'crew', 'same-table', 'same-table-open', 'join-them',
         // A player came late, the table mid-game: CATCH THE NEXT ROUND, or START A NEW TABLE NOW.
