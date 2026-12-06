@@ -519,5 +519,473 @@
     "citation": "https://en.wikipedia.org/wiki/Christmas_in_Norway",
     "lang": "en",
     "pack": "christmas"
+  },
+  "christmas-26-en-35": {
+    "questionText": "Many Ukrainian Christmas trees carry an ornament of a little creature, the $blank$, after a tale of a poor family whose bare tree was decorated overnight",
+    "realAnswer": "spider",
+    "fakeAnswers": [
+      "mouse",
+      "owl",
+      "snail"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Legend_of_the_Christmas_Spider",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-36": {
+    "questionText": "In Alpine towns on 5 December, St Nicholas's horned companion Krampus chases naughty children, swatting them with branches of $blank$",
+    "realAnswer": "birch",
+    "fakeAnswers": [
+      "holly",
+      "fir",
+      "mistletoe"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Krampus",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-37": {
+    "questionText": "The \"old German custom\" of hiding a $blank$ ornament in the Christmas tree is unknown to most Germans",
+    "realAnswer": "pickle",
+    "fakeAnswers": [
+      "walnut",
+      "mouse",
+      "carrot"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_pickle",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-38": {
+    "questionText": "The first known Christmas tree lit by electric bulbs, in 1882 New York, belonged to Edward H. Johnson, a business partner of $blank$",
+    "realAnswer": "thomas edison",
+    "fakeAnswers": [
+      "nikola tesla",
+      "alexander graham bell",
+      "henry ford"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_lights",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-39": {
+    "questionText": "Each year on Australia's Christmas Island, tens of millions of red $blank$ march from the forest to the sea",
+    "realAnswer": "crabs",
+    "fakeAnswers": [
+      "frogs",
+      "ants",
+      "beetles"
+    ],
+    "citation": "https://christmasislandnationalpark.gov.au/news/christmas-cheer-red-crabs-march",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-40": {
+    "questionText": "By Guinness World Records' count, the best-selling physical single of all time is a Christmas song: $blank$",
+    "realAnswer": "white christmas",
+    "fakeAnswers": [
+      "jingle bell rock",
+      "silent night",
+      "all i want for christmas is you"
+    ],
+    "citation": "https://www.guinnessworldrecords.com/world-records/best-selling-single",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-41": {
+    "questionText": "Iceland's 13th and last Yule Lad, who comes on Christmas Eve, is named after the $blank$ he begs for or steals",
+    "realAnswer": "candles",
+    "fakeAnswers": [
+      "mittens",
+      "christmas presents",
+      "gingerbread"
+    ],
+    "citation": "https://arcticportal.org/ap-library/news/2243-13th-yule-lad-kertasnikir",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-42": {
+    "questionText": "Handel's \"Messiah\", sung everywhere at Christmas, was first performed in 1742 in $blank$",
+    "realAnswer": "dublin",
+    "fakeAnswers": [
+      "london",
+      "vienna",
+      "edinburgh"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Messiah_(Handel)",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-43": {
+    "questionText": "In Mexico the poinsettia is called \"flor de Nochebuena\", the flower of $blank$",
+    "realAnswer": "christmas eve",
+    "fakeAnswers": [
+      "new year's eve",
+      "the winter solstice",
+      "the day of the dead"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Poinsettia",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-44": {
+    "questionText": "Christmas crackers are credited to Tom Smith, a London confectioner whose idea grew out of the $blank$ he sold wrapped in twists of paper",
+    "realAnswer": "sweets",
+    "fakeAnswers": [
+      "fireworks",
+      "matches",
+      "cigars"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_cracker",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-45": {
+    "questionText": "In 1087, sailors carried off the main bones of Saint Nicholas, the original Santa, to $blank$, where they still lie",
+    "realAnswer": "bari",
+    "fakeAnswers": [
+      "naples",
+      "marseille",
+      "lisbon"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Saint_Nicholas",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-46": {
+    "questionText": "The cartoonist Thomas Nast, drawing Santa from the 1860s, is credited with giving him a home at $blank$",
+    "realAnswer": "the north pole",
+    "fakeAnswers": [
+      "the moon",
+      "alaska",
+      "a lighthouse"
+    ],
+    "citation": "https://www.smithsonianmag.com/travel/where-santa-claus-live-hometown-north-pole-180953723/",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-47": {
+    "questionText": "In the first printing of \"A Visit from St. Nicholas\" (\"'Twas the Night Before Christmas\"), in 1823, the reindeer now known as Donner and Blitzen were called Dunder and $blank$",
+    "realAnswer": "blixem",
+    "fakeAnswers": [
+      "blunder",
+      "bolt",
+      "bluster"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/A_Visit_from_St._Nicholas",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-48": {
+    "questionText": "Adult male reindeer drop their antlers in late autumn or early winter, but pregnant females keep theirs until they $blank$",
+    "realAnswer": "give birth",
+    "fakeAnswers": [
+      "find a mate",
+      "turn three",
+      "see the first snow"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Reindeer",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-49": {
+    "questionText": "A recipe for eggnog credited to George Washington spikes it with four kinds of alcohol: brandy, rye whiskey, Jamaica rum and $blank$",
+    "realAnswer": "sherry",
+    "fakeAnswers": [
+      "gin",
+      "champagne",
+      "apple cider"
+    ],
+    "citation": "https://www.nationalgeographic.com/culture/article/the-hale-and-hearty-history-of-eggnog",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-50": {
+    "questionText": "The X in \"Xmas\" is the Greek letter $blank$, the first letter of \"Christ\" in Greek",
+    "realAnswer": "chi",
+    "fakeAnswers": [
+      "xi",
+      "kappa",
+      "sigma"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Xmas",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-51": {
+    "questionText": "For the Sugar Plum Fairy, Tchaikovsky used a new instrument he had found in Paris and asked his publisher to keep secret: the $blank$",
+    "realAnswer": "celesta",
+    "fakeAnswers": [
+      "glockenspiel",
+      "music box",
+      "harp"
+    ],
+    "citation": "https://www.classical-music.com/features/works/a-guide-to-tchaikovskys-the-nutcracker/",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-52": {
+    "questionText": "At the end of Dr. Seuss's story, the Grinch's small heart grows $blank$ sizes",
+    "realAnswer": "three",
+    "fakeAnswers": [
+      "two",
+      "ten",
+      "a hundred"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/How_the_Grinch_Stole_Christmas!",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-53": {
+    "questionText": "In the song, Frosty the Snowman comes to life when the children put on his head an old hat made of $blank$",
+    "realAnswer": "silk",
+    "fakeAnswers": [
+      "straw",
+      "wool",
+      "paper"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Frosty_the_Snowman",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-54": {
+    "questionText": "In Ethiopia, Christmas, called Genna, falls on 7 January, when people play a game of the same name that looks like $blank$",
+    "realAnswer": "hockey",
+    "fakeAnswers": [
+      "cricket",
+      "volleyball",
+      "tug of war"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_in_Ethiopia",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-55": {
+    "questionText": "In the Philippines, often called home of the world's longest Christmas season, the season now kicks off in $blank$",
+    "realAnswer": "september",
+    "fakeAnswers": [
+      "july",
+      "may",
+      "easter week"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_in_the_Philippines",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-56": {
+    "questionText": "Christmas pudding is also called plum pudding, though it has no plums: \"plums\" once meant $blank$",
+    "realAnswer": "raisins",
+    "fakeAnswers": [
+      "cherries",
+      "almonds",
+      "nutmegs"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_pudding",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-57": {
+    "questionText": "\"Good King Wenceslas\" of the carol was really a $blank$ of Bohemia, called king only after his death",
+    "realAnswer": "duke",
+    "fakeAnswers": [
+      "bishop",
+      "baker",
+      "blacksmith"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Wenceslaus_I,_Duke_of_Bohemia",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-58": {
+    "questionText": "Christmas trees caught on across Britain after an 1848 picture of Queen Victoria's family around one, but the custom came from $blank$",
+    "realAnswer": "germany",
+    "fakeAnswers": [
+      "denmark",
+      "italy",
+      "sweden"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_tree",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-59": {
+    "questionText": "The first commercial Christmas card, sold in London in 1843 for a shilling, is said to have upset some people because it showed $blank$",
+    "realAnswer": "a family drinking wine",
+    "fakeAnswers": [
+      "santa smoking a pipe",
+      "a pig in a church",
+      "a woman in trousers"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Christmas_card",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-60": {
+    "questionText": "In 2017, conservators announced that a fruitcake probably left by Captain Scott's expedition more than 100 years earlier, found in a hut in $blank$, still looked \"almost edible\"",
+    "realAnswer": "antarctica",
+    "fakeAnswers": [
+      "a pyramid",
+      "a shipwreck",
+      "a castle wall"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Fruitcake",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-61": {
+    "questionText": "Every December, thousands of children's letters to Santa reach a town in Indiana called $blank$",
+    "realAnswer": "santa claus",
+    "fakeAnswers": [
+      "jolly",
+      "snowville",
+      "reindeer"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Santa_Claus,_Indiana",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-62": {
+    "questionText": "Traditionally, many Polish families kept the Christmas Eve carp alive at home for a few days in the $blank$",
+    "realAnswer": "bathtub",
+    "fakeAnswers": [
+      "washing machine",
+      "swimming pool",
+      "rain barrel"
+    ],
+    "citation": "https://notesfrompoland.com/2024/12/18/carp-in-the-bath-hay-on-the-table-and-home-alone-the-most-unusual-polish-christmas-traditions/",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-63": {
+    "questionText": "On Christmas Eve, an unmarried Czech woman may toss a $blank$ over her shoulder toward the door: if its toe points to the door, she will marry within a year",
+    "realAnswer": "shoe",
+    "fakeAnswers": [
+      "spoon",
+      "hairbrush",
+      "potato"
+    ],
+    "citation": "https://www.myczechrepublic.com/culture/czech-holidays-and-traditions/czech-christmas-vanoce/czech-christmas-customs-and-supersitions/",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-64": {
+    "questionText": "On 21 December 2020, the \"Christmas Star\" was Jupiter and $blank$, closer together in the sky than anyone had seen in nearly 800 years",
+    "realAnswer": "saturn",
+    "fakeAnswers": [
+      "venus",
+      "mars",
+      "the moon"
+    ],
+    "citation": "https://www.nasa.gov/blogs/watch-the-skies/2020/12/17/jupiter-saturn-great-conjunction-watch-best-view-since-middle-ages/",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-65": {
+    "questionText": "TV executives expected \"A Charlie Brown Christmas\" (1965) to flop, partly because, unlike most TV cartoons of the day, it had no $blank$",
+    "realAnswer": "laugh track",
+    "fakeAnswers": [
+      "color",
+      "snow",
+      "dog"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/A_Charlie_Brown_Christmas",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-66": {
+    "questionText": "In the Welsh custom of Mari Lwyd, revellers go door to door at Christmas carrying the bare $blank$ of a horse, decked with ribbons, on a pole",
+    "realAnswer": "skull",
+    "fakeAnswers": [
+      "saddle",
+      "tail",
+      "horseshoe"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Mari_Lwyd",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-67": {
+    "questionText": "The winning numbers of Spain's giant Christmas lottery, El Gordo, are announced on live TV by $blank$",
+    "realAnswer": "singing schoolchildren",
+    "fakeAnswers": [
+      "a choir of nuns",
+      "the king",
+      "a parrot"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Spanish_Christmas_Lottery",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-68": {
+    "questionText": "\"The Christmas Song\" (\"Chestnuts roasting on an open fire\") was written on a sweltering July day, as a way to $blank$",
+    "realAnswer": "stay cool",
+    "fakeAnswers": [
+      "win a bet",
+      "impress a girl",
+      "cheer up a sick friend"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/The_Christmas_Song",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-69": {
+    "questionText": "Judy Garland objected to the first lyrics of \"Have Yourself a Merry Little Christmas\" because they were $blank$",
+    "realAnswer": "too depressing",
+    "fakeAnswers": [
+      "too long",
+      "in latin",
+      "too silly"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Have_Yourself_a_Merry_Little_Christmas",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-70": {
+    "questionText": "The Elf on the Shelf, who reports to Santa every night, first went on sale in 2005 as a $blank$, after publishers turned it down",
+    "realAnswer": "self-published book",
+    "fakeAnswers": [
+      "toy-store ad",
+      "tv cartoon",
+      "cereal box toy"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/The_Elf_on_the_Shelf",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-71": {
+    "questionText": "In Japan, the luckiest first dream of the new year shows Mount Fuji, a hawk and $blank$",
+    "realAnswer": "an eggplant",
+    "fakeAnswers": [
+      "a carp",
+      "a crane",
+      "a cherry tree"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Hatsuyume",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-72": {
+    "questionText": "For generations, Germans told New Year's fortunes by pouring melted $blank$ into cold water; the EU banned those kits in 2018 because the metal is toxic",
+    "realAnswer": "lead",
+    "fakeAnswers": [
+      "chocolate",
+      "butter",
+      "silver"
+    ],
+    "citation": "https://en.wikipedia.org/wiki/Molybdomancy",
+    "lang": "en",
+    "pack": "christmas"
+  },
+  "christmas-26-en-73": {
+    "questionText": "About 4,000 years ago, Babylonians are said to have begun each new year by promising their gods to pay their debts and return $blank$",
+    "realAnswer": "borrowed things",
+    "fakeAnswers": [
+      "stolen goats",
+      "unwanted gifts",
+      "lost sheep"
+    ],
+    "citation": "https://www.history.com/articles/the-history-of-new-years-resolutions",
+    "lang": "en",
+    "pack": "christmas"
   }
 }
