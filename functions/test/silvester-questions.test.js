@@ -45,9 +45,10 @@ test('every Silvester question is a playable Hebrew question of the pack', () =>
     }
 });
 
-test('30 questions, ids without gaps, none twice, none a repeat of a question kept in the repository', () => {
-    // A game takes 3 pack questions nobody in the room has seen: 30 are ten games without a repeat.
-    assert.strictEqual(ids.length, 30);
+test('45 questions, ids without gaps, none twice, none a repeat of a question kept in the repository', () => {
+    // A game takes 3 pack questions nobody in the room has seen: 45 are fifteen games without a repeat.
+    // The busiest Hebrew tables of the last two New Year's weeks played 11 to 14 games in it (27 Dec to 2 Jan).
+    assert.strictEqual(ids.length, 45);
     ids.map(id => +id.split('-')[3]).forEach((n, i) => assert.strictEqual(n, i + 1));
     const texts = ids.map(id => normalizeAnswer(pack[id].questionText));
     assert.strictEqual(new Set(texts).size, texts.length);

@@ -358,5 +358,185 @@
     "citation": "https://www.britannica.com/biography/Saint-Sylvester-I",
     "lang": "he",
     "pack": "silvester"
+  },
+  "silvester-26-he-31": {
+    "questionText": "באיטליה נהוג ללבוש בסילבסטר $blank$ אדומים, כדי להביא מזל ואהבה בשנה החדשה",
+    "realAnswer": "תחתונים",
+    "fakeAnswers": [
+      "כובעים",
+      "צעיפים",
+      "גרביים"
+    ],
+    "citation": "https://www.walksofitaly.com/blog/art-culture/italian-new-year-capodanno",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-32": {
+    "questionText": "בקולומביה שמים בסילבסטר מתחת למיטה שלושה $blank$, אחד קלוף, אחד חצי קלוף ואחד לא, ובחצות שולפים אחד כדי לדעת איך תהיה השנה מבחינה כלכלית",
+    "realAnswer": "תפוחי אדמה",
+    "fakeAnswers": [
+      "בצלים",
+      "לימונים",
+      "תפוזים"
+    ],
+    "citation": "https://www.radionacional.co/cultura/de-agueros-y-otras-cuestiones-en-ano-nuevo",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-33": {
+    "questionText": "בעיר טלקה שבצ'ילה אלפי אנשים מקבלים את השנה החדשה ב$blank$ של העיר",
+    "realAnswer": "בית הקברות",
+    "fakeAnswers": [
+      "הקניון",
+      "מגרש הכדורגל",
+      "תחנת הרכבת"
+    ],
+    "citation": "https://www.cooperativa.cl/noticias/pais/region-del-maule/ano-nuevo-en-el-cementerio-de-talca-40-anos-de-tradicion/2019-12-31/142512.html",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-34": {
+    "questionText": "בצפון-מזרח רומניה, בימים שלפני השנה החדשה, יוצאות לרחובות להקות רקדנים עטופים בפרוות אמיתיות של $blank$, מנהג עתיק שנועד לגרש רוחות רעות",
+    "realAnswer": "דובים",
+    "fakeAnswers": [
+      "זאבים",
+      "שועלים",
+      "איילים"
+    ],
+    "citation": "https://www.yahoo.com/news/ap-photos-bear-costumes-dance-073456299.html",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-35": {
+    "questionText": "בפיליפינים ילדים קופצים בחצות ליל הסילבסטר, כי מאמינים שזה יעזור להם $blank$",
+    "realAnswer": "לגדול לגובה",
+    "fakeAnswers": [
+      "לרוץ מהר יותר",
+      "לקבל ציונים טובים",
+      "לשחות טוב יותר"
+    ],
+    "citation": "https://www.westernunion.com/blog/en/us/how-new-years-is-celebrated-in-the-philippines/",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-36": {
+    "questionText": "ברוסיה יש אמונה שאם כותבים משאלה על פתק בחצות, שורפים אותו, זורקים את האפר לכוס $blank$ ושותים, המשאלה תתגשם",
+    "realAnswer": "שמפניה",
+    "fakeAnswers": [
+      "וודקה",
+      "תה",
+      "מים"
+    ],
+    "citation": "https://www.rbth.com/arts/2016/12/20/survival-guide-how-to-survive-new-year-russian-style_663723",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-37": {
+    "questionText": "לפני כ-4,000 שנה חגגו הבבלים את השנה החדשה בירח החדש הראשון אחרי יום השוויון האביבי, בחג שנמשך יותר משבוע ונקרא $blank$",
+    "realAnswer": "אקיטו",
+    "fakeAnswers": [
+      "אישתר",
+      "נורוז",
+      "תמוז"
+    ],
+    "citation": "https://www.history.com/articles/new-years",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-38": {
+    "questionText": "בקונצרט השנה החדשה של הפילהרמונית של וינה, הקהל נוהג למחוא כפיים לקצב היצירה שחותמת את הקונצרט, $blank$",
+    "realAnswer": "מארש רדצקי",
+    "fakeAnswers": [
+      "המארש הטורקי",
+      "הבולרו של ראוול",
+      "מארש החתונה"
+    ],
+    "citation": "https://www.diariolibre.com/actualidad/internacional/beethoven-y-una-marcha-radetzky-limpia-de-nazismo-saludan-al-ano-nuevo-GB16174367",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-39": {
+    "questionText": "בחוף שבנינגן שבהולנד אלפים נכנסים ב-1 בינואר לים הצפוני הקר, כשעל הראש כובע גרב $blank$",
+    "realAnswer": "כתום",
+    "fakeAnswers": [
+      "אדום",
+      "לבן",
+      "כחול"
+    ],
+    "citation": "https://denhaag.com/en/calendar/unox-new-years-dive",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-40": {
+    "questionText": "מנהג אירי ישן בסילבסטר: דופקים עם $blank$ על הדלתות והקירות של הבית, כדי לגרש ממנו את המזל הרע",
+    "realAnswer": "לחם של חג המולד",
+    "fakeAnswers": [
+      "פרסת סוס",
+      "מטאטא",
+      "מקל הליכה"
+    ],
+    "citation": "https://www.irishcentral.com/roots/history/irish-new-years-traditions",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-41": {
+    "questionText": "כדי להתאים את לוח השנה לעונות, יוליוס קיסר קבע שהשנה 46 לפני הספירה תימשך $blank$ ימים",
+    "realAnswer": "445",
+    "fakeAnswers": [
+      "410",
+      "455",
+      "380"
+    ],
+    "citation": "https://www.britannica.com/science/Julian-calendar",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-42": {
+    "questionText": "בנאום השנה החדשה בטלוויזיה, ב-31 בדצמבר 2023, הודיעה $blank$ שהיא מוותרת על הכתר",
+    "realAnswer": "מלכת דנמרק",
+    "fakeAnswers": [
+      "מלכת הולנד",
+      "מלכת שוודיה",
+      "מלכת בלגיה"
+    ],
+    "citation": "https://www.euronews.com/2023/12/31/queen-of-denmark-margrethe-ii-announces-abdication-live-on-tv",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-43": {
+    "questionText": "בסיאול, בחצות ליל הסילבסטר, מכים בפעמון הגדול של בוסינגאק $blank$ פעמים",
+    "realAnswer": "33",
+    "fakeAnswers": [
+      "12",
+      "108",
+      "100"
+    ],
+    "citation": "https://view.asiae.co.kr/en/article/2023123108400555632",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-44": {
+    "questionText": "בפוארטו ריקו, בחצות ליל הסילבסטר, יש שזורקים מהבית החוצה $blank$, כדי להיפטר מהמזל הרע של השנה שעברה",
+    "realAnswer": "דלי מים",
+    "fakeAnswers": [
+      "מלח",
+      "אורז",
+      "נעל ישנה"
+    ],
+    "citation": "https://welcome.topuertorico.org/culture/new-years-traditions.shtml",
+    "lang": "he",
+    "pack": "silvester"
+  },
+  "silvester-26-he-45": {
+    "questionText": "ביפן אוכלים בערב השנה החדשה $blank$ ארוכות, סמל לחיים ארוכים",
+    "realAnswer": "אטריות",
+    "fakeAnswers": [
+      "נקניקיות",
+      "בננות",
+      "רצועות טופו"
+    ],
+    "citation": "https://www.japan.travel/en/sg/story/enjoy-new-year-japan-tips-toshikoshi-and-shogatsu/",
+    "lang": "he",
+    "pack": "silvester"
   }
 }
