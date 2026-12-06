@@ -408,7 +408,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-35": {
-    "questionText": "Many Ukrainian Christmas trees carry a decoration shaped like a $blank$, from a tale of a poor family whose bare tree was decorated overnight",
+    "questionText": "Many Ukrainian Christmas trees carry an ornament of a little creature, the $blank$, after a tale of a poor family whose bare tree was decorated overnight",
     "realAnswer": "spider",
     "fakeAnswers": [
       "mouse",
@@ -420,12 +420,12 @@
     "pack": "christmas"
   },
   "christmas-26-en-36": {
-    "questionText": "In Alpine towns on 5 December, St Nicholas's horned companion Krampus chases naughty children, swatting them with $blank$",
-    "realAnswer": "birch branches",
+    "questionText": "In Alpine towns on 5 December, St Nicholas's horned companion Krampus chases naughty children, swatting them with branches of $blank$",
+    "realAnswer": "birch",
     "fakeAnswers": [
-      "wet socks",
-      "holly wreaths",
-      "frozen fish"
+      "holly",
+      "fir",
+      "mistletoe"
     ],
     "citation": "https://en.wikipedia.org/wiki/Krampus",
     "lang": "en",
@@ -516,19 +516,19 @@
     "pack": "christmas"
   },
   "christmas-26-en-44": {
-    "questionText": "Christmas crackers were invented in 1840s London by Tom Smith, who sold $blank$",
+    "questionText": "Christmas crackers are credited to Tom Smith, a London confectioner whose idea grew out of the $blank$ he sold wrapped in twists of paper",
     "realAnswer": "sweets",
     "fakeAnswers": [
       "fireworks",
       "matches",
-      "newspapers"
+      "cigars"
     ],
     "citation": "https://en.wikipedia.org/wiki/Christmas_cracker",
     "lang": "en",
     "pack": "christmas"
   },
   "christmas-26-en-45": {
-    "questionText": "In 1087, sailors carried off most of the bones of Saint Nicholas, the original Santa, to $blank$, where they still lie",
+    "questionText": "In 1087, sailors carried off the main bones of Saint Nicholas, the original Santa, to $blank$, where they still lie",
     "realAnswer": "bari",
     "fakeAnswers": [
       "naples",
@@ -576,7 +576,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-49": {
-    "questionText": "A recipe for eggnog credited to George Washington mixes brandy, rye whiskey, Jamaica rum and $blank$",
+    "questionText": "A recipe for eggnog credited to George Washington has four spirits: brandy, rye whiskey, Jamaica rum and $blank$",
     "realAnswer": "sherry",
     "fakeAnswers": [
       "gin",
@@ -600,7 +600,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-51": {
-    "questionText": "For the Sugar Plum Fairy, Tchaikovsky used a new instrument he had found in Paris and kept secret: the $blank$",
+    "questionText": "For the Sugar Plum Fairy, Tchaikovsky used a new instrument he had found in Paris and asked his publisher to keep secret: the $blank$",
     "realAnswer": "celesta",
     "fakeAnswers": [
       "glockenspiel",
@@ -624,19 +624,19 @@
     "pack": "christmas"
   },
   "christmas-26-en-53": {
-    "questionText": "In the song, Frosty the Snowman comes to life when the children put an old $blank$ on his head",
-    "realAnswer": "silk hat",
+    "questionText": "In the song, Frosty the Snowman comes to life when the children put on his head an old hat made of $blank$",
+    "realAnswer": "silk",
     "fakeAnswers": [
-      "straw hat",
-      "knitted cap",
-      "bowler hat"
+      "straw",
+      "wool",
+      "paper"
     ],
     "citation": "https://en.wikipedia.org/wiki/Frosty_the_Snowman",
     "lang": "en",
     "pack": "christmas"
   },
   "christmas-26-en-54": {
-    "questionText": "In Ethiopia, Christmas, called Genna, falls on 7 January, when men traditionally play a game of the same name that looks like $blank$",
+    "questionText": "In Ethiopia, Christmas, called Genna, falls on 7 January, when people play a game of the same name that looks like $blank$",
     "realAnswer": "hockey",
     "fakeAnswers": [
       "cricket",
@@ -648,7 +648,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-55": {
-    "questionText": "In the Philippines, often called home of the world's longest Christmas season, the season traditionally kicks off in $blank$",
+    "questionText": "In the Philippines, often called home of the world's longest Christmas season, the season now kicks off in $blank$",
     "realAnswer": "september",
     "fakeAnswers": [
       "july",
@@ -708,7 +708,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-60": {
-    "questionText": "In 2017, conservators announced that a fruitcake left by Captain Scott's expedition more than 100 years earlier, found in a hut in $blank$, still looked \"almost edible\"",
+    "questionText": "In 2017, conservators announced that a fruitcake probably left by Captain Scott's expedition more than 100 years earlier, found in a hut in $blank$, still looked \"almost edible\"",
     "realAnswer": "antarctica",
     "fakeAnswers": [
       "a pyramid",
@@ -732,7 +732,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-62": {
-    "questionText": "Traditionally, many Polish families kept the Christmas Eve carp alive at home for a day or two in the $blank$",
+    "questionText": "Traditionally, many Polish families kept the Christmas Eve carp alive at home for a few days in the $blank$",
     "realAnswer": "bathtub",
     "fakeAnswers": [
       "washing machine",
@@ -780,7 +780,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-66": {
-    "questionText": "In the Welsh custom of Mari Lwyd, revellers go door to door at Christmas carrying a horse's $blank$ on a pole",
+    "questionText": "In the Welsh custom of Mari Lwyd, revellers go door to door at Christmas carrying the bare $blank$ of a horse on a pole",
     "realAnswer": "skull",
     "fakeAnswers": [
       "saddle",
@@ -852,7 +852,7 @@
     "pack": "christmas"
   },
   "christmas-26-en-72": {
-    "questionText": "On New Year's Eve, Germans traditionally told fortunes by pouring melted $blank$ into cold water, until EU rules stopped the sale of the kits in 2018",
+    "questionText": "For generations, Germans told New Year's fortunes by pouring melted $blank$ into cold water; the EU banned those kits in 2018 because the metal is toxic",
     "realAnswer": "lead",
     "fakeAnswers": [
       "chocolate",
