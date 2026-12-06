@@ -2,6 +2,9 @@
   "christmas-26-en-01": {
     "questionText": "In December 1965 the Gemini 6 astronauts played \"Jingle Bells\" from orbit, on a smuggled harmonica and $blank$",
     "realAnswer": "sleigh bells",
+    "alsoTrue": [
+      "jingle bells"
+    ],
     "fakeAnswers": [
       "a kazoo",
       "a toy xylophone",
@@ -14,6 +17,11 @@
   "christmas-26-en-02": {
     "questionText": "In Catalonia, children beat a smiling Christmas log with sticks, singing to it, until it $blank$ presents",
     "realAnswer": "poops out",
+    "alsoTrue": [
+      "poos out",
+      "defecates",
+      "craps out"
+    ],
     "fakeAnswers": [
       "sneezes out",
       "coughs up",
@@ -26,6 +34,9 @@
   "christmas-26-en-03": {
     "questionText": "Iceland's Yule Cat is said to eat anyone who has not been given $blank$ before Christmas Eve",
     "realAnswer": "new clothes",
+    "alsoTrue": [
+      "new clothing"
+    ],
     "fakeAnswers": [
       "a haircut",
       "a kiss",
@@ -38,6 +49,9 @@
   "christmas-26-en-04": {
     "questionText": "Every Christmas Eve since 1960, millions of Swedes have sat down at 3 pm to watch the same Disney TV special, known there simply as $blank$",
     "realAnswer": "donald duck",
+    "alsoTrue": [
+      "kalle anka"
+    ],
     "fakeAnswers": [
       "pippi longstocking",
       "charlie chaplin",
@@ -50,6 +64,10 @@
   "christmas-26-en-05": {
     "questionText": "Sweden's giant straw Christmas goat in Gävle has been destroyed dozens of times, mostly by fire. In 2023 it was pecked nearly bare by $blank$",
     "realAnswer": "jackdaws",
+    "alsoTrue": [
+      "jackdaw",
+      "birds"
+    ],
     "fakeAnswers": [
       "seagulls",
       "pigeons",
@@ -62,6 +80,9 @@
   "christmas-26-en-06": {
     "questionText": "Tinsel was invented in Nuremberg around 1610, and the first tinsel was made of shredded $blank$",
     "realAnswer": "silver",
+    "alsoTrue": [
+      "real silver"
+    ],
     "fakeAnswers": [
       "fish scales",
       "onion skins",
@@ -98,6 +119,9 @@
   "christmas-26-en-09": {
     "questionText": "From 1659 to 1681, anyone caught celebrating Christmas in Puritan Massachusetts was fined $blank$",
     "realAnswer": "five shillings",
+    "alsoTrue": [
+      "5 shillings"
+    ],
     "fakeAnswers": [
       "one goose",
       "ten pounds",
@@ -122,6 +146,10 @@
   "christmas-26-en-11": {
     "questionText": "Counting every repeat, the true love in \"The Twelve Days of Christmas\" sends $blank$ gifts in all",
     "realAnswer": "364",
+    "alsoTrue": [
+      "three hundred sixty-four",
+      "three hundred and sixty-four"
+    ],
     "fakeAnswers": [
       "144",
       "52",
@@ -146,6 +174,10 @@
   "christmas-26-en-13": {
     "questionText": "In 1942 and 1943 wartime rules stopped the Times Square ball drop. The crowd kept a minute's silence, then heard bells played from $blank$",
     "realAnswer": "sound trucks",
+    "alsoTrue": [
+      "loudspeaker trucks",
+      "loudspeakers"
+    ],
     "fakeAnswers": [
       "a blimp overhead",
       "the subway grates",
@@ -170,6 +202,15 @@
   "christmas-26-en-15": {
     "questionText": "In Scotland, the luckiest first visitor after midnight on New Year is a tall, dark-haired man bringing $blank$",
     "realAnswer": "coal",
+    "alsoTrue": [
+      "a lump of coal",
+      "whisky",
+      "whiskey",
+      "salt",
+      "shortbread",
+      "black bun",
+      "a silver coin"
+    ],
     "fakeAnswers": [
       "an onion",
       "a live hen",
@@ -182,6 +223,9 @@
   "christmas-26-en-16": {
     "questionText": "In Russia, Ded Moroz, Grandfather Frost, brings New Year presents with his granddaughter, $blank$",
     "realAnswer": "the snow maiden",
+    "alsoTrue": [
+      "snegurochka"
+    ],
     "fakeAnswers": [
       "the ice princess",
       "the north wind",
@@ -194,6 +238,10 @@
   "christmas-26-en-17": {
     "questionText": "On New Year's Eve, most Buddhist temples in Japan ring their great bell $blank$ times",
     "realAnswer": "108",
+    "alsoTrue": [
+      "one hundred and eight",
+      "one hundred eight"
+    ],
     "fakeAnswers": [
       "12",
       "365",
@@ -206,6 +254,11 @@
   "christmas-26-en-18": {
     "questionText": "In Denmark, many people leap into the new year at midnight, quite literally: they jump off $blank$",
     "realAnswer": "a chair",
+    "alsoTrue": [
+      "chairs",
+      "a sofa",
+      "a couch"
+    ],
     "fakeAnswers": [
       "a garden wall",
       "a snowbank",
@@ -218,6 +271,9 @@
   "christmas-26-en-19": {
     "questionText": "On New Year's Eve, many Filipino families set out twelve $blank$ fruits, to bring money in the year ahead",
     "realAnswer": "round",
+    "alsoTrue": [
+      "circular"
+    ],
     "fakeAnswers": [
       "imported",
       "unripe",
@@ -230,6 +286,12 @@
   "christmas-26-en-20": {
     "questionText": "In Italy, children's presents come on the night of 5 January from La Befana, an old $blank$ who comes down the chimney",
     "realAnswer": "witch",
+    "alsoTrue": [
+      "old woman",
+      "old lady",
+      "hag",
+      "crone"
+    ],
     "fakeAnswers": [
       "baker",
       "sailor",
@@ -242,6 +304,10 @@
   "christmas-26-en-21": {
     "questionText": "NORAD's Santa tracker began in 1955 because of a misprinted phone number in a newspaper ad for $blank$",
     "realAnswer": "sears",
+    "alsoTrue": [
+      "sears roebuck",
+      "a department store"
+    ],
     "fakeAnswers": [
       "coca-cola",
       "macy's",
@@ -254,6 +320,13 @@
   "christmas-26-en-22": {
     "questionText": "The first Rockefeller Center Christmas tree, in 1931, was put up by $blank$ and hung with cranberries, paper and tin cans",
     "realAnswer": "construction workers",
+    "alsoTrue": [
+      "builders",
+      "construction crew",
+      "workmen",
+      "laborers",
+      "labourers"
+    ],
     "fakeAnswers": [
       "a mounted policeman",
       "the mayor's children",
@@ -266,6 +339,9 @@
   "christmas-26-en-23": {
     "questionText": "Every 23 December, the Mexican city of Oaxaca holds a contest of scenes carved from giant $blank$",
     "realAnswer": "radishes",
+    "alsoTrue": [
+      "radish"
+    ],
     "fakeAnswers": [
       "pumpkins",
       "blocks of butter",
@@ -278,6 +354,9 @@
   "christmas-26-en-24": {
     "questionText": "Finnish tradition says Santa lives on Korvatunturi, a fell in Lapland whose name means $blank$",
     "realAnswer": "ear fell",
+    "alsoTrue": [
+      "ear mountain"
+    ],
     "fakeAnswers": [
       "reindeer hill",
       "frozen beard",
@@ -302,6 +381,10 @@
   "christmas-26-en-26": {
     "questionText": "Charles Dickens wrote \"A Christmas Carol\" in $blank$",
     "realAnswer": "six weeks",
+    "alsoTrue": [
+      "6 weeks",
+      "a month and a half"
+    ],
     "fakeAnswers": [
       "four days",
       "two years",
@@ -314,6 +397,10 @@
   "christmas-26-en-27": {
     "questionText": "Festivus, the holiday from \"Seinfeld\", has no tree. Instead it has an unadorned $blank$",
     "realAnswer": "aluminum pole",
+    "alsoTrue": [
+      "aluminium pole",
+      "metal pole"
+    ],
     "fakeAnswers": [
       "potted cactus",
       "garden gnome",
@@ -326,6 +413,9 @@
   "christmas-26-en-28": {
     "questionText": "Before \"It's a Wonderful Life\" (1946), movie snow was often $blank$, so loud underfoot that dialogue had to be redubbed",
     "realAnswer": "cornflakes",
+    "alsoTrue": [
+      "corn flakes"
+    ],
     "fakeAnswers": [
       "potato chips",
       "crushed eggshells",
@@ -338,6 +428,9 @@
   "christmas-26-en-29": {
     "questionText": "In 1930 the Addis Brush Company made artificial Christmas trees with the same machinery it used to make $blank$",
     "realAnswer": "toilet brushes",
+    "alsoTrue": [
+      "toilet bowl brushes"
+    ],
     "fakeAnswers": [
       "doormats",
       "tennis balls",
@@ -362,6 +455,12 @@
   "christmas-26-en-31": {
     "questionText": "Each winter in Utqiagvik, Alaska, the sun does not rise for about $blank$",
     "realAnswer": "two months",
+    "alsoTrue": [
+      "2 months",
+      "66 days",
+      "65 days",
+      "sixty-six days"
+    ],
     "fakeAnswers": [
       "three days",
       "two weeks",
@@ -374,6 +473,12 @@
   "christmas-26-en-32": {
     "questionText": "Queen Elizabeth I had gingerbread figures made in the likeness of her $blank$",
     "realAnswer": "important guests",
+    "alsoTrue": [
+      "visitors",
+      "dignitaries",
+      "visiting dignitaries",
+      "courtiers"
+    ],
     "fakeAnswers": [
       "favorite horses",
       "enemies",
@@ -386,6 +491,10 @@
   "christmas-26-en-33": {
     "questionText": "The tune of \"Carol of the Bells\" comes from a Ukrainian New Year's song about a $blank$",
     "realAnswer": "swallow",
+    "alsoTrue": [
+      "a bird",
+      "swallows"
+    ],
     "fakeAnswers": [
       "lost goat",
       "snow fox",
@@ -398,6 +507,10 @@
   "christmas-26-en-34": {
     "questionText": "In Norway, whoever finds the single almond hidden in the Christmas Eve rice porridge wins a $blank$",
     "realAnswer": "marzipan pig",
+    "alsoTrue": [
+      "marzipan piglet",
+      "pig made of marzipan"
+    ],
     "fakeAnswers": [
       "silver spoon",
       "chocolate reindeer",
