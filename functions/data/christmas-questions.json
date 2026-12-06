@@ -547,6 +547,11 @@
   "christmas-26-en-37": {
     "questionText": "The \"old German custom\" of hiding a $blank$ ornament in the Christmas tree is unknown to most Germans",
     "realAnswer": "pickle",
+    "alsoTrue": [
+      "gherkin",
+      "pickled cucumber",
+      "glass pickle"
+    ],
     "fakeAnswers": [
       "walnut",
       "mouse",
@@ -571,6 +576,10 @@
   "christmas-26-en-39": {
     "questionText": "Each year on Australia's Christmas Island, tens of millions of red $blank$ march from the forest to the sea",
     "realAnswer": "crabs",
+    "alsoTrue": [
+      "land crabs",
+      "crab"
+    ],
     "fakeAnswers": [
       "frogs",
       "ants",
@@ -595,6 +604,10 @@
   "christmas-26-en-41": {
     "questionText": "Iceland's 13th and last Yule Lad, who comes on Christmas Eve, is named after the $blank$ he begs for or steals",
     "realAnswer": "candles",
+    "alsoTrue": [
+      "candle",
+      "tallow candles"
+    ],
     "fakeAnswers": [
       "mittens",
       "christmas presents",
@@ -607,6 +620,9 @@
   "christmas-26-en-42": {
     "questionText": "Handel's \"Messiah\", sung everywhere at Christmas, was first performed in 1742 in $blank$",
     "realAnswer": "dublin",
+    "alsoTrue": [
+      "ireland"
+    ],
     "fakeAnswers": [
       "london",
       "vienna",
@@ -619,6 +635,9 @@
   "christmas-26-en-43": {
     "questionText": "In Mexico the poinsettia is called \"flor de Nochebuena\", the flower of $blank$",
     "realAnswer": "christmas eve",
+    "alsoTrue": [
+      "nochebuena"
+    ],
     "fakeAnswers": [
       "new year's eve",
       "the winter solstice",
@@ -631,6 +650,13 @@
   "christmas-26-en-44": {
     "questionText": "Christmas crackers are credited to Tom Smith, a London confectioner whose idea grew out of the $blank$ he sold wrapped in twists of paper",
     "realAnswer": "sweets",
+    "alsoTrue": [
+      "bonbons",
+      "bon bons",
+      "candy",
+      "candies",
+      "sugared almonds"
+    ],
     "fakeAnswers": [
       "fireworks",
       "matches",
@@ -643,6 +669,12 @@
   "christmas-26-en-45": {
     "questionText": "In 1087, sailors carried off the main bones of Saint Nicholas, the original Santa, to $blank$, where they still lie",
     "realAnswer": "bari",
+    "alsoTrue": [
+      "italy",
+      "southern italy",
+      "apulia",
+      "puglia"
+    ],
     "fakeAnswers": [
       "naples",
       "marseille",
@@ -679,6 +711,12 @@
   "christmas-26-en-48": {
     "questionText": "Adult male reindeer drop their antlers in late autumn or early winter, but pregnant females keep theirs until they $blank$",
     "realAnswer": "give birth",
+    "alsoTrue": [
+      "calve",
+      "have their calves",
+      "have calves",
+      "have a calf"
+    ],
     "fakeAnswers": [
       "find a mate",
       "turn three",
@@ -727,6 +765,9 @@
   "christmas-26-en-52": {
     "questionText": "At the end of Dr. Seuss's story, the Grinch's small heart grows $blank$ sizes",
     "realAnswer": "three",
+    "alsoTrue": [
+      "3"
+    ],
     "fakeAnswers": [
       "two",
       "ten",
@@ -751,6 +792,9 @@
   "christmas-26-en-54": {
     "questionText": "In Ethiopia, Christmas, called Genna, falls on 7 January, when people play a game of the same name that looks like $blank$",
     "realAnswer": "hockey",
+    "alsoTrue": [
+      "field hockey"
+    ],
     "fakeAnswers": [
       "cricket",
       "volleyball",
@@ -763,6 +807,11 @@
   "christmas-26-en-55": {
     "questionText": "In the Philippines, often called home of the world's longest Christmas season, the season now kicks off in $blank$",
     "realAnswer": "september",
+    "alsoTrue": [
+      "early september",
+      "september 1",
+      "the ber months"
+    ],
     "fakeAnswers": [
       "july",
       "may",
@@ -775,6 +824,11 @@
   "christmas-26-en-56": {
     "questionText": "Christmas pudding is also called plum pudding, though it has no plums: \"plums\" once meant $blank$",
     "realAnswer": "raisins",
+    "alsoTrue": [
+      "dried fruit",
+      "dried fruits",
+      "raisin"
+    ],
     "fakeAnswers": [
       "cherries",
       "almonds",
@@ -787,6 +841,9 @@
   "christmas-26-en-57": {
     "questionText": "\"Good King Wenceslas\" of the carol was really a $blank$ of Bohemia, called king only after his death",
     "realAnswer": "duke",
+    "alsoTrue": [
+      "prince"
+    ],
     "fakeAnswers": [
       "bishop",
       "baker",
@@ -811,6 +868,12 @@
   "christmas-26-en-59": {
     "questionText": "The first commercial Christmas card, sold in London in 1843 for a shilling, is said to have upset some people because it showed $blank$",
     "realAnswer": "a family drinking wine",
+    "alsoTrue": [
+      "children drinking wine",
+      "a child drinking wine",
+      "kids drinking wine",
+      "underage drinking"
+    ],
     "fakeAnswers": [
       "santa smoking a pipe",
       "a pig in a church",
@@ -823,6 +886,10 @@
   "christmas-26-en-60": {
     "questionText": "In 2017, conservators announced that a fruitcake probably left by Captain Scott's expedition more than 100 years earlier, found in a hut in $blank$, still looked \"almost edible\"",
     "realAnswer": "antarctica",
+    "alsoTrue": [
+      "the antarctic",
+      "cape adare"
+    ],
     "fakeAnswers": [
       "a pyramid",
       "a shipwreck",
@@ -847,6 +914,11 @@
   "christmas-26-en-62": {
     "questionText": "Traditionally, many Polish families kept the Christmas Eve carp alive at home for a few days in the $blank$",
     "realAnswer": "bathtub",
+    "alsoTrue": [
+      "bath",
+      "tub",
+      "bath tub"
+    ],
     "fakeAnswers": [
       "washing machine",
       "swimming pool",
@@ -883,6 +955,11 @@
   "christmas-26-en-65": {
     "questionText": "TV executives expected \"A Charlie Brown Christmas\" (1965) to flop, partly because, unlike most TV cartoons of the day, it had no $blank$",
     "realAnswer": "laugh track",
+    "alsoTrue": [
+      "canned laughter",
+      "laugh tracks",
+      "canned laughs"
+    ],
     "fakeAnswers": [
       "color",
       "snow",
@@ -907,6 +984,15 @@
   "christmas-26-en-67": {
     "questionText": "The winning numbers of Spain's giant Christmas lottery, El Gordo, are announced on live TV by $blank$",
     "realAnswer": "singing schoolchildren",
+    "alsoTrue": [
+      "children",
+      "singing children",
+      "school children",
+      "kids",
+      "singing kids",
+      "pupils",
+      "students"
+    ],
     "fakeAnswers": [
       "a choir of nuns",
       "the king",
@@ -919,6 +1005,14 @@
   "christmas-26-en-68": {
     "questionText": "\"The Christmas Song\" (\"Chestnuts roasting on an open fire\") was written on a sweltering July day, as a way to $blank$",
     "realAnswer": "stay cool",
+    "alsoTrue": [
+      "cool off",
+      "keep cool",
+      "cool down",
+      "beat the heat",
+      "forget the heat",
+      "think cool"
+    ],
     "fakeAnswers": [
       "win a bet",
       "impress a girl",
@@ -931,6 +1025,14 @@
   "christmas-26-en-69": {
     "questionText": "Judy Garland objected to the first lyrics of \"Have Yourself a Merry Little Christmas\" because they were $blank$",
     "realAnswer": "too depressing",
+    "alsoTrue": [
+      "too sad",
+      "too bleak",
+      "too gloomy",
+      "too dark",
+      "too melancholy",
+      "too morbid"
+    ],
     "fakeAnswers": [
       "too long",
       "in latin",
@@ -943,6 +1045,10 @@
   "christmas-26-en-70": {
     "questionText": "The Elf on the Shelf, who reports to Santa every night, first went on sale in 2005 as a $blank$, after publishers turned it down",
     "realAnswer": "self-published book",
+    "alsoTrue": [
+      "children's book",
+      "picture book"
+    ],
     "fakeAnswers": [
       "toy-store ad",
       "tv cartoon",
@@ -955,6 +1061,13 @@
   "christmas-26-en-71": {
     "questionText": "In Japan, the luckiest first dream of the new year shows Mount Fuji, a hawk and $blank$",
     "realAnswer": "an eggplant",
+    "alsoTrue": [
+      "aubergine",
+      "eggplants",
+      "aubergines",
+      "nasu",
+      "nasubi"
+    ],
     "fakeAnswers": [
       "a carp",
       "a crane",
@@ -979,6 +1092,16 @@
   "christmas-26-en-73": {
     "questionText": "About 4,000 years ago, Babylonians are said to have begun each new year by promising their gods to pay their debts and return $blank$",
     "realAnswer": "borrowed things",
+    "alsoTrue": [
+      "borrowed tools",
+      "borrowed farm equipment",
+      "borrowed items",
+      "borrowed goods",
+      "borrowed property",
+      "borrowed objects",
+      "borrowed equipment",
+      "farm tools"
+    ],
     "fakeAnswers": [
       "stolen goats",
       "unwanted gifts",
