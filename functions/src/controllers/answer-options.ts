@@ -32,15 +32,21 @@ export function normalize(text: string): string {
     return (text || '').trim().toLowerCase();
 }
 
+/**
+ * `realAnswer` is the truth, or the truth and then the question's other true answers (truthsOf in
+ * same-answer.ts): a house lie inside any of them is never used, since it is true. Only the truth
+ * counts as an answer on the screen.
+ */
 export function pickHouseLies(
     fakeAnswers: string[],
     playerAnswers: string[],
-    realAnswer: string,
+    realAnswer: string | string[],
     playersCount: number,
     random: Random = Math.random,
 ): string[] {
+    const truths = Array.isArray(realAnswer) ? realAnswer : [realAnswer];
     const taken = new Set((playerAnswers || []).map(normalize).filter(t => t));
-    taken.add(normalize(realAnswer));
+    taken.add(normalize(truths[0]));
 
     const lies = (playerAnswers || []).filter(t => normalize(t));
     const candidates: string[] = [];
@@ -50,7 +56,7 @@ export function pickHouseLies(
         if (!key || taken.has(key) || candidates.concat(nearDuplicates).some(c => normalize(c) === key)) {
             return;
         }
-        if (wordsWithin(text, realAnswer)) {
+        if (truths.some(t => wordsWithin(text, t) || (t !== truths[0] && normalize(t) === key))) {
             return;
         }
         const near = lies.some(lie => wordsWithin(lie, text) || wordsWithin(text, lie));

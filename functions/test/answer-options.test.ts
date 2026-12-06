@@ -80,6 +80,18 @@ const tests: { [name: string]: () => void } = {
         }
     },
 
+    'a house lie inside one of the question\'s other true answers is never used, and the count is as before'() {
+        for (let s = 1; s <= 10; s++) {
+            const fakes = ['a carp', 'aubergine', 'a crane', 'purple', 'a cherry tree', 'a fox', 'a kite'];
+            const house = pickHouseLies(fakes, ['a dragon'], ['an eggplant', 'aubergine', 'purple nasu'], 2, seeded(s));
+            assert.ok(house.indexOf('aubergine') < 0 && house.indexOf('purple') < 0, house.join());
+            // Only the truth takes a place on the screen: as many house lies as with the truth alone.
+            assert.strictEqual(house.length, pickHouseLies(fakes, ['a dragon'], 'an eggplant', 2, seeded(s)).length);
+        }
+        // The truth alone, as a text or a list of one, picks the same.
+        assert.deepStrictEqual(pickHouseLies(['a', 'bb', 'cc', 'dd'], [], ['zz'], 3, seeded(2)), pickHouseLies(['a', 'bb', 'cc', 'dd'], [], 'zz', 3, seeded(2)));
+    },
+
     'a house lie that only shares a word with a player lie stays'() {
         const house = pickHouseLies(['Nazi Italy', 'Japan'], ['East Germany'], 'Nazi Germany', 2, seeded(5));
         assert.deepStrictEqual(house.sort(), ['Japan', 'Nazi Italy']);
